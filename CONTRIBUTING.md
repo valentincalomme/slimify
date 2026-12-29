@@ -23,9 +23,13 @@ All test commands except `test-all` also take options for pytest, as in `just te
 
 ## The terminal recording
 
-`docs/demo.gif` is at the top of the README and the documentation. [VHS](https://github.com/charmbracelet/vhs) makes it from the script `scripts/demo.tape`. When the output of `slimify inspect` or `slimify slim` changes, run `just record`, look at the result and commit it.
+`docs/demo.gif` is at the top of the README and the documentation. [VHS](https://github.com/charmbracelet/vhs) makes it from the script `scripts/demo.tape`.
 
-Only this command needs VHS, with [ttyd](https://github.com/tsl0922/ttyd) and ffmpeg. CI doesn't record. A test only checks that the script and the README use the same commands, so nothing warns you when the output in the recording is old.
+When you push a change to a `.tape` file, the `record` workflow makes the recording again and adds it to your branch as a commit. So you don't need VHS yourself. Run `git pull` before you continue, and look at the new recording in the pull request. If a command in the script fails, so does the workflow. In a fork, turn on Actions first, or run `just record`.
+
+When the output of `slimify inspect` or `slimify slim` changes but the script doesn't, start the [workflow](https://github.com/valentincalomme/slimify/actions/workflows/record.yml) by hand on your branch. No check notices that the recording is old.
+
+To try out a script, use `just record`. It needs VHS, [ttyd](https://github.com/tsl0922/ttyd) and ffmpeg.
 
 ## Pull requests and commits
 
