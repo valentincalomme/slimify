@@ -1,5 +1,7 @@
 # Run by prek, see CONTRIBUTING.md
 fail_fast: true
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
 
 repos:
   - repo: https://github.com/rhysd/actionlint
@@ -46,7 +48,7 @@ repos:
         name: lint
         entry: just lint
         language: system
-        files: (\.py|^justfile|^pyproject\.toml)$
+        files: (\.py|^justfile|^pyproject\.toml|^changes/.+)$
         pass_filenames: false
 
       - id: typecheck
@@ -55,3 +57,9 @@ repos:
         language: system
         files: (\.py|^pyproject\.toml)$
         pass_filenames: false
+
+      - id: commit-message
+        name: commit message
+        entry: just check-message
+        language: system
+        stages: [commit-msg]

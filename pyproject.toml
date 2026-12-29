@@ -130,6 +130,7 @@ pytest_add_cli_args_test_selection = [
     "--ignore=tests/usage/test_stubs.py",
     "--ignore=tests/test_mutation.py",
     "--ignore=tests/test_release.py",
+    "--ignore=tests/test_formats.py",
     "--deselect=tests/test_source.py::test_standard_library_stays_the_same",
 ]
 pytest_add_cli_args_stats_run = ["-n", "auto"]

@@ -9,6 +9,7 @@ You need [uv](https://docs.astral.sh/uv/) 0.14 or later and [just](https://just.
 | `just check` | Run the linters, type checker and tests |
 | `just coverage` | Run the fast tests, and check that they cover every line and branch |
 | `just fix` | Fix what the linter can fix, and format the code |
+| `just check-commits` | Check the messages of the commits that are not on `main` yet |
 | `just docs` | Build the documentation |
 | `just test-on 3.14` | Run the tests on one version of Python |
 | `just test-lowest` | Run the tests on the oldest Python, with the lowest versions that `pyproject.toml` allows |
@@ -38,6 +39,70 @@ Covered code is not always tested code. These find what coverage misses:
 
 **Output** of the commands is in `tests/output`. After a change, run `UPDATE_EXAMPLES=1 just test tests/test_cli_output.py tests/usage`, and read the difference before you commit it.
 
+## Pull requests and commits
+
+A pull request makes one change that you can describe in one sentence. If its title needs the word "and", it is probably two. Start each one from `main`, not from another open pull request.
+
+Pull requests are squashed: each becomes one commit on `main`, with the title of the pull request as its first line and your commits listed below it. So the title and every commit have the same format:
+
+```text
+feat: limit the size of a wheel
+
+Wheels grow without anyone noticing. A limit makes CI fail before
+such a wheel is released.
+```
+
+- The first line is `type: description`, with at most 72 characters. The description starts with a verb in lowercase, as in "add" or "fix", and has no period at the end.
+- Leave out a scope, as in `feat(cli):`. Put an exclamation mark before the colon if the change breaks something for users, as in `feat!: remove licenses by default`.
+- If the first line doesn't say why, explain it after an empty line. Also mention what you tried and dropped. The next person or agent who works on the branch can't see that in the code.
+
+| Type | Use it when |
+| --- | --- |
+| `feat` | Users can do something new |
+| `fix` | Something that was wrong for users now works |
+| `perf` | It does the same, but faster or with less memory |
+| `refactor` | The code changed, but what it does stayed the same |
+| `docs` | Only documentation changed |
+| `test` | Only tests changed |
+| `build` | The package, its dependencies or the way it is built changed |
+| `ci` | The workflows on GitHub changed |
+| `chore` | Nothing above fits |
+
+`just install` adds a git hook that checks each message when you commit. A pull request checks its title and all its commits. Messages that git writes for a merge or a revert are fine as they are.
+
+If a commit fails the check, `just check-commits` shows which one. Change the last message with `git commit --amend`, or older ones with `git rebase -i origin/main`, and push with `--force-with-lease`.
+
+### Changelog entries
+
+An entry is a file in `changes` with one line of text. The file is named after the pull request and the kind of change, as in `12.added.md`. `just lint` checks these rules:
+
+| Kind | Starts with | Example |
+| --- | --- | --- |
+| `added` | Add | Add `slimify badge`, which makes a badge with the percentage saved. |
+| `changed` | Any verb | Show sizes in kB instead of KiB. |
+| `deprecated` | Deprecate | Deprecate `--fast`. Use `--level 1` instead. |
+| `removed` | Remove | Remove support for Python 3.11. |
+| `fixed` | Fix | Fix reading `slimify.toml` on Windows. |
+| `security` | Fix | Fix writing files outside the output folder. |
+
+It ends with a period and has at most 250 characters.
+
+### What belongs where
+
+Ask who needs to know it, and when.
+
+| Place | What it holds |
+| --- | --- |
+| Commit | Why this step was made, for someone who traces a line of code later |
+| Pull request description | The whole change, the alternatives you rejected, and how you tested it |
+| Changelog entry | What users will notice, in their words. Internal work stays out |
+| Documentation | How it works now, for users |
+| This guide | A rule that the next contributor has to follow. If a tool can check it, make it a check instead |
+| Spec or decision record | A choice that shapes later work and is costly to reverse, such as "slimify only removes unnecessary files by default". Write it before you build |
+| Code comment | A surprise that only matters at that line |
+
+Commits and pull requests describe a moment. Documentation, this guide and specs have to stay true. When someone needs to know something without searching the history, move it to one of those.
+
 ## When a new Python comes out
 
 1. In the `justfile`, add the version to `test-all`, change `newest`, and set `upcoming` to the next one.
@@ -47,7 +112,7 @@ Covered code is not always tested code. These find what coverage misses:
 
 If people who use slimify will notice your change, describe it in the same pull request, with `just change added 12`. That makes a small file in [changes](changes/README.md), so two pull requests never change the same lines. [towncrier](https://towncrier.readthedocs.io) puts them together at a release.
 
-You can also write the file by hand, without installing anything: `changes/12.added.md`, with one sentence in it.
+You can also write the file by hand, without installing anything: `changes/12.added.md`, with one line in [this format](#changelog-entries).
 
 `just changes` shows what the changelog will say. That text becomes the release notes on GitHub, and the [changelog page](docs/changelog.md) of the documentation.
 
