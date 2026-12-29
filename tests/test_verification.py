@@ -3,8 +3,9 @@
 import json
 import os
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import cast
 
 import pytest
 
@@ -77,13 +78,15 @@ def test_module_that_never_finishes(
     """It is reported like a crash, and the modules after it still run."""
     real = subprocess.run
 
-    def fake(command: list[str], *, input: bytes, **options: Any) -> object:  # noqa: A002, ANN401
+    def fake(command: list[str], **options: object) -> object:
         assert options["timeout"] == 300
-        names = json.loads(input)
+        names = json.loads(cast("bytes", options["input"]))
         if names[0] == "a_slow":
-            Path(command[-2]).write_text('["a_slow", "started", null, null]\n')
+            Path(command[-2]).write_text(
+                '["a_slow", "started", null, null]\n', encoding="utf-8"
+            )
             raise subprocess.TimeoutExpired(command, 300)
-        return real(command, input=input, **options)
+        return cast("Callable[..., object]", real)(command, **options)
 
     monkeypatch.setattr(verification.subprocess, "run", fake)
     wheel = build_wheel(tmp_path, {"a_slow.py": "", "zebra.py": ""})

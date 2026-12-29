@@ -305,7 +305,7 @@ def test_rejects_wheels_that_point_nowhere(
         return read
 
     monkeypatch.setattr(zipfile.ZipFile, "read", fail(errno.EINVAL))
-    with pytest.raises(InvalidWheelError, match="not a readable wheel: .*reason"):
+    with pytest.raises(InvalidWheelError, match=r"not a readable wheel: .*reason"):
         inspect_wheel(wheel)
     monkeypatch.setattr(zipfile.ZipFile, "read", fail(errno.EIO))
     with pytest.raises(OSError, match="reason"):

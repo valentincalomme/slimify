@@ -74,7 +74,7 @@ def test_shows_why_a_build_fails(
 ) -> None:
     """The output of the tool is what helps."""
     monkeypatch.setattr(shutil, "which", lambda _: "uv")
-    with pytest.raises(BuildError, match="could not be built:\nsome \ufffd output$"):
+    with pytest.raises(BuildError, match=r"could not be built:\nsome \ufffd output$"):
         build_wheel(Path("broken"), tmp_path)
 
 

@@ -276,8 +276,10 @@ def test_long_lists_are_shortened(run: Run) -> None:
         (
             Verification(("a", "b"), ("c", "d"), (Difference("a", "lost\nx"),)),
             1,
-            "a: lost\\nx\nNot compared, because the original can't be imported here: "
-            "c, d\nCompared 2 modules: 1 changed.\n",
+            (
+                "a: lost\\nx\nNot compared, because the original can't be imported "
+                "here: c, d\nCompared 2 modules: 1 changed.\n"
+            ),
         ),
         (Verification((), (), ()), 2, "Compared 0 modules: no differences.\n"),
     ],

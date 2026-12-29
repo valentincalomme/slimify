@@ -21,7 +21,6 @@ from slimify._source import (
 from slimify.settings import SCOPES as SETTINGS_SCOPES
 from slimify.settings import Settings
 
-
 PARTS = [
     (),
     ("details",),

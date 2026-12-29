@@ -117,7 +117,7 @@ def test_config_replaces_the_search(tmp_path: Path) -> None:
 def test_explains_mistakes(tmp_path: Path, text: str, message: str) -> None:
     """A mistake never passes in silence, and the message says where it is."""
     write(tmp_path / "slimify.toml", text)
-    with pytest.raises(SettingsError, match="slimify.toml") as error:
+    with pytest.raises(SettingsError, match=r"slimify\.toml") as error:
         load_settings(directory=tmp_path, environ={})
     assert message in str(error.value)
 
@@ -125,13 +125,13 @@ def test_explains_mistakes(tmp_path: Path, text: str, message: str) -> None:
 def test_explains_a_table_that_is_not_one(tmp_path: Path) -> None:
     """Other tools have a single value in that place."""
     write(tmp_path / "pyproject.toml", "[tool]\nslimify = true\n")
-    with pytest.raises(SettingsError, match="pyproject.toml: tool.slimify is not a"):
+    with pytest.raises(SettingsError, match=r"pyproject\.toml: tool\.slimify is not a"):
         load_settings(directory=tmp_path, environ={})
 
 
 def test_explains_mistakes_in_options() -> None:
     """The message names the option."""
-    with pytest.raises(SettingsError, match="^--comments: 'x' is not one of"):
+    with pytest.raises(SettingsError, match=r"^--comments: 'x' is not one of"):
         load_settings({"comments": "x"}, environ={})
 
 

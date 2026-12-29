@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-from hypothesis import HealthCheck, assume, example, given, settings
+from hypothesis import HealthCheck, assume, example, given, reject, settings
 from hypothesis import strategies as st
 from pip._vendor.packaging.markers import Marker
 
@@ -93,8 +93,7 @@ def test_trimmed_literal_means_the_trimmed_text(
     try:
         value = eval(literal)
     except SyntaxError:
-        assume(False)  # noqa: FBT003
-        raise
+        reject()
     result = trim_docstring(literal, parts)
     assert eval(result) in {value, trim_text(value, parts)}
 
@@ -335,8 +334,10 @@ WORD_MARKERS = st.builds(
 )
 MARKERS = st.recursive(
     VERSION_MARKERS | WORD_MARKERS,
-    lambda inner: st.builds("({}) and {}".format, inner, inner)
-    | st.builds("{} or ({})".format, inner, inner),
+    lambda inner: st.one_of(
+        st.builds("({}) and {}".format, inner, inner),
+        st.builds("{} or ({})".format, inner, inner),
+    ),
     max_leaves=5,
 )
 
