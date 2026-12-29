@@ -17,6 +17,8 @@
 !/CONTRIBUTING.md
 !/LICENSE
 !/justfile
+!/mise.lock
+!/mise.toml
 !/pyproject.toml
 !/README.md
 !/uv.lock
