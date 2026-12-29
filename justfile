@@ -23,9 +23,11 @@ install:
     uv sync
     uv run prek install --prepare-hooks
 
-# Upgrade all dependencies and git hooks
+# Upgrade uv, just, all dependencies and the git hooks. Needs mise.
 [group("setup")]
 upgrade:
+    mise upgrade --bump
+    mise lock
     uv lock --upgrade
     uv sync
     uv run prek update
