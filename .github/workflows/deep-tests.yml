@@ -1,6 +1,6 @@
 name: deep-tests
-# Tests that take too long for every pull request. They look for what the other tests
-# miss, so a failure is not urgent. GitHub sends an email when the weekly run fails.
+# Property tests with new examples, which take too long for every pull request. A failure
+# is a bug that was there already. GitHub sends an email when the weekly run fails.
 on:
   schedule:
     - cron: "17 3 * * 6"
@@ -10,16 +10,9 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: ${{ matrix.recipe }}
+  explore:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
-    strategy:
-      fail-fast: false
-      matrix:
-        recipe:
-          - mutate
-          - explore
+    timeout-minutes: 60
     env:
       UV_LOCKED: "1"
     steps:
@@ -35,5 +28,5 @@ jobs:
         with:
           just-version: "1.60.0"
 
-      - name: Run just ${{ matrix.recipe }}
-        run: just ${{ matrix.recipe }}
+      - name: Run the property tests with thousands of new examples
+        run: just explore

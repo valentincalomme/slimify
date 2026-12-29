@@ -129,19 +129,9 @@ pytest_add_cli_args_test_selection = [
     "--ignore=tests/e2e",
     "--ignore=tests/usage/test_concise.py",
     "--ignore=tests/usage/test_stubs.py",
-    "--ignore=tests/test_mutation.py",
     "--ignore=tests/test_release.py",
     "--ignore=tests/test_formats.py",
     "--deselect=tests/test_source.py::test_standard_library_stays_the_same",
 ]
 pytest_add_cli_args_stats_run = ["-n", "auto"]
 pytest_add_cli_args_clean_run = ["-n", "auto"]
-# Another case says as little as another text, which is what `string.wrap` tries.
-disable_mutation_types = ["string.lower", "string.upper"]
-do_not_mutate_patterns = [
-    # The words of the help and of errors, and the names of temporary directories
-    '^\s*(help|description|metavar)=',
-    '^\s*f?"[^"]* [^"]*",?$',
-    '^\s*msg = "',
-    'prefix="',
-]
