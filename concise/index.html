@@ -1,0 +1,1186 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../python/">
+      
+      
+        <link rel="next" href="../stubs/">
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.33">
+    
+    
+      
+        <title>Write less code - Slimify</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.3cba04c6.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#write-less-code" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Slimify" class="md-header__button md-logo" aria-label="Slimify" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54Z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Slimify
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Write less code
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var media,input,key,value,palette=__md_get("__palette");if(palette&&palette.color){"(prefers-color-scheme)"===palette.color.media&&(media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']"),palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent"));for([key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Slimify" class="md-nav__button md-logo" aria-label="Slimify" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54Z"/></svg>
+
+    </a>
+    Slimify
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../makeup/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    See what a wheel is made of
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slimming/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Slim a wheel
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Configuration
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../limits/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Limit the size
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../verify/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Compare two wheels
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diagnose/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Find what a package needs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../badge/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Make a badge
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Use it from Python
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Write less code
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Write less code
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-is-worth" class="md-nav__link">
+    <span class="md-ellipsis">
+      What it is worth
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#let-ruff-shorten-your-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      Let Ruff shorten your code
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Let Ruff shorten your code">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Conditions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#collections" class="md-nav__link">
+    <span class="md-ellipsis">
+      Collections
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#syntax-from-older-versions-of-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      Syntax from older versions of Python
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#changes-to-make-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      Changes to make yourself
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#find-dead-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      Find dead code
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Find dead code">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#code-that-cant-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      Code that can't run
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#private-code-that-nobody-uses" class="md-nav__link">
+    <span class="md-ellipsis">
+      Private code that nobody uses
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-for-other-versions-and-systems" class="md-nav__link">
+    <span class="md-ellipsis">
+      Code for other versions and systems
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stubs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Ship type stubs separately
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../safety/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    How it stays safe
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Command reference
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ideas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Ideas
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Changelog
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-is-worth" class="md-nav__link">
+    <span class="md-ellipsis">
+      What it is worth
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#let-ruff-shorten-your-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      Let Ruff shorten your code
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Let Ruff shorten your code">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Conditions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#collections" class="md-nav__link">
+    <span class="md-ellipsis">
+      Collections
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#syntax-from-older-versions-of-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      Syntax from older versions of Python
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#changes-to-make-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      Changes to make yourself
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#find-dead-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      Find dead code
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Find dead code">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#code-that-cant-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      Code that can't run
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#private-code-that-nobody-uses" class="md-nav__link">
+    <span class="md-ellipsis">
+      Private code that nobody uses
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-for-other-versions-and-systems" class="md-nav__link">
+    <span class="md-ellipsis">
+      Code for other versions and systems
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+<h1 id="write-less-code">Write less code</h1>
+<p>Slimify makes a wheel smaller without touching what the code does. This page is about the code itself: constructs that are longer than they need to be, code that nobody uses, and tools that find both.</p>
+<h2 id="what-it-is-worth">What it is worth</h2>
+<p>Dead code is worth removing, because everyone downloads it and nobody runs it. Shorter constructs hardly change the size of a wheel, because wheels are compressed and repeated patterns compress well. Write them for the people who read the code.</p>
+<p>This is what we measured in December 2026, with Ruff 0.16.9, in one wheel of each of the 100 most downloaded packages on PyPI, leaving test files out:</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Median saving</th>
+<th>Largest saving</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ruff's fixes for longer constructs, unused imports and unused variables</td>
+<td>0.04%</td>
+<td>4.9% (six)</td>
+</tr>
+<tr>
+<td>Without branches for other versions than Python 3.13</td>
+<td>0%</td>
+<td>15.8% (typing-extensions)</td>
+</tr>
+<tr>
+<td>Without branches for other systems than Linux</td>
+<td>0%</td>
+<td>6.7% (filelock)</td>
+</tr>
+</tbody>
+</table>
+<p>These are estimates of the size only. The changed packages were not tested. The last two rows show what is there, not what can go: <a href="#code-for-other-versions-and-systems">most of these wheels need those branches</a>.</p>
+<h2 id="let-ruff-shorten-your-code">Let Ruff shorten your code</h2>
+<p><a href="https://docs.astral.sh/ruff/">Ruff</a> finds long constructs and rewrites many of them. Add these <a href="https://docs.astral.sh/ruff/rules/">groups of rules</a> to its configuration:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[project]</span>
+<span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"library"</span>
+<span class="n">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"1.0"</span>
+<span class="n">requires-python</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&gt;=3.11"</span>
+
+<span class="k">[tool.ruff.lint]</span>
+<span class="n">extend-select</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"C4"</span><span class="p">,</span><span class="w">   </span><span class="c1"># comprehensions</span>
+<span class="w">    </span><span class="s2">"ERA"</span><span class="p">,</span><span class="w">  </span><span class="c1"># code in comments</span>
+<span class="w">    </span><span class="s2">"F"</span><span class="p">,</span><span class="w">    </span><span class="c1"># unused imports and variables</span>
+<span class="w">    </span><span class="s2">"FURB"</span><span class="p">,</span><span class="w"> </span><span class="c1"># newer functions of the standard library</span>
+<span class="w">    </span><span class="s2">"PERF"</span><span class="p">,</span><span class="w"> </span><span class="c1"># loops</span>
+<span class="w">    </span><span class="s2">"PIE"</span><span class="p">,</span><span class="w">  </span><span class="c1"># placeholders, repeated calls</span>
+<span class="w">    </span><span class="s2">"RET"</span><span class="p">,</span><span class="w">  </span><span class="c1"># return statements</span>
+<span class="w">    </span><span class="s2">"SIM"</span><span class="p">,</span><span class="w">  </span><span class="c1"># conditions</span>
+<span class="w">    </span><span class="s2">"UP"</span><span class="p">,</span><span class="w">   </span><span class="c1"># syntax for older versions of Python</span>
+<span class="p">]</span>
+
+<span class="k">[tool.mypy]</span>
+<span class="n">files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"src"</span><span class="p">]</span>
+<span class="n">warn_unreachable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="n">check_untyped_defs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+
+<span class="k">[tool.vulture]</span>
+<span class="n">paths</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"src"</span><span class="p">]</span>
+<span class="n">ignore_names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"[!_]*"</span><span class="p">]</span><span class="w"> </span><span class="c1"># only report private names</span>
+</code></pre></div>
+<p>The value of <code>requires-python</code> matters: Ruff only suggests syntax that your oldest supported Python understands. The last two tables are for <a href="#find-dead-code">mypy and Vulture</a>.</p>
+<p>Commit your work first, then run:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>ruff<span class="w"> </span>check<span class="w"> </span>--fix<span class="w"> </span>--unsafe-fixes
+<span class="gp">$ </span>ruff<span class="w"> </span>format
+</code></pre></div>
+<p>Ruff calls a fix unsafe when it could change what the code does or drop a comment. Most fixes below are of that kind, so read the changes and run your tests. To see the changes without making them, use <code>ruff check --diff --unsafe-fixes</code>. Without <code>--unsafe-fixes</code>, Ruff only reports these places.</p>
+<p>Ruff made all the changes in the next three examples.</p>
+<h3 id="conditions">Conditions</h3>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Before</label><label for="__tabbed_1_2">After</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">is_long</span><span class="p">(</span><span class="n">book</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">book</span><span class="o">.</span><span class="n">pages</span> <span class="o">&gt;</span> <span class="mi">500</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">is_draft</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"draft"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"tmp"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">shelf_of</span><span class="p">(</span><span class="n">shelves</span><span class="p">,</span> <span class="n">genre</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">genre</span> <span class="ow">in</span> <span class="n">shelves</span><span class="p">:</span>
+        <span class="n">shelf</span> <span class="o">=</span> <span class="n">shelves</span><span class="p">[</span><span class="n">genre</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">shelf</span> <span class="o">=</span> <span class="s2">"unsorted"</span>
+    <span class="k">return</span> <span class="n">shelf</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fee</span><span class="p">(</span><span class="n">days</span><span class="p">,</span> <span class="n">days_free</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">days</span> <span class="o">&gt;</span> <span class="n">days_free</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">days</span> <span class="o">&lt;</span> <span class="mi">100</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">days</span> <span class="o">-</span> <span class="n">days_free</span>
+    <span class="k">return</span> <span class="mi">0</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">is_long</span><span class="p">(</span><span class="n">book</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">book</span><span class="o">.</span><span class="n">pages</span> <span class="o">&gt;</span> <span class="mi">500</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">is_draft</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"draft"</span><span class="p">,</span> <span class="s2">"tmp"</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">shelf_of</span><span class="p">(</span><span class="n">shelves</span><span class="p">,</span> <span class="n">genre</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">shelves</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">genre</span><span class="p">,</span> <span class="s2">"unsorted"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fee</span><span class="p">(</span><span class="n">days</span><span class="p">,</span> <span class="n">days_free</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">days</span> <span class="o">&gt;</span> <span class="n">days_free</span> <span class="ow">and</span> <span class="n">days</span> <span class="o">&lt;</span> <span class="mi">100</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">days</span> <span class="o">-</span> <span class="n">days_free</span>
+    <span class="k">return</span> <span class="mi">0</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<h3 id="collections">Collections</h3>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Before</label><label for="__tabbed_2_2">After</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">genres</span><span class="p">(</span><span class="n">books</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">set</span><span class="p">([</span><span class="n">book</span><span class="o">.</span><span class="n">genre</span> <span class="k">for</span> <span class="n">book</span> <span class="ow">in</span> <span class="n">books</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">pages_by_title</span><span class="p">(</span><span class="n">books</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">([(</span><span class="n">book</span><span class="o">.</span><span class="n">title</span><span class="p">,</span> <span class="n">book</span><span class="o">.</span><span class="n">pages</span><span class="p">)</span> <span class="k">for</span> <span class="n">book</span> <span class="ow">in</span> <span class="n">books</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">has_author</span><span class="p">(</span><span class="n">books</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">book</span> <span class="ow">in</span> <span class="n">books</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">book</span><span class="o">.</span><span class="n">author</span> <span class="o">==</span> <span class="n">name</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">genres</span><span class="p">(</span><span class="n">books</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">book</span><span class="o">.</span><span class="n">genre</span> <span class="k">for</span> <span class="n">book</span> <span class="ow">in</span> <span class="n">books</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">pages_by_title</span><span class="p">(</span><span class="n">books</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">book</span><span class="o">.</span><span class="n">title</span><span class="p">:</span> <span class="n">book</span><span class="o">.</span><span class="n">pages</span> <span class="k">for</span> <span class="n">book</span> <span class="ow">in</span> <span class="n">books</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">has_author</span><span class="p">(</span><span class="n">books</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="n">book</span><span class="o">.</span><span class="n">author</span> <span class="o">==</span> <span class="n">name</span> <span class="k">for</span> <span class="n">book</span> <span class="ow">in</span> <span class="n">books</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<h3 id="syntax-from-older-versions-of-python">Syntax from older versions of Python</h3>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Before</label><label for="__tabbed_3_2">After</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Library</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">shelves</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">Library</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">shelves</span> <span class="o">=</span> <span class="n">shelves</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">find</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+        <span class="k">for</span> <span class="n">shelf</span><span class="p">,</span> <span class="n">titles</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">shelves</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">title</span> <span class="ow">in</span> <span class="n">titles</span><span class="p">:</span>
+                <span class="k">return</span> <span class="s2">"</span><span class="si">{}</span><span class="s2"> is on shelf </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">shelf</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Library</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">shelves</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">shelves</span> <span class="o">=</span> <span class="n">shelves</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">find</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">shelf</span><span class="p">,</span> <span class="n">titles</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">shelves</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">title</span> <span class="ow">in</span> <span class="n">titles</span><span class="p">:</span>
+                <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2"> is on shelf </span><span class="si">{</span><span class="n">shelf</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">return</span> <span class="kc">None</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="changes-to-make-yourself">Changes to make yourself</h2>
+<p>Some changes need a person. Ruff reports the loop in <code>long_titles</code>, but it doesn't suggest the dataclass or the <code>Counter</code>.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Before</label><label for="__tabbed_4_2">After</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Book</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">author</span><span class="p">,</span> <span class="n">pages</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="n">title</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">author</span> <span class="o">=</span> <span class="n">author</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pages</span> <span class="o">=</span> <span class="n">pages</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Book(title=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">title</span><span class="si">!r}</span><span class="s2">, author=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">author</span><span class="si">!r}</span><span class="s2">, pages=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">pages</span><span class="si">!r}</span><span class="s2">)"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">other</span><span class="o">.</span><span class="vm">__class__</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">NotImplemented</span>
+        <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">title</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">author</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pages</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span>
+            <span class="n">other</span><span class="o">.</span><span class="n">title</span><span class="p">,</span>
+            <span class="n">other</span><span class="o">.</span><span class="n">author</span><span class="p">,</span>
+            <span class="n">other</span><span class="o">.</span><span class="n">pages</span><span class="p">,</span>
+        <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">long_titles</span><span class="p">(</span><span class="n">books</span><span class="p">):</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">book</span> <span class="ow">in</span> <span class="n">books</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">book</span><span class="o">.</span><span class="n">pages</span> <span class="o">&gt;</span> <span class="mi">500</span><span class="p">:</span>
+            <span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">book</span><span class="o">.</span><span class="n">title</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">count_authors</span><span class="p">(</span><span class="n">books</span><span class="p">):</span>
+    <span class="n">counts</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">book</span> <span class="ow">in</span> <span class="n">books</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">book</span><span class="o">.</span><span class="n">author</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">counts</span><span class="p">:</span>
+            <span class="n">counts</span><span class="p">[</span><span class="n">book</span><span class="o">.</span><span class="n">author</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">counts</span><span class="p">[</span><span class="n">book</span><span class="o">.</span><span class="n">author</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">counts</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Book</span><span class="p">:</span>
+    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">author</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">pages</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">long_titles</span><span class="p">(</span><span class="n">books</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">book</span><span class="o">.</span><span class="n">title</span> <span class="k">for</span> <span class="n">book</span> <span class="ow">in</span> <span class="n">books</span> <span class="k">if</span> <span class="n">book</span><span class="o">.</span><span class="n">pages</span> <span class="o">&gt;</span> <span class="mi">500</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">count_authors</span><span class="p">(</span><span class="n">books</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">Counter</span><span class="p">(</span><span class="n">book</span><span class="o">.</span><span class="n">author</span> <span class="k">for</span> <span class="n">book</span> <span class="ow">in</span> <span class="n">books</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Shorter is not always better. Keep the longer version when it is easier to read, for example instead of a comprehension with several conditions.</p>
+<h2 id="find-dead-code">Find dead code</h2>
+<p>Ruff looks at one file at a time. With the configuration above it finds unused imports (<code>F401</code>), unused variables (<code>F841</code>) and code that was commented out (<code>ERA001</code>). Two other tools find what Ruff misses: mypy finds code that can't run, and Vulture finds private code that nobody uses.</p>
+<h3 id="code-that-cant-run">Code that can't run</h3>
+<p>If you use <a href="https://mypy.readthedocs.io/">mypy</a> already, it can also find dead code. It knows the types, so it notices conditions that can never be true:</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">days_late</span><span class="p">(</span><span class="n">days</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">days</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">0</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">days</span> <span class="o">-</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>mypy
+<span class="go">src/loans.py:3: error: Statement is unreachable  [unreachable]</span>
+<span class="go">Found 1 error in 1 file (checked 1 source file)</span>
+</code></pre></div>
+<p>This needs <code>warn_unreachable</code>, which is <a href="https://mypy.readthedocs.io/en/stable/command_line.html#cmdoption-mypy-warn-unreachable">not part of <code>--strict</code></a>. With <code>check_untyped_defs</code>, mypy also looks inside functions without type hints.</p>
+<p>Mypy trusts the hints. If people without a type checker call your function, they can still pass <code>None</code>, so decide whether the check protects them before you remove it. Mypy doesn't report branches for other versions of Python or other systems, nor lines that only raise an error.</p>
+<h3 id="private-code-that-nobody-uses">Private code that nobody uses</h3>
+<p>A public function or method that your own code never calls is not necessarily dead. The people who use your library may call it, or override it if your library is a framework. A name that starts with an underscore is different: by convention, only your own code uses it. If your code doesn't, it can probably go.</p>
+<p>Mypy doesn't look for unused functions. <a href="https://github.com/jendrikseipp/vulture">Vulture</a> does, and the <code>ignore_names</code> setting above limits it to private names. The pattern <code>[!_]*</code> matches every name that doesn't start with an underscore.</p>
+<p>Take this module:</p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Exporter</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Extend this class to do more with each book."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">export</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">book</span><span class="p">,</span> <span class="n">style</span><span class="p">):</span>
+        <span class="n">render</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"_as_</span><span class="si">{</span><span class="n">style</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">render</span><span class="p">(</span><span class="n">book</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">export_all</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">books</span><span class="p">,</span> <span class="n">style</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">export</span><span class="p">(</span><span class="n">book</span><span class="p">,</span> <span class="n">style</span><span class="p">)</span> <span class="k">for</span> <span class="n">book</span> <span class="ow">in</span> <span class="n">books</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_as_text</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">book</span><span class="p">):</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">book</span><span class="o">.</span><span class="n">title</span><span class="si">}</span><span class="s2"> by </span><span class="si">{</span><span class="n">book</span><span class="o">.</span><span class="n">author</span><span class="si">}</span><span class="s2">"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_old_label</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">book</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">book</span><span class="o">.</span><span class="n">title</span> <span class="o">+</span> <span class="s2">", "</span> <span class="o">+</span> <span class="n">book</span><span class="o">.</span><span class="n">author</span>
+</code></pre></div>
+<p>Vulture says nothing about <code>export_all</code>, which is public, and reports two private methods:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>vulture
+<span class="go">src/library.py:11: unused method '_as_text' (60% confidence)</span>
+<span class="go">src/library.py:14: unused method '_old_label' (60% confidence)</span>
+</code></pre></div>
+<p>The 60% means that Vulture only knows that the name appears nowhere else, so check each one. Here <code>_old_label</code> can go, but <code>_as_text</code> is called through <code>getattr</code>. List such names in a file:</p>
+<div class="highlight"><span class="filename">whitelist.py</span><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">library</span><span class="w"> </span><span class="kn">import</span> <span class="n">Exporter</span>
+
+<span class="n">Exporter</span><span class="o">.</span><span class="n">_as_text</span>  <span class="c1"># called through getattr</span>
+</code></pre></div>
+<p>Pass that file along, and the name is no longer reported:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>vulture<span class="w"> </span>src<span class="w"> </span>whitelist.py
+<span class="go">src/library.py:14: unused method '_old_label' (60% confidence)</span>
+</code></pre></div>
+<p>Some advice:</p>
+<ul>
+<li>Check only the source, not the tests. Otherwise a method that only its own test uses looks alive.</li>
+<li>Some private methods are meant to be overridden, or are used by others anyway. Search for the name in the packages that build on yours, if you know them.</li>
+<li>Run Vulture again after removing code, because that can leave more code unused.</li>
+<li>Vulture's exit code is 3 when it finds something, so it can fail a build.</li>
+<li>In an application that nobody imports, public names can be dead too. Leave out <code>ignore_names</code> there.</li>
+</ul>
+<p>Whole files can be dead weight too. <a href="../#quick-start"><code>slimify inspect</code></a> lists the ones that a wheel can do without.</p>
+<h2 id="code-for-other-versions-and-systems">Code for other versions and systems</h2>
+<p>Code often has branches for older versions of Python. Once you no longer support those versions, the branches are dead. Raise <code>requires-python</code>, and the same Ruff commands remove them:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="5:2"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><input id="__tabbed_5_2" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">Before</label><label for="__tabbed_5_2">After</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">version_info</span> <span class="o">&gt;=</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">11</span><span class="p">):</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">tomllib</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">tomli</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tomllib</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_settings</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">tomllib</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">tomllib</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_settings</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">tomllib</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Dependencies can be limited in the same way. With <code>tomli; python_version &lt; "3.11"</code>, only the people who need the backport download it.</p>
+<p>As long as you support several versions, your source needs every branch. Whether a wheel does depends on its name:</p>
+<table>
+<thead>
+<tr>
+<th>Name of the wheel ends in</th>
+<th>Runs on</th>
+<th>Branches it needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>py3-none-any.whl</code></td>
+<td>every Python 3 that <code>requires-python</code> allows, on every system</td>
+<td>all of them</td>
+</tr>
+<tr>
+<td><code>cp313-cp313-win_amd64.whl</code></td>
+<td>CPython 3.13 on Windows</td>
+<td>only those for that version and system</td>
+</tr>
+</tbody>
+</table>
+<p>In a wheel of the second kind, a branch for Python 3.11 or for Linux never runs. Slimify does not remove such branches.</p>
+<p>In our measurement those wheels had little to gain. Of the 100 wheels, 28 were made for a specific system, and these branches were at most 0.3% of their size. The large savings in the first table are all in <code>py3-none-any</code> wheels, which need every branch.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": [], "search": "../assets/javascripts/workers/search.b8dbb3d2.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.af256bd8.min.js"></script>
+      
+    
+  </body>
+</html>

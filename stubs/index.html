@@ -1,0 +1,958 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../concise/">
+      
+      
+        <link rel="next" href="../safety/">
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.33">
+    
+    
+      
+        <title>Ship type stubs separately - Slimify</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.3cba04c6.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#ship-type-stubs-separately" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Slimify" class="md-header__button md-logo" aria-label="Slimify" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54Z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Slimify
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Ship type stubs separately
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var media,input,key,value,palette=__md_get("__palette");if(palette&&palette.color){"(prefers-color-scheme)"===palette.color.media&&(media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']"),palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent"));for([key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Slimify" class="md-nav__button md-logo" aria-label="Slimify" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54Z"/></svg>
+
+    </a>
+    Slimify
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../makeup/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    See what a wheel is made of
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slimming/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Slim a wheel
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Configuration
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../limits/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Limit the size
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../verify/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Compare two wheels
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diagnose/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Find what a package needs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../badge/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Make a badge
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Use it from Python
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concise/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Write less code
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Ship type stubs separately
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Ship type stubs separately
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#is-it-worth-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      Is it worth it?
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#generate-the-stubs" class="md-nav__link">
+    <span class="md-ellipsis">
+      Generate the stubs
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-the-stubs" class="md-nav__link">
+    <span class="md-ellipsis">
+      Check the stubs
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#publish-two-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      Publish two packages
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tell-your-users" class="md-nav__link">
+    <span class="md-ellipsis">
+      Tell your users
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-smaller-step-typing-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      A smaller step: typing dependencies
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../safety/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    How it stays safe
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Command reference
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ideas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Ideas
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Changelog
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#is-it-worth-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      Is it worth it?
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#generate-the-stubs" class="md-nav__link">
+    <span class="md-ellipsis">
+      Generate the stubs
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-the-stubs" class="md-nav__link">
+    <span class="md-ellipsis">
+      Check the stubs
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#publish-two-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      Publish two packages
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tell-your-users" class="md-nav__link">
+    <span class="md-ellipsis">
+      Tell your users
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-smaller-step-typing-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      A smaller step: typing dependencies
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+<h1 id="ship-type-stubs-separately">Ship type stubs separately</h1>
+<p>Type hints help people who write code: their type checker and their editor read them. Most programs run the same without them. So types can be treated as a development dependency, in a package of their own that only developers install.</p>
+<p>Several projects do this already. <a href="https://pypi.org/project/pandas-stubs/"><code>pandas-stubs</code></a> and <a href="https://pypi.org/project/scipy-stubs/"><code>scipy-stubs</code></a> are separate from the libraries they describe, and <a href="https://github.com/python/typeshed">typeshed</a> publishes packages such as <a href="https://pypi.org/project/types-requests/"><code>types-requests</code></a>.</p>
+<p>This is a suggestion, not something that slimify does for you.</p>
+<h2 id="is-it-worth-it">Is it worth it?</h2>
+<p>Often not. Look at how your library is typed:</p>
+<table>
+<thead>
+<tr>
+<th>Your library has</th>
+<th>Advice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Large <code>.pyi</code> files</td>
+<td>Consider a separate package. Those files leave the wheel completely.</td>
+</tr>
+<tr>
+<td>Hints in the <code>.py</code> files</td>
+<td>Keep them there. A separate package saves nothing as long as the hints also stay in the code, and slimify can't remove them yet.</td>
+</tr>
+<tr>
+<td>No types</td>
+<td>Start with hints in the code. If you can't change the code, publish stubs.</td>
+</tr>
+</tbody>
+</table>
+<p>This is what we measured in December 2026, in one wheel of each of the 100 most downloaded packages on PyPI:</p>
+<table>
+<thead>
+<tr>
+<th>Part of the wheel</th>
+<th>Wheels that have it</th>
+<th>Wheels where it is 1% or more</th>
+<th>Largest share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.pyi</code> files</td>
+<td>19</td>
+<td>6</td>
+<td>21.7% (googleapis-common-protos)</td>
+</tr>
+<tr>
+<td>Hints in the code</td>
+<td>84</td>
+<td>42</td>
+<td>13.4% (fastapi)</td>
+</tr>
+</tbody>
+</table>
+<p>The second row is an estimate, and leaves out hints on the attributes of classes. To see the share of <code>.pyi</code> files in your own wheel, look for "Type stubs" in <a href="../makeup/">the report of <code>slimify inspect</code></a>.</p>
+<p>A separate package also has a price:</p>
+<ul>
+<li><strong>Users have to know about it.</strong> Without the stubs, their type checker knows nothing about your library, and their editor may know less.</li>
+<li><strong>It can fall behind.</strong> Every release of the library may need a release of the stubs.</li>
+</ul>
+<p>That is why the <a href="https://typing.python.org/en/latest/guides/libraries.html">typing guide for libraries</a> prefers hints in the code.</p>
+<div class="admonition warning">
+<p class="admonition-title">Some code reads its hints while running</p>
+<p>Dataclasses, Pydantic, FastAPI and Typer use hints to decide what the code does. Stubs can describe such code, but they can't replace the hints in it.</p>
+</div>
+<h2 id="generate-the-stubs">Generate the stubs</h2>
+<p>A stub is a <code>.pyi</code> file with the names and types of a module, but not the code. Take a library called <code>shelf</code>, with this module:</p>
+<div class="highlight"><span class="filename">src/shelf/loans.py</span><pre><span></span><code><span class="sd">"""Loans of books."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span><span class="p">,</span> <span class="n">timedelta</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Loan</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A book that somebody has borrowed."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">due</span><span class="p">:</span> <span class="n">date</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="n">title</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">due</span> <span class="o">=</span> <span class="n">due</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_late</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">today</span><span class="p">:</span> <span class="n">date</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Tell whether the book should have been returned."""</span>
+        <span class="k">return</span> <span class="n">today</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">due</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">borrow</span><span class="p">(</span><span class="n">titles</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">today</span><span class="p">:</span> <span class="n">date</span><span class="p">,</span> <span class="n">days</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">14</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Loan</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Borrow books for a number of days."""</span>
+    <span class="n">due</span> <span class="o">=</span> <span class="n">today</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">days</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">Loan</span><span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">due</span><span class="p">)</span> <span class="k">for</span> <span class="n">title</span> <span class="ow">in</span> <span class="n">titles</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">count_late</span><span class="p">(</span><span class="n">loans</span><span class="p">,</span> <span class="n">today</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Count the loans that are late."""</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">loan</span><span class="o">.</span><span class="n">is_late</span><span class="p">(</span><span class="n">today</span><span class="p">)</span> <span class="k">for</span> <span class="n">loan</span> <span class="ow">in</span> <span class="n">loans</span><span class="p">)</span>
+</code></pre></div>
+<p><a href="https://mypy.readthedocs.io/en/stable/stubgen.html">Stubgen</a> comes with mypy. Install your library in the same environment, then run:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>stubgen<span class="w"> </span>--package<span class="w"> </span>shelf<span class="w"> </span>--output<span class="w"> </span>stubs
+<span class="go">Processed 2 modules</span>
+<span class="go">Generated files under stubs/shelf/</span>
+</code></pre></div>
+<p>It makes a stub for every module:</p>
+<div class="highlight"><span class="filename">stubs/shelf/loans.pyi</span><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">_typeshed</span><span class="w"> </span><span class="kn">import</span> <span class="n">Incomplete</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Loan</span><span class="p">:</span>
+    <span class="n">title</span><span class="p">:</span> <span class="n">Incomplete</span>
+    <span class="n">due</span><span class="p">:</span> <span class="n">Incomplete</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">due</span><span class="p">:</span> <span class="n">date</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span> <span class="o">...</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_late</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">today</span><span class="p">:</span> <span class="n">date</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span> <span class="o">...</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">borrow</span><span class="p">(</span><span class="n">titles</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">today</span><span class="p">:</span> <span class="n">date</span><span class="p">,</span> <span class="n">days</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">14</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Loan</span><span class="p">]:</span> <span class="o">...</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">count_late</span><span class="p">(</span><span class="n">loans</span><span class="p">,</span> <span class="n">today</span><span class="p">):</span> <span class="o">...</span>
+</code></pre></div>
+<p>This is a draft. Stubgen copies the hints that exist, and guesses little:</p>
+<ul>
+<li><code>Incomplete</code> means that the type is missing. Here, <code>self.title: str = title</code> in the code would fix it.</li>
+<li><code>count_late</code> has no types, because the code has none.</li>
+</ul>
+<p>Add missing hints to the code where you can, not to the stubs. Stubgen overwrites its earlier output without asking, so changes in the stubs are lost when you run it again.</p>
+<p>These options help in some cases:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--include-docstrings</code></td>
+<td>Editors should show the docstrings from the stubs</td>
+</tr>
+<tr>
+<td><code>--inspect-mode</code></td>
+<td>Names are created while the module is imported</td>
+</tr>
+<tr>
+<td><code>--no-import</code></td>
+<td>Importing the library has side effects</td>
+</tr>
+</tbody>
+</table>
+<p>Use a recent version of mypy. We saw version 1.11 write an <code>__init__</code> without types for dataclasses, which hides the types of their fields. Version 2.5 doesn't.</p>
+<p>Other tools can do more when the code has few hints. <a href="https://pyrefly.org/en/docs/stubgen/">Pyrefly</a> infers more types from the code, and <a href="https://monkeytype.readthedocs.io/en/latest/">MonkeyType</a> records the types that it sees while your tests run. The <a href="https://typing.python.org/en/latest/guides/writing_stubs.html">typing guide for stubs</a> compares them.</p>
+<h2 id="check-the-stubs">Check the stubs</h2>
+<p><a href="https://mypy.readthedocs.io/en/stable/stubtest.html">Stubtest</a>, also part of mypy, imports the library and compares it with the stubs:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span><span class="nv">MYPYPATH</span><span class="o">=</span>stubs<span class="w"> </span>stubtest<span class="w"> </span>shelf
+<span class="go">Success: no issues found in 2 modules</span>
+</code></pre></div>
+<p>Run it in CI, so that the stubs can't fall behind. This is what it prints after <code>days</code> was renamed to <code>period</code> in the code only:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span><span class="nv">MYPYPATH</span><span class="o">=</span>stubs<span class="w"> </span>stubtest<span class="w"> </span>--concise<span class="w"> </span>shelf
+<span class="go">shelf.loans.borrow is inconsistent, stub parameter "days" differs from runtime parameter "period"</span>
+</code></pre></div>
+<p>Stubtest compares names, parameters and default values. It can't tell whether a return type is right, and it doesn't complain about missing types.</p>
+<h2 id="publish-two-packages">Publish two packages</h2>
+<p>The stubs get their own <code>pyproject.toml</code>, next to the generated directory:</p>
+<div class="highlight"><pre><span></span><code>pyproject.toml
+src/shelf/
+stubs/pyproject.toml
+stubs/shelf/
+</code></pre></div>
+<div class="highlight"><span class="filename">stubs/pyproject.toml</span><pre><span></span><code><span class="k">[build-system]</span>
+<span class="n">requires</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"hatchling"</span><span class="p">]</span>
+<span class="n">build-backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"hatchling.build"</span>
+
+<span class="k">[project]</span>
+<span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"shelf-stubs"</span>
+<span class="n">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"1.4.0"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Type stubs for shelf"</span>
+<span class="n">dependencies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"shelf==1.4.*"</span><span class="p">]</span>
+
+<span class="k">[tool.hatch.build.targets.wheel.force-include]</span>
+<span class="s2">"shelf"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"shelf-stubs"</span>
+</code></pre></div>
+<ul>
+<li>In the wheel, the directory has to be called <code>shelf-stubs</code>. <a href="https://typing.python.org/en/latest/spec/distributing.html#stub-only-packages">Type checkers look for that name</a>, and prefer it over types in the library itself.</li>
+<li>Don't call the package <code>types-shelf</code>. Names that start with <code>types-</code> are for typeshed.</li>
+<li>The dependency tells which versions of the library the stubs describe.</li>
+</ul>
+<p>If the library had <code>.pyi</code> files or a <code>py.typed</code> marker, leave them out of its wheel. With Hatch:</p>
+<div class="highlight"><span class="filename">pyproject.toml</span><pre><span></span><code><span class="k">[tool.hatch.build.targets.wheel]</span>
+<span class="n">packages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"src/shelf"</span><span class="p">]</span>
+<span class="n">exclude</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"*.pyi"</span><span class="p">,</span><span class="w"> </span><span class="s2">"py.typed"</span><span class="p">]</span>
+</code></pre></div>
+<p>Then build both:</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>build<span class="w"> </span>--out-dir<span class="w"> </span>dist
+uv<span class="w"> </span>build<span class="w"> </span>stubs<span class="w"> </span>--out-dir<span class="w"> </span>dist
+</code></pre></div>
+<h2 id="tell-your-users">Tell your users</h2>
+<p>Say in your README that the types are in another package, and that it belongs in the development dependencies:</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>add<span class="w"> </span>shelf
+uv<span class="w"> </span>add<span class="w"> </span>--dev<span class="w"> </span>shelf-stubs
+</code></pre></div>
+<p>Take a program with a mistake in it:</p>
+<div class="highlight"><span class="filename">app.py</span><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">shelf</span><span class="w"> </span><span class="kn">import</span> <span class="n">borrow</span>
+
+<span class="n">borrow</span><span class="p">([</span><span class="s2">"Emma"</span><span class="p">],</span> <span class="n">date</span><span class="o">.</span><span class="n">today</span><span class="p">(),</span> <span class="n">days</span><span class="o">=</span><span class="s2">"7"</span><span class="p">)</span>
+</code></pre></div>
+<p>Without the stubs, mypy can't find the mistake:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>mypy<span class="w"> </span>app.py
+<span class="go">app.py:3: error: Skipping analyzing "shelf": module is installed, but missing library stubs or py.typed marker  [import-untyped]</span>
+<span class="go">app.py:3: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports</span>
+<span class="go">Found 1 error in 1 file (checked 1 source file)</span>
+</code></pre></div>
+<p>With the stubs, it does:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>mypy<span class="w"> </span>app.py
+<span class="go">app.py:5: error: Argument "days" to "borrow" has incompatible type "str"; expected "int"  [arg-type]</span>
+<span class="go">Found 1 error in 1 file (checked 1 source file)</span>
+</code></pre></div>
+<h2 id="a-smaller-step-typing-dependencies">A smaller step: typing dependencies</h2>
+<p>You can keep the hints in the code and still spare your users a download. Some libraries depend on <code>typing-extensions</code> or on a <code>types-</code> package only for their hints. Import those for the type checker alone:</p>
+<div class="highlight"><pre><span></span><code><span class="sd">"""Recognise the numbers of books."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">typing_extensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeIs</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">is_isbn</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TypeIs</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Tell whether a value looks like an ISBN."""</span>
+    <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"-"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">13</span><span class="p">)</span>
+</code></pre></div>
+<p><code>TYPE_CHECKING</code> is false when the code runs, so <code>typing_extensions</code> doesn't have to be installed. The first import keeps Python from evaluating the hints. Type checkers know <code>typing_extensions</code> without installing it. If your hints use any other package, developers who use your library need that package too, so mention it in your README.</p>
+<p>Don't do this when something reads your hints while the program runs, as in the warning above.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": [], "search": "../assets/javascripts/workers/search.b8dbb3d2.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.af256bd8.min.js"></script>
+      
+    
+  </body>
+</html>

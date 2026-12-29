@@ -1,0 +1,830 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../configuration/">
+      
+      
+        <link rel="next" href="../verify/">
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.33">
+    
+    
+      
+        <title>Limit the size - Slimify</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.3cba04c6.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#limit-the-size" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Slimify" class="md-header__button md-logo" aria-label="Slimify" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54Z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Slimify
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Limit the size
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var media,input,key,value,palette=__md_get("__palette");if(palette&&palette.color){"(prefers-color-scheme)"===palette.color.media&&(media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']"),palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent"));for([key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Slimify" class="md-nav__button md-logo" aria-label="Slimify" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54Z"/></svg>
+
+    </a>
+    Slimify
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../makeup/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    See what a wheel is made of
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slimming/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Slim a wheel
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Configuration
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Limit the size
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Limit the size
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#set-a-limit" class="md-nav__link">
+    <span class="md-ellipsis">
+      Set a limit
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limit-the-total-with-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      Limit the total with dependencies
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#raise-a-limit" class="md-nav__link">
+    <span class="md-ellipsis">
+      Raise a limit
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#in-github-actions" class="md-nav__link">
+    <span class="md-ellipsis">
+      In GitHub Actions
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#before-you-push" class="md-nav__link">
+    <span class="md-ellipsis">
+      Before you push
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#without-a-hook" class="md-nav__link">
+    <span class="md-ellipsis">
+      Without a hook
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../verify/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Compare two wheels
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diagnose/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Find what a package needs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../badge/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Make a badge
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Use it from Python
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concise/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Write less code
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stubs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Ship type stubs separately
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../safety/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    How it stays safe
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Command reference
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ideas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Ideas
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Changelog
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#set-a-limit" class="md-nav__link">
+    <span class="md-ellipsis">
+      Set a limit
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limit-the-total-with-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      Limit the total with dependencies
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#raise-a-limit" class="md-nav__link">
+    <span class="md-ellipsis">
+      Raise a limit
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#in-github-actions" class="md-nav__link">
+    <span class="md-ellipsis">
+      In GitHub Actions
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#before-you-push" class="md-nav__link">
+    <span class="md-ellipsis">
+      Before you push
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#without-a-hook" class="md-nav__link">
+    <span class="md-ellipsis">
+      Without a hook
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+<h1 id="limit-the-size">Limit the size</h1>
+<p>Packages grow a little with every change, and nobody notices. Set a limit, and let your tools tell you when a wheel goes over it.</p>
+<h2 id="set-a-limit">Set a limit</h2>
+<p>Look at how large your wheel is now with <a href="../makeup/"><code>slimify inspect --build</code></a>, and choose a limit a little above that:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[tool.slimify]</span>
+<span class="n">max-size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"500kB"</span>
+</code></pre></div>
+<p><code>slimify check</code> fails when a wheel is over the limit, and shows what takes the space. It also fails when a wheel holds unnecessary files.</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>slimify<span class="w"> </span>check<span class="w"> </span>dist/*.whl<span class="w"> </span>--max-size<span class="w"> </span>3kB
+<span class="go">greetings-1.0-py3-none-any.whl (4.9 kB): 1.9 kB over the limit of 3.0 kB; 3 files to remove (2.2 kB), see slimify inspect</span>
+
+<span class="go">Made of:</span>
+<span class="go">     2.2 kB   44.0%  Tests (unnecessary)</span>
+<span class="go">     1.3 kB   26.3%  Metadata</span>
+<span class="go">      821 B   16.7%  Code</span>
+<span class="go">      270 B    5.5%  Other files</span>
+<span class="go">      220 B    4.5%  Docstrings</span>
+<span class="go">      148 B    3.0%  Comments</span>
+
+<span class="go">Largest files:</span>
+<span class="go">     1.7 kB  greetings/tests/names.csv</span>
+<span class="go">      687 B  greetings/core.py</span>
+<span class="go">      673 B  greetings-1.0.dist-info/RECORD</span>
+<span class="go">      348 B  greetings/tests/test_core.py</span>
+<span class="go">      325 B  greetings/cli.py</span>
+</code></pre></div>
+<h2 id="limit-the-total-with-dependencies">Limit the total with dependencies</h2>
+<p><code>max-total-size</code> is a limit for the wheel and everything that gets installed with it:</p>
+<div class="highlight"><pre><span></span><code><span class="gp">$ </span>slimify<span class="w"> </span>check<span class="w"> </span>shop/*.whl<span class="w"> </span>--max-total-size<span class="w"> </span>2MB
+<span class="go">shop-1.0-py3-none-any.whl (30.8 kB, 5.5 MB with dependencies): 3.5 MB over the total limit of 2.0 MB</span>
+
+<span class="go">With 5 dependencies, it is 5.5 MB to download for Python 3.13 on Linux x86_64.</span>
+
+<span class="go">  Brings in  Saves if dropped</span>
+<span class="go">     4.5 MB            4.2 MB  reports 1.0</span>
+<span class="go">     1.3 MB          981.3 kB  payments 1.0</span>
+<span class="go">   300.6 kB               0 B  dates 1.0</span>
+
+<span class="go">Largest packages:</span>
+<span class="go">     4.0 MB  tables 1.0, needed by reports</span>
+<span class="go">   900.6 kB  crypto 1.0, needed by payments</span>
+<span class="go">   300.6 kB  dates 1.0, needed by payments, reports, shop</span>
+<span class="go">   200.7 kB  reports 1.0, needed by shop</span>
+<span class="go">    80.7 kB  payments 1.0, needed by shop</span>
+
+<span class="gp">$ </span>slimify<span class="w"> </span>check<span class="w"> </span>shop/*.whl<span class="w"> </span>--max-total-size<span class="w"> </span>2MB<span class="w"> </span>--exclude-dependencies<span class="w"> </span>tables
+<span class="go">shop-1.0-py3-none-any.whl (30.8 kB, 1.5 MB with the dependencies that count): ok</span>
+</code></pre></div>
+<p>You can leave out dependencies that you accept as they are, or count only some:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[tool.slimify]</span>
+<span class="n">max-total-size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"2MB"</span>
+<span class="n">exclude-dependencies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"tables"</span><span class="p">]</span>
+</code></pre></div>
+<ul>
+<li><code>exclude-dependencies</code> leaves out these packages, and what only they need.</li>
+<li><code>include-dependencies</code> counts only these packages, and everything that they need. What you exclude still doesn't count.</li>
+</ul>
+<p>The total can change without a change of yours, because it uses the newest versions that fit together. It also differs between systems and versions of Python, see <a href="../makeup/#count-the-dependencies-too">Count the dependencies too</a>. <code>--extras NAMES</code> adds the dependencies of extras.</p>
+<h2 id="raise-a-limit">Raise a limit</h2>
+<p>When a wheel has to grow, raise the limit in the same change. That way it is a decision that someone can review.</p>
+<p>The exit code is 0 when all is well, 1 when a wheel fails, and 2 when something else is wrong, such as a file that can't be read.</p>
+<h2 id="in-github-actions">In GitHub Actions</h2>
+<p>The action checks the wheels that you built. It also writes what they are made of to the summary of the run.</p>
+<div class="highlight"><pre><span></span><code><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">uv build</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">valentincalomme/slimify@main</span>
+</code></pre></div>
+<p>It reads the settings of your project. These inputs are optional:</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wheels</code></td>
+<td>The wheels to check, <code>dist/*.whl</code> by default</td>
+</tr>
+<tr>
+<td><code>max-size</code></td>
+<td>The largest size allowed, instead of the one in your settings</td>
+</tr>
+<tr>
+<td><code>max-total-size</code></td>
+<td>The same for the wheel and its dependencies together, counted for Python 3.13 on the system of the job</td>
+</tr>
+</tbody>
+</table>
+<p>Slimify has no release yet, so here and in the hook below, use the full hash of a commit instead of <code>main</code> if you want to be sure that nothing changes.</p>
+<h2 id="before-you-push">Before you push</h2>
+<p>There is a hook for <a href="https://prek.j178.dev">prek</a> and <a href="https://pre-commit.com">pre-commit</a>. It builds the wheel and checks it before each push, because building takes too long for every commit.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">repos</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/valentincalomme/slimify</span>
+<span class="w">    </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">main</span>
+<span class="w">    </span><span class="nt">hooks</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">slimify-check</span>
+</code></pre></div>
+<p>Install it with <code>prek install --hook-type pre-push</code>, or the same with <code>pre-commit</code>. The limit comes from your settings, or from <code>args: [--max-size=500kB]</code>.</p>
+<h2 id="without-a-hook">Without a hook</h2>
+<p><code>slimify check --build</code> does the same by hand. It needs <a href="https://pypi.org/project/build/">build</a> next to slimify, or uv.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": [], "search": "../assets/javascripts/workers/search.b8dbb3d2.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.af256bd8.min.js"></script>
+      
+    
+  </body>
+</html>
