@@ -12,6 +12,8 @@ With [mise activated](https://mise.jdx.dev/getting-started.html) in your shell, 
 
 The versions are in `mise.toml`, and `mise.lock` has their checksums. You can also install uv and just in another way. `uv tool install rust-just` installs just, for example. Then use uv 0.14 or later.
 
+The repository also has a [devcontainer](https://containers.dev), which sets all of this up in Docker. In VS Code, run "Dev Containers: Clone Repository in Container Volume". On GitHub, choose "Code" and then "Codespaces". If you open a folder in the container that you also use outside of it, run `just install` again when you switch, because both share the git hooks.
+
 uv downloads every version of Python that you don't have yet. [prek](https://prek.j178.dev) runs the git hooks, and `just install` sets it up.
 
 | Command | What it does |
