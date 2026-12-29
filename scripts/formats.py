@@ -71,8 +71,10 @@ def check_change(name: str, text: str) -> list[str]:
     match = CHANGE_FILE.fullmatch(name)
     if not match:
         return [
-            "name it after the pull request and the kind of change, such as "
-            f"`12.added.md`. The kind is one of {', '.join(VERBS)}"
+            (
+                "name it after the pull request and the kind of change, such as "
+                f"`12.added.md`. The kind is one of {', '.join(VERBS)}"
+            )
         ]
     text = text.strip()
     if not text:

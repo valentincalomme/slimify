@@ -109,8 +109,10 @@ def run(
     [
         ("feat: add a badge\n# Please enter the commit message\n", 0),
         (
-            "feat: add a badge\n# ------------------------ >8 ------------------------\n"
-            "diff --git a/a b/a\n",
+            (
+                "feat: add a badge\n# ------------------------ >8 ------------------------\n"
+                "diff --git a/a b/a\n"
+            ),
             0,
         ),
         ("Merge branch 'main' into badge\n", 0),

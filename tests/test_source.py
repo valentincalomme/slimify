@@ -15,7 +15,6 @@ from slimify._source import CannotSlimError, is_same_program, slim_source
 from slimify.settings import SCOPES as SETTINGS_SCOPES
 from slimify.settings import Settings
 
-
 PARTS = [
     (),
     ("details",),

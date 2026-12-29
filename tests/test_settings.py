@@ -117,7 +117,7 @@ def test_config_replaces_the_search(tmp_path: Path) -> None:
 def test_explains_mistakes(tmp_path: Path, text: str, message: str) -> None:
     """A mistake never passes in silence, and the message says where it is."""
     write(tmp_path / "slimify.toml", text)
-    with pytest.raises(SettingsError, match="slimify.toml") as error:
+    with pytest.raises(SettingsError, match=r"slimify\.toml") as error:
         load_settings(directory=tmp_path, environ={})
     assert message in str(error.value)
 

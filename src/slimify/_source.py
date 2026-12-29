@@ -91,9 +91,9 @@ def slim_source(
 def find_docstrings(
     source: bytes, settings: Settings, path: PurePosixPath
 ) -> dict[int, str]:
-    """Return the line and the owner of each docstring that has to go.
+    r"""Return the line and the owner of each docstring that has to go.
 
-    >>> source = b"class A:\\n    def f():\\n        'Doc.'"
+    >>> source = b"class A:\n    def f():\n        'Doc.'"
     >>> find_docstrings(source, Settings(docstrings=("all",)), PurePosixPath("a.py"))
     {3: 'A.f'}
     """
@@ -227,7 +227,7 @@ def _choose_comments(
         ):
             chosen.append((number, column))
         elif Comments.DIRECTIVES in comments and (tool := TOOL.search(text)):
-            # In "# why  # noqa" the explanation is for people, so it stays.
+            # An explanation in front of the directive is for people, so it stays.
             chosen.append((number, column + tool.start()))
     return chosen
 

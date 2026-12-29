@@ -179,7 +179,9 @@ def test_every_option_is_documented() -> None:
     """The reference has a section for each command, with all of its options."""
     text = (DOCS / "reference.md").read_text(encoding="utf-8")
     sections = dict(
-        re.findall(r"^## `slimify (\w+)`\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+        re.findall(
+            r"^## `slimify (\w+)`\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL
+        )
     )
     parser = cli.build_parser()
     [commands] = [

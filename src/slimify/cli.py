@@ -749,8 +749,10 @@ def _slim_as_text(report: SlimReport, *, show_all: bool) -> str:
     if report.changed:
         saved = sum(file.size - file.new_size for file in report.changed)
         lines += [
-            f"Shortened {_count(report.changed)} by {_format_size(saved)} "
-            "before compression.",
+            (
+                f"Shortened {_count(report.changed)} by {_format_size(saved)} "
+                "before compression."
+            ),
             "",
         ]
     if report.skipped:
@@ -802,8 +804,10 @@ def _as_text(
 
     if report.in_use:
         lines += [
-            f"Not counted: {_count(report.in_use)} with such a name that the package "
-            "itself seems to use.",
+            (
+                f"Not counted: {_count(report.in_use)} with such a name that the package "
+                "itself seems to use."
+            ),
             "",
         ]
     if report.flagged:
@@ -914,8 +918,10 @@ def _as_markdown(
     if report.flagged:
         lines += [
             "",
-            f"Without {_count(report.flagged)} that look unnecessary, it would be "
-            f"about {report.savings_percent:.1f}% smaller.",
+            (
+                f"Without {_count(report.flagged)} that look unnecessary, it would be "
+                f"about {report.savings_percent:.1f}% smaller."
+            ),
         ]
     return "\n".join(lines)
 
