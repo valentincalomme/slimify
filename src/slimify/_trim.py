@@ -2,6 +2,7 @@
 
 import ast
 import re
+import warnings
 from collections.abc import Callable, Collection
 
 from slimify.settings import Docstrings
@@ -38,7 +39,11 @@ def trim_docstring(literal: str, parts: Collection[str]) -> str:
         return literal
     result = f"{quotes[0]}{trimmed}{quotes[1]}"
     try:
-        if ast.literal_eval(result) != trim_text(ast.literal_eval(literal), parts):
+        with warnings.catch_warnings():
+            # Python warns about escapes such as "\d", which is not for our user.
+            warnings.simplefilter("ignore")
+            before, after = ast.literal_eval(literal), ast.literal_eval(result)
+        if after != trim_text(before, parts):
             return literal
     except (SyntaxError, ValueError):
         return literal

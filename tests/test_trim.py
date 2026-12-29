@@ -90,11 +90,31 @@ def test_leaves_other_text_alone(text: str) -> None:
     assert trim_text(text, ["sections"]) == text
 
 
+def test_numpy_sections_that_touch() -> None:
+    """An empty section ends where the next one starts, also at the end."""
+    text = "Add.\n\nReturns\n-------\nNotes\n-----\nFast."
+    assert trim_text(text, ["sections"]) == "Add.\n\nNotes\n-----\nFast."
+    assert trim_text("Add.\n\nReturns\n-------", ["sections"]) == "Add."
+
+
+def test_google_section_of_one_line() -> None:
+    """What comes right after it stays."""
+    text = "Add.\n\nReturns:\n    One.\nFast.\n:returns: One.\nReally."
+    assert trim_text(text, ["sections"]) == "Add.\n\nFast.\nReally."
+
+
 @pytest.mark.parametrize("quotes", ['"""', "'''", 'r"""'])
 def test_keeps_the_quotes(quotes: str) -> None:
     """A literal stays a literal of the same kind."""
     literal = f"{quotes}Do.\n\nArgs:\n    a: One.\n{quotes[-3:]}"
     assert trim_docstring(literal, ["sections"]) == f"{quotes}Do.{quotes[-3:]}"
+
+
+@pytest.mark.filterwarnings("error")
+def test_does_not_warn_about_escapes() -> None:
+    """The warning would be about code that the user of slimify didn't write."""
+    literal = '"""Match \\d.\n\nArgs:\n    a: One.\n"""'
+    assert trim_docstring(literal, ["sections"]) == '"""Match \\d."""'
 
 
 @pytest.mark.parametrize(
@@ -143,6 +163,51 @@ def test_leaves_difficult_literals_alone(literal: str) -> None:
             "Add.\n\n```python\n>>> add(1)\n1\n```\n\nFast.",
             "Add.\n\n\nFast.",
             id="in a fenced block",
+        ),
+        pytest.param(
+            "Add.\n\n```python\n\n>>> add(1)\n1\n\n```\nFast.",
+            "Add.\n\nFast.",
+            id="in a fenced block with blank lines",
+        ),
+        pytest.param(
+            "Add.\n\n```python\nadd(1)\n```\n\n>>> add(1)\n1\n\nFast.",
+            "Add.\n\n```python\nadd(1)\n```\n\nFast.",
+            id="next to a fenced block with something else",
+        ),
+        pytest.param(
+            "Add.\n\n~~~python\n>>> add(1)\n1\n~~~\nFast.",
+            "Add.\n\nFast.",
+            id="in a block fenced with tildes",
+        ),
+        pytest.param(
+            "Add.\n\n```\nadd(1)\n```\n```\nadd(2)\n```\n\n>>> add(1)\n1",
+            "Add.\n\n```\nadd(1)\n```\n```\nadd(2)\n```",
+            id="between fenced blocks that touch",
+        ),
+        pytest.param(
+            "Add.\n\n>>> add(1)\n1\n\n```python",
+            "Add.\n\n```python",
+            id="before a fence that never closes",
+        ),
+        pytest.param(
+            "Add.\n\n    Example:\n        >>> add(1)\n\n    Fast.",
+            "Add.\n\n    Fast.",
+            id="indented title",
+        ),
+        pytest.param(
+            "Add.\n\n    Example:   \n    >>> add(1)\n\n    Fast.",
+            "Add.\n\n    Fast.",
+            id="title with spaces behind it",
+        ),
+        pytest.param(
+            "Add.\n\nExamples\n--------\n>>> add(1)\n1\n\nFast.",
+            "Add.\n\nExamples\n--------\n\nFast.",
+            id="NumPy title with text left",
+        ),
+        pytest.param(
+            "Add.\n\nUsage\n\n>>> add(1)\n1\n\nFast.",
+            "Add.\n\nUsage\n\nFast.",
+            id="a word that is not a title",
         ),
         pytest.param("Add.\n    >>> add(1)\n    1\n", "Add.", id="no blank line"),
         pytest.param("Add.\n\nx >>> 1\n", "Add.\n\nx >>> 1\n", id="shift operator"),
