@@ -23,9 +23,11 @@ install:
     uv sync
     uv run prek install --prepare-hooks
 
-# Upgrade all dependencies and git hooks
+# Upgrade uv, just, all dependencies and the git hooks. Needs mise.
 [group("setup")]
 upgrade:
+    mise upgrade --bump
+    mise lock
     uv lock --upgrade
     uv sync
     uv run prek update
@@ -118,6 +120,11 @@ docs:
 [group("docs")]
 serve-docs:
     uv run zensical serve
+
+# Record the terminal for the README and the documentation. This needs VHS 2 and ffmpeg.
+[group("docs")]
+record:
+    uv run vhs scripts/demo.tape
 
 # Build the package, and check how PyPI will show it
 [group("release")]

@@ -39,6 +39,6 @@ def pip_prefix(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep pip away from the environment of the tests.
 
     Slimify only asks pip what it would install. If a mistake makes that a real
-    installation, as mutation testing does on purpose, it ends up here.
+    installation, it ends up here.
     """
     monkeypatch.setenv("PIP_PREFIX", str(tmp_path / "pip"))

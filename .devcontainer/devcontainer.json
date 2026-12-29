@@ -1,0 +1,24 @@
+{
+  "name": "slimify",
+  "build": { "dockerfile": "Dockerfile" },
+  "postCreateCommand": "mise trust && mise install && just install",
+  "remoteEnv": {
+    "PATH": "/home/vscode/.local/share/mise/shims:${containerEnv:PATH}"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "astral-sh.ty",
+        "charliermarsh.ruff",
+        "ms-python.python",
+        "nefrob.vscode-just-syntax",
+        "tamasfe.even-better-toml"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/home/vscode/.venv/bin/python",
+        "python.languageServer": "None",
+        "python.testing.pytestEnabled": true
+      }
+    }
+  }
+}

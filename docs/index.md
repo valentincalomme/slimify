@@ -4,6 +4,8 @@ Keep Python wheels tidy and small.
 
 Wheels often hold files that their users never need, such as tests, C sources and development leftovers. Everyone who installs the package downloads them. Slimify finds them, and writes a smaller wheel without them.
 
+![A terminal, where slimify inspect lists the tests in a wheel, and slimify slim writes a wheel without them that is 46.3% smaller](demo.gif)
+
 ## Install
 
 The first release is being tried out, as version 0.1.0rc0. Give that version when you install it, because without it you get an older, empty package. You need Python 3.11 or later. Slimify has no dependencies.

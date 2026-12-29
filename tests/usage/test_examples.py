@@ -100,6 +100,14 @@ def test_readme(
         check(block, capsys)
 
 
+def test_recording_shows_the_quick_start() -> None:
+    """The script of the recording types the commands of the README."""
+    tape = (ROOT / "scripts" / "demo.tape").read_text(encoding="utf-8")
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    shown = re.findall(r"^\$ (.+)", text, flags=re.MULTILINE)
+    assert re.findall(r'^Type "(slimify .+)"', tape, flags=re.MULTILINE) == shown
+
+
 def test_readme_links_work_on_pypi() -> None:
     """Relative links break there."""
     text = (ROOT / "README.md").read_text(encoding="utf-8")

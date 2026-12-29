@@ -1,0 +1,5 @@
+# The only place with the versions of these tools. CI and the devcontainer install them
+# from here. `just upgrade` changes them, and mise.lock with them.
+[tools]
+just = "1.60.0"
+uv = "0.14.0"

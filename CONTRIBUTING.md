@@ -1,6 +1,20 @@
 # Contributing
 
-You need [uv](https://docs.astral.sh/uv/) 0.14 or later and [just](https://just.systems). `uv tool install rust-just` installs just. uv downloads every version of Python that you don't have yet. [prek](https://prek.j178.dev) runs the git hooks, and `just install` sets it up.
+You need [uv](https://docs.astral.sh/uv/) and [just](https://just.systems). [mise](https://mise.jdx.dev) installs both, in the same versions as CI:
+
+```bash
+mise trust
+mise install
+mise exec -- just install
+```
+
+With [mise activated](https://mise.jdx.dev/getting-started.html) in your shell, `just` works in this folder from then on. Otherwise, put `mise exec --` in front of it.
+
+The versions are in `mise.toml`, and `mise.lock` has their checksums. You can also install uv and just in another way. `uv tool install rust-just` installs just, for example. Then use uv 0.14 or later.
+
+The repository also has a [devcontainer](https://containers.dev), which sets all of this up in Docker. In VS Code, run "Dev Containers: Clone Repository in Container Volume". On GitHub, choose "Code" and then "Codespaces". If you open a folder in the container that you also use outside of it, run `just install` again when you switch, because both share the git hooks.
+
+uv downloads every version of Python that you don't have yet. [prek](https://prek.j178.dev) runs the git hooks, and `just install` sets it up.
 
 | Command | What it does |
 | --- | --- |
@@ -11,6 +25,7 @@ You need [uv](https://docs.astral.sh/uv/) 0.14 or later and [just](https://just.
 | `just fix` | Fix what the linter can fix, and format the code |
 | `just check-commits` | Check the messages of the commits that are not on `main` yet |
 | `just docs` | Build the documentation |
+| `just record` | Record the terminal again, for the README and the documentation |
 | `just test-on 3.14` | Run the tests on one version of Python |
 | `just test-lowest` | Run the tests on the oldest Python, with the lowest versions that `pyproject.toml` allows |
 | `just test-highest` | Run the tests on the newest Python, with the newest versions that exist |
@@ -26,6 +41,16 @@ You need [uv](https://docs.astral.sh/uv/) 0.14 or later and [just](https://just.
 The tests have to cover every line and every branch, and `just coverage` fails below 100%. Tests that install wheels or start other test suites are left out of that, so the fast tests have to do it by themselves. If a line can't be reached, remove it instead of excluding it.
 
 **Property tests** are in `tests/test_properties.py`. [Hypothesis](https://hypothesis.readthedocs.io) makes up input and looks for an example that breaks a rule. Add one when you can say what is always true, such as "a slimmed wheel holds everything that the report doesn't mention", or when there is something to compare with, such as pip. When it finds a bug, add that example to an ordinary test too. Pull requests use the same examples each time, so they never fail by chance. `just explore` tries 5,000 new examples for each test. Run it after you change what they test. CI runs it every week.
+
+## The terminal recording
+
+`docs/demo.gif` is at the top of the README and the documentation. [VHS](https://github.com/charmbracelet/vhs) makes it from the script `scripts/demo.tape`.
+
+When you push a change to a `.tape` file, the `record` workflow makes the recording again and adds it to your branch as a commit. So you don't need VHS yourself. Run `git pull` before you continue, and look at the new recording in the pull request. If a command in the script fails, so does the workflow. In a fork, turn on Actions first, or run `just record`.
+
+When the output of `slimify inspect` or `slimify slim` changes but the script doesn't, start the [workflow](https://github.com/valentincalomme/slimify/actions/workflows/record.yml) by hand on your branch. No check notices that the recording is old.
+
+To try out a script, use `just record`. It needs VHS 2 or later and ffmpeg.
 
 ## Pull requests and commits
 

@@ -1,0 +1,3 @@
+# The container to develop in, see CONTRIBUTING.md
+!/devcontainer.json
+!/Dockerfile

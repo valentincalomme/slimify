@@ -1,0 +1,66 @@
+name: record
+# Records the terminal and adds the result to the branch. This only runs when a push
+# changes a .tape file, or by hand when the output of slimify changed.
+on:
+  push:
+    branches-ignore:
+      - main
+    paths:
+      - "**/*.tape"
+
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: record-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Fail when uv.lock doesn't match pyproject.toml, instead of updating it
+  UV_LOCKED: "1"
+
+jobs:
+  record:
+    # Nothing is pushed to main directly
+    if: github.ref_name != github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # To push the recording
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+        with:
+          just-version: "1.60.0"
+
+      # Installs VHS, ffmpeg and the font
+      - uses: charmbracelet/vhs-action@0aaf74bab0f8f2acdeb31659800925cce8923073 # v3.0.0
+        with:
+          version: v2.0.1
+
+      - name: Record the terminal
+        run: just record
+
+      - name: Add the recording to the branch
+        env:
+          BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add docs/demo.gif
+          if git diff --cached --quiet; then
+            echo "The recording is the same."
+            exit
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --message "docs: record the terminal again"
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$BRANCH"
