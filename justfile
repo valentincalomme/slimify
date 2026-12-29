@@ -145,14 +145,16 @@ changes:
 # Set the version and date the changelog, such as `just release 0.1.0`. Publishes nothing.
 [group("release")]
 release version:
-    uv run python scripts/release.py prepare {{ version }}
+    uvx bump-my-version@1.9.1 bump --new-version {{ version }}
+    {{ if version =~ "rc" { "" } else { 'uv run towncrier build --yes --version "$(uv run slimify --version)"' } }}
 
-# Print what the changelog says about a version
+# Print what the changelog says about a version. A trial version is not in it yet.
 [group("release")]
 notes version:
-    @uv run python scripts/release.py notes {{ version }}
+    @{{ if version =~ "rc" { "uv run towncrier build --draft --version " + version } else { "cat CHANGELOG.md" } }} | awk '/^## / { found = $2 == "{{ version }}"; next } found { print; lines++ } END { exit !lines }'
 
-# Check that a tag is on main, and matches the version, the changelog and the repository
+# Check that a tag is on main, matches the version, and has release notes
 [group("release")]
-check-tag tag:
-    uv run python scripts/release.py check {{ tag }}
+check-tag tag: (notes trim_start_match(tag, "v"))
+    git merge-base --is-ancestor HEAD origin/main
+    test "$(uv run slimify --version)" = "{{ trim_start_match(tag, "v") }}"
