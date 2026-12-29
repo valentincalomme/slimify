@@ -10,6 +10,7 @@ Require slimify
 Set Shell "bash"
 Set FontFamily "JetBrains Mono"
 Set FontSize 20
+Set LetterSpacing 0
 Set LineHeight 1.2
 Set Width 840
 Set Height 900
