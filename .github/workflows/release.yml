@@ -34,7 +34,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.14.0"
           # Nothing from an earlier run may end up in what is published
@@ -96,8 +96,9 @@ jobs:
     permissions:
       contents: write # to make the release
     steps:
-      # Into the directories dist and notes
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notes
 
       - name: Make the release
         env:
@@ -105,11 +106,12 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
           PRERELEASE: ${{ contains(github.ref_name, 'rc') }}
+        # The built files are on PyPI, and not here. This repository has immutable releases,
+        # so nothing can be added to a release that was made on the releases page.
         run: |
-          # If the tag was made on the releases page of GitHub, the release already exists.
+          # If the tag was made on that page, the release already exists.
           if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release edit "$TAG" --title "$TAG" --notes-file notes/notes.md --prerelease="$PRERELEASE"
-            gh release upload "$TAG" dist/* --clobber
+            gh release edit "$TAG" --title "$TAG" --notes-file notes.md --prerelease="$PRERELEASE"
           else
-            gh release create "$TAG" dist/* --verify-tag --title "$TAG" --notes-file notes/notes.md --prerelease="$PRERELEASE"
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md --prerelease="$PRERELEASE"
           fi

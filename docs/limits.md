@@ -50,7 +50,7 @@ The action checks the wheels that you built. It also writes what they are made o
 
 ```yaml
 - run: uv build
-- uses: valentincalomme/slimify@main
+- uses: valentincalomme/slimify@v0.1.0rc0
 ```
 
 It reads the settings of your project. These inputs are optional:
@@ -61,8 +61,6 @@ It reads the settings of your project. These inputs are optional:
 | `max-size` | The largest size allowed, instead of the one in your settings |
 | `max-total-size` | The same for the wheel and its dependencies together, counted for Python 3.13 on the system of the job |
 
-Slimify has no release yet, so here and in the hook below, use the full hash of a commit instead of `main` if you want to be sure that nothing changes.
-
 ## Before you push
 
 There is a hook for [prek](https://prek.j178.dev) and [pre-commit](https://pre-commit.com). It builds the wheel and checks it before each push, because building takes too long for every commit.
@@ -70,7 +68,7 @@ There is a hook for [prek](https://prek.j178.dev) and [pre-commit](https://pre-c
 ```yaml
 repos:
   - repo: https://github.com/valentincalomme/slimify
-    rev: main
+    rev: v0.1.0rc0
     hooks:
       - id: slimify-check
 ```

@@ -6,10 +6,10 @@ Wheels often hold files that their users never need, such as tests, C sources an
 
 ## Install
 
-Slimify has not been released on PyPI yet. Install it from GitHub, with Python 3.11 or later. It has no dependencies.
+The first release is being tried out, as version 0.1.0rc0. Give that version when you install it, because without it you get an older, empty package. You need Python 3.11 or later. Slimify has no dependencies.
 
 ```bash
-uv tool install git+https://github.com/valentincalomme/slimify
+uv tool install slimify==0.1.0rc0
 ```
 
 ## Quick start
@@ -89,16 +89,16 @@ Changing docstrings is not safe for every package. For example, `import numpy.ma
 
 ## Documentation
 
-- [See what a wheel is made of](https://github.com/valentincalomme/slimify/blob/main/docs/makeup.md)
-- [Slim a wheel](https://github.com/valentincalomme/slimify/blob/main/docs/slimming.md)
-- [Configuration](https://github.com/valentincalomme/slimify/blob/main/docs/configuration.md)
-- [Limit the size](https://github.com/valentincalomme/slimify/blob/main/docs/limits.md)
-- [Compare two wheels](https://github.com/valentincalomme/slimify/blob/main/docs/verify.md)
-- [Find what a package needs](https://github.com/valentincalomme/slimify/blob/main/docs/diagnose.md)
-- [Make a badge](https://github.com/valentincalomme/slimify/blob/main/docs/badge.md)
-- [Use it from Python](https://github.com/valentincalomme/slimify/blob/main/docs/python.md)
-- [How it stays safe](https://github.com/valentincalomme/slimify/blob/main/docs/safety.md)
-- [Command reference](https://github.com/valentincalomme/slimify/blob/main/docs/reference.md)
+- [See what a wheel is made of](https://valentincalomme.github.io/slimify/makeup/)
+- [Slim a wheel](https://valentincalomme.github.io/slimify/slimming/)
+- [Configuration](https://valentincalomme.github.io/slimify/configuration/)
+- [Limit the size](https://valentincalomme.github.io/slimify/limits/)
+- [Compare two wheels](https://valentincalomme.github.io/slimify/verify/)
+- [Find what a package needs](https://valentincalomme.github.io/slimify/diagnose/)
+- [Make a badge](https://valentincalomme.github.io/slimify/badge/)
+- [Use it from Python](https://valentincalomme.github.io/slimify/python/)
+- [How it stays safe](https://valentincalomme.github.io/slimify/safety/)
+- [Command reference](https://valentincalomme.github.io/slimify/reference/)
 
 ## Contributing
 

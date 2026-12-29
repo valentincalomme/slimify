@@ -1,5 +1,7 @@
-# Actions are pinned to a commit (release.yml says why), so something has to update them.
-# This makes one pull request a week, when there is something new.
+# Dependabot is a part of GitHub that opens a pull request when something we use has a new
+# version. It is here for the actions in our workflows. They are pinned to a commit
+# (release.yml says why), so without it they would never get fixes, security fixes included.
+# CI runs on its pull requests, and nothing changes until someone merges one.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -12,3 +14,20 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    commit-message:
+      prefix: ci
+
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    # pyproject.toml has the lowest versions that work, which `just test-lowest` tests.
+    # Only uv.lock should get the newest ones.
+    versioning-strategy: lockfile-only
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns: ["*"]
+    commit-message:
+      prefix: build

@@ -6,10 +6,10 @@ Wheels often hold files that their users never need, such as tests, C sources an
 
 ## Install
 
-Slimify has not been released on PyPI yet. Install it from GitHub, with Python 3.11 or later. It has no dependencies.
+The first release is being tried out, as version 0.1.0rc0. Give that version when you install it, because without it you get an older, empty package. You need Python 3.11 or later. Slimify has no dependencies.
 
 ```bash
-uv tool install git+https://github.com/valentincalomme/slimify
+uv tool install slimify==0.1.0rc0
 ```
 
 ## Quick start
