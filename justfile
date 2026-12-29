@@ -115,6 +115,9 @@ test-all: (test-on "3.11") (test-on "3.12") (test-on "3.13") (test-on "3.14") (t
 docs:
     uv run pytest tests/usage/test_concise.py tests/usage/test_stubs.py
     uv run zensical build --clean --strict
+    @# The badge in the README reads site/badge.json, which is published with the documentation.
+    uv build --wheel --clear
+    uv run slimify badge dist/*.whl --format json -o site/badge.json
 
 # Show the documentation while you work on it
 [group("docs")]

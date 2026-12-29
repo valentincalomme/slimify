@@ -1,5 +1,17 @@
 # Slimify
 
+[![Version](https://img.shields.io/github/v/release/valentincalomme/slimify?include_prereleases&label=version)](https://pypi.org/project/slimify/#history)
+[![Python versions](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fvalentincalomme%2Fslimify%2Fmain%2Fpyproject.toml)](https://github.com/valentincalomme/slimify/blob/main/pyproject.toml)
+[![Downloads per month](https://img.shields.io/pypi/dm/slimify)](https://pypistats.org/packages/slimify)
+[![License: MIT](https://img.shields.io/github/license/valentincalomme/slimify)](https://github.com/valentincalomme/slimify/blob/main/LICENSE)
+[![Slimify](https://img.shields.io/endpoint?url=https%3A%2F%2Fvalentincalomme.github.io%2Fslimify%2Fbadge.json)](https://valentincalomme.github.io/slimify/badge/)
+
+[![CI](https://github.com/valentincalomme/slimify/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/valentincalomme/slimify/actions/workflows/ci.yml)
+[![Test coverage](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvalentincalomme%2Fslimify%2Fmain%2Fpyproject.toml&query=%24.tool.coverage.report.fail_under&suffix=%25&label=coverage&color=brightgreen)](https://github.com/valentincalomme/slimify/blob/main/CONTRIBUTING.md#tests)
+[![ty](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fastral-sh%2Fty%2Fmain%2Fassets%2Fbadge%2Fv0.json)](https://github.com/astral-sh/ty)
+[![Ruff](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fastral-sh%2Fruff%2Fmain%2Fassets%2Fbadge%2Fv2.json)](https://github.com/astral-sh/ruff)
+[![uv](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fastral-sh%2Fuv%2Fmain%2Fassets%2Fbadge%2Fv0.json)](https://github.com/astral-sh/uv)
+
 Keep Python wheels tidy and small.
 
 Wheels often hold files that their users never need, such as tests, C sources and development leftovers. Slimify finds them, and writes a smaller wheel without them. If you want to go further, it can also remove comments and parts of docstrings, and you choose which.

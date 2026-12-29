@@ -21,3 +21,5 @@ Write it to a file with `-o badge.json` in your build, publish that file, for ex
 ```text
 https://img.shields.io/endpoint?url=https://example.com/badge.json
 ```
+
+Slimify's own README has such a badge. The [recipe that builds this documentation](https://github.com/valentincalomme/slimify/blob/main/justfile) also builds the wheel and writes `badge.json`.
