@@ -36,7 +36,12 @@ dev = [
     { include-group = "lint" },
     { include-group = "test" },
 ]
-docs = ["mkdocs-material >= 9.5.33"]
+# The guide about writing less code shows the output of mypy and vulture.
+docs = [
+    "mkdocs-material >= 9.5.33",
+    "mypy >= 2.5",
+    "vulture >= 2.14",
+]
 lint = [
     "import-linter >= 2.0",
     "ruff >= 0.6.3",

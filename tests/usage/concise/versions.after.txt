@@ -1,0 +1,5 @@
+import tomllib
+
+
+def read_settings(text):
+    return tomllib.loads(text)

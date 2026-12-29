@@ -1,0 +1,13 @@
+def genres(books):
+    return set([book.genre for book in books])
+
+
+def pages_by_title(books):
+    return dict([(book.title, book.pages) for book in books])
+
+
+def has_author(books, name):
+    for book in books:
+        if book.author == name:
+            return True
+    return False

@@ -1,0 +1,10 @@
+class Library:
+    def __init__(self, shelves: dict[str, list[str]]) -> None:
+        super().__init__()
+        self.shelves = shelves
+
+    def find(self, title: str) -> str | None:
+        for shelf, titles in self.shelves.items():
+            if title in titles:
+                return f"{title} is on shelf {shelf}"
+        return None

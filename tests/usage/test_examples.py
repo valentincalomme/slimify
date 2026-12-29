@@ -162,7 +162,7 @@ def test_every_example_is_shown() -> None:
     included = set(re.findall(r'--8<-- "tests/usage/([^":]+)', pages))
     files = {path.relative_to(HERE).as_posix() for path in HERE.rglob("*.console")}
     files |= {path.relative_to(HERE).as_posix() for path in HERE.rglob("*.toml")}
-    files |= {path.relative_to(HERE).as_posix() for path in HERE.glob("code/*.txt")}
+    files |= {path.relative_to(HERE).as_posix() for path in HERE.glob("*/*.txt")}
     assert files <= included
     assert all((HERE / name).exists() for name in included)
 

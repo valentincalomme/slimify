@@ -1,0 +1,17 @@
+from collections import Counter
+from dataclasses import dataclass
+
+
+@dataclass
+class Book:
+    title: str
+    author: str
+    pages: int = 0
+
+
+def long_titles(books):
+    return [book.title for book in books if book.pages > 500]
+
+
+def count_authors(books):
+    return Counter(book.author for book in books)

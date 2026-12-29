@@ -1,0 +1,2 @@
+$ vulture src whitelist.py
+src/library.py:14: unused method '_old_label' (60% confidence)

@@ -1,0 +1,26 @@
+[project]
+name = "library"
+version = "1.0"
+requires-python = ">=3.11"
+
+[tool.ruff.lint]
+extend-select = [
+    "C4",   # comprehensions
+    "ERA",  # code in comments
+    "F",    # unused imports and variables
+    "FURB", # newer functions of the standard library
+    "PERF", # loops
+    "PIE",  # placeholders, repeated calls
+    "RET",  # return statements
+    "SIM",  # conditions
+    "UP",   # syntax for older versions of Python
+]
+
+[tool.mypy]
+files = ["src"]
+warn_unreachable = true
+check_untyped_defs = true
+
+[tool.vulture]
+paths = ["src"]
+ignore_names = ["[!_]*"] # only report private names

@@ -1,0 +1,16 @@
+def is_long(book):
+    return book.pages > 500
+
+
+def is_draft(name):
+    return name.startswith(("draft", "tmp"))
+
+
+def shelf_of(shelves, genre):
+    return shelves.get(genre, "unsorted")
+
+
+def fee(days, days_free):
+    if days > days_free and days < 100:
+        return days - days_free
+    return 0

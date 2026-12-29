@@ -32,6 +32,9 @@
 !/tests/**/*.py
 !/tests/usage/*.console
 !/tests/usage/*.toml
+!/tests/usage/concise/*.console
+!/tests/usage/concise/*.toml
+!/tests/usage/concise/*.txt
 !/tests/usage/code/*.txt
 
 # Documentation

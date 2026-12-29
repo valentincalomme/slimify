@@ -1,0 +1,4 @@
+def days_late(days: int) -> int:
+    if days is None:
+        return 0
+    return max(days - 14, 0)

@@ -1,0 +1,10 @@
+def genres(books):
+    return {book.genre for book in books}
+
+
+def pages_by_title(books):
+    return {book.title: book.pages for book in books}
+
+
+def has_author(books, name):
+    return any(book.author == name for book in books)
