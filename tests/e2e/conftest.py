@@ -68,3 +68,8 @@ def environment(tmp_path_factory: pytest.TempPathFactory) -> Environment:
     root = tmp_path_factory.mktemp("environment")
     venv.create(root, with_pip=True)
     return Environment(root)
+
+
+@pytest.fixture(autouse=True)
+def pip_prefix() -> None:
+    """Let pip install, since these tests have environments of their own."""
