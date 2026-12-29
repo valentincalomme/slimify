@@ -36,27 +36,27 @@ check: lint typecheck test
 
 # Run what CI runs, except for the other systems and Python versions
 [group("check")]
-ci: check docs build
+ci: check changes docs build
 
 # Run the linters
 [group("check")]
 lint:
     just --fmt --check
     uv run lint-imports
-    uv run ruff check --no-fix --preview src tests
-    uv run ruff format --check src tests
+    uv run ruff check --no-fix --preview src tests scripts
+    uv run ruff format --check src tests scripts
 
 # Run the type checker
 [group("check")]
 typecheck:
-    uv run ty check src tests
+    uv run ty check src tests scripts
 
 # Fix what the linter can fix, and format the code
 [group("check")]
 fix:
     just --fmt
-    uv run ruff check --fix --preview src tests
-    uv run ruff format src tests
+    uv run ruff check --fix --preview src tests scripts
+    uv run ruff format src tests scripts
 
 # Run all tests, or some of them, such as `just test -k badge`
 [group("test")]
@@ -115,12 +115,33 @@ docs:
 serve-docs:
     uv run mkdocs serve
 
-# Build the package
+# Build the package, and check how PyPI will show it
 [group("release")]
 build:
-    uv build
+    uv build --clear
+    uvx twine@7.0.0 check --strict dist/*
 
-# Upload the package to PyPI
+# Describe a change for the changelog, such as `just change added 12` for pull request 12
 [group("release")]
-publish: build
-    uvx twine upload dist/*
+change type pull="+":
+    uv run towncrier create {{ pull }}.{{ type }}.md
+
+# Show what the changelog will say about the next release
+[group("release")]
+changes:
+    uv run towncrier build --draft --version next
+
+# Set the version and date the changelog, such as `just release 0.1.0`. Publishes nothing.
+[group("release")]
+release version:
+    uv run python scripts/release.py prepare {{ version }}
+
+# Print what the changelog says about a version
+[group("release")]
+notes version:
+    @uv run python scripts/release.py notes {{ version }}
+
+# Check that a tag is on main, and matches the version, the changelog and the repository
+[group("release")]
+check-tag tag:
+    uv run python scripts/release.py check {{ tag }}

@@ -27,6 +27,11 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
 ]
 
+[project.urls]
+Repository = "https://github.com/valentincalomme/slimify"
+Changelog = "https://github.com/valentincalomme/slimify/blob/main/CHANGELOG.md"
+Issues = "https://github.com/valentincalomme/slimify/issues"
+
 [project.scripts]
 slimify = "slimify.cli:main"
 
@@ -56,6 +61,7 @@ test = [
     "pytest >= 8.3.2",
     "pytest-cov >= 7.0.0",
     "pytest-xdist >= 3.6.1",
+    "towncrier >= 25.8.0",
 ]
 # Has no wheels for a Python that is still in development, so it is not in `test`.
 mutation = ["mutmut >= 3.10.0"]
@@ -78,9 +84,28 @@ layers = [
 # ty doesn't complain about functions without type annotations, so ruff does.
 extend-select = ["ANN"]
 
+[tool.ty.environment]
+extra-paths = ["scripts"]
+
+[tool.towncrier]
+directory = "changes"
+filename = "CHANGELOG.md"
+title_format = "## {version} ({project_date})"
+issue_format = "[#{issue}](https://github.com/valentincalomme/slimify/pull/{issue})"
+ignore = [] # Without this, a file with a wrong name is left out instead of an error
+type = [
+    { name = "Added" },
+    { name = "Changed" },
+    { name = "Deprecated" },
+    { name = "Removed" },
+    { name = "Fixed" },
+    { name = "Security" },
+]
+
 [tool.pytest.ini_options]
 addopts = "--strict-markers"
 testpaths = ["src", "tests"]
+pythonpath = ["scripts"]
 markers = ["network: downloads packages from PyPI"]
 
 [tool.coverage.run]
@@ -103,6 +128,8 @@ pytest_add_cli_args_test_selection = [
     "--ignore=tests/e2e",
     "--ignore=tests/usage/test_concise.py",
     "--ignore=tests/usage/test_stubs.py",
+    "--ignore=tests/test_mutation.py",
+    "--ignore=tests/test_release.py",
     "--deselect=tests/test_source.py::test_standard_library_stays_the_same",
 ]
 pytest_add_cli_args_stats_run = ["-n", "auto"]

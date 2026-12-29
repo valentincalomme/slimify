@@ -1,0 +1,14 @@
+# Actions are pinned to a commit (release.yml says why), so something has to update them.
+# This makes one pull request a week, when there is something new.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # New versions wait a week, so that a bad one can be noticed first
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

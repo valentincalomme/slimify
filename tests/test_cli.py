@@ -110,7 +110,7 @@ def test_runs_as_a_module() -> None:
     """`python -m slimify` works."""
     command = [sys.executable, "-m", "slimify", "--version"]
     result = subprocess.run(command, capture_output=True, text=True, check=True)
-    assert result.stdout.strip() == "0.0.1"
+    assert result.stdout.strip() == __version__
 
 
 @pytest.fixture

@@ -61,7 +61,7 @@ It reads the settings of your project. These inputs are optional:
 | `max-size` | The largest size allowed, instead of the one in your settings |
 | `max-total-size` | The same for the wheel and its dependencies together, counted for Python 3.13 on the system of the job |
 
-Slimify has no release yet, so use the full hash of a commit instead of `main` if you want to be sure that nothing changes.
+Slimify has no release yet, so here and in the hook below, use the full hash of a commit instead of `main` if you want to be sure that nothing changes.
 
 ## Before you push
 
@@ -70,7 +70,7 @@ There is a hook for [prek](https://prek.j178.dev) and [pre-commit](https://pre-c
 ```yaml
 repos:
   - repo: https://github.com/valentincalomme/slimify
-    rev: main  # use the full hash of a commit until there is a release
+    rev: main
     hooks:
       - id: slimify-check
 ```
