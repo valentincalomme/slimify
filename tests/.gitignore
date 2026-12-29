@@ -1,0 +1,5 @@
+# The test_*.py files here test one module each, on small examples made in the test.
+# e2e/ builds, installs and runs real packages, which is slower.
+# usage/ has the examples that the documentation shows.
+!*/
+!*.py

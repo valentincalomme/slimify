@@ -1,0 +1,3 @@
+# Commands that are too long for the justfile, which is where you run them from.
+# They help with working on slimify, and are not part of the package.
+!*.py
