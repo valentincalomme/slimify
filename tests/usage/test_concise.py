@@ -50,7 +50,7 @@ def run(command: str, directory: Path) -> str:
 
     The tests that need this are skipped without the tools. `just docs` has them.
     """
-    pytest.importorskip(command.split()[0])
+    pytest.importorskip(command.split(maxsplit=1)[0])
     result = subprocess.run(
         [sys.executable, "-m", *command.split()],
         cwd=directory,

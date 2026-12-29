@@ -85,6 +85,10 @@ layers = [
 # ty doesn't complain about functions without type annotations, so ruff does.
 extend-select = ["ANN"]
 
+[tool.ruff.lint.flake8-bugbear]
+# These never change, so they are safe as the default of a parameter
+extend-immutable-calls = ["pathlib.PurePosixPath"]
+
 [tool.ty.environment]
 extra-paths = ["scripts"]
 
