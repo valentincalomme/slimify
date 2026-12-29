@@ -28,6 +28,9 @@ jobs:
       - name: Run the linters
         run: just lint
 
+      - name: Check that the tests cover all code
+        run: just coverage
+
       - name: Run the type checker
         run: just typecheck
 
