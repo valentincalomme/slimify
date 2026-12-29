@@ -37,8 +37,6 @@ Covered code is not always tested code. These find what coverage misses:
 
 **Mutation tests** use [mutmut](https://mutmut.readthedocs.io). After a run, `uv run mutmut browse` shows the changes that no test noticed. Write a test for each one that would matter to a user. Some change nothing that anyone can see, which is why the limit is not 100%.
 
-**Output** of the commands is in `tests/output`. After a change, run `UPDATE_EXAMPLES=1 just test tests/test_cli_output.py tests/usage`, and read the difference before you commit it.
-
 ## Pull requests and commits
 
 A pull request makes one change that you can describe in one sentence. If its title needs the word "and", it is probably two. Start each one from `main`, not from another open pull request.

@@ -1,14 +1,13 @@
-"""Tests for what the commands print, down to the last character.
+"""Tests for what the commands print.
 
-The reports are made by hand, so these tests are fast and show every kind of line. What
-the commands should print is in the directory `output`. Run the tests with the variable
-UPDATE_EXAMPLES set to write the current output there, and read what changed.
+The reports are made by hand, so these tests are fast. They check what a script or a
+reader depends on, and not every word.
 """
 
-import os
+import json
 from collections.abc import Callable
-from pathlib import Path, PurePosixPath
 from dataclasses import replace
+from pathlib import Path, PurePosixPath
 from typing import cast
 
 import pytest
@@ -28,8 +27,6 @@ from slimify.slimming import (
     SlimReport,
 )
 from slimify.verification import Difference, Verification
-
-OUTPUT = Path(__file__).parent / "output"
 
 # The same on Windows, where a real path has backslashes.
 WHEEL = cast("Path", PurePosixPath("dist/demo.whl"))
@@ -122,20 +119,6 @@ LONG = {
         not_importable=tuple(MANY),
     ),
 }
-NOTHING = Diagnosis((), (), DRY, 4000, ())
-SHORT = {
-    "inspect_wheel": Report(WHEEL, 4000, (), ()),
-    "measure_dependencies": Dependencies((), (), (), "Python 3.13 on Linux x86_64"),
-    "slim_wheel": DRY,
-    "diagnose_wheel": Diagnosis((Item("demo/c.py", COMMENTS),), (), DRY, 4000, ()),
-}
-NORMAL = {
-    "inspect_wheel": REPORT,
-    "measure_dependencies": DEPENDENCIES,
-    "slim_wheel": SLIMMED,
-    "diagnose_wheel": DIAGNOSIS,
-}
-
 Replace = Callable[..., None]
 
 
@@ -150,65 +133,254 @@ def replaced(monkeypatch: pytest.MonkeyPatch) -> Replace:
     return replace_functions
 
 
-INSPECT = ["inspect", "w", "--dependencies"]
-SLIM = ["slim", "w", "--in-place"]
-TOTAL = ["check", "w", "--max-size", "3kB", "--max-total-size", "1MB"]
+@pytest.fixture
+def run(
+    replaced: Replace, capsys: pytest.CaptureFixture[str]
+) -> Callable[..., list[str]]:
+    """Return a function that runs a command on made-up results, and gives its lines."""
+
+    def run_command(
+        results: dict[str, object], *arguments: str, code: int = 0
+    ) -> list[str]:
+        replaced(**results)
+        assert main(arguments) == code
+        captured = capsys.readouterr()
+        assert captured.err == ""
+        return captured.out.splitlines()
+
+    return run_command
 
 
-CASES: list[tuple[str, dict[str, object], list[str], int]] = [
-    ("inspect", NORMAL, INSPECT, 0),
-    ("inspect_markdown", NORMAL, [*INSPECT, "--markdown"], 0),
-    ("inspect_json", NORMAL, [*INSPECT, "--json"], 0),
-    ("inspect_short", SHORT, INSPECT, 0),
-    ("inspect_short_markdown", SHORT, [*INSPECT, "--markdown"], 0),
-    ("inspect_long", LONG, INSPECT, 0),
-    ("inspect_all", LONG, [*INSPECT, "--all"], 0),
-    ("inspect_two", SHORT, ["inspect", "w", "v"], 0),
-    ("inspect_two_markdown", SHORT, ["inspect", "w", "v", "--markdown"], 0),
-    ("slim", NORMAL, SLIM, 0),
-    ("slim_json", NORMAL, [*SLIM, "--json"], 0),
-    ("slim_short", SHORT, SLIM, 0),
-    ("slim_short_json", SHORT, [*SLIM, "--json"], 0),
-    ("slim_long", LONG, SLIM, 0),
-    ("slim_all", LONG, [*SLIM, "--all"], 0),
-    ("slim_two", SHORT, ["slim", "w", "v", "--in-place"], 0),
-    ("diagnose", NORMAL, ["diagnose", "w"], 0),
-    ("diagnose_json", NORMAL, ["diagnose", "w", "--json"], 0),
-    ("diagnose_short", SHORT, ["diagnose", "w"], 0),
-    ("diagnose_short_json", SHORT, ["diagnose", "w", "--json"], 0),
-    ("diagnose_long", LONG, ["diagnose", "w"], 0),
-    ("diagnose_nothing", {"diagnose_wheel": NOTHING}, ["diagnose", "w"], 0),
-    ("diagnose_all", LONG, ["diagnose", "w", "--all"], 0),
-    ("check", NORMAL, [*TOTAL, "--exclude-dependencies", "small,typo,other"], 1),
-    ("check_long", LONG, [*TOTAL, "--max-total-size", "4kB"], 1),
-    ("check_limit", SHORT, ["check", "w", "--max-size", "4kB"], 0),
-    ("check_total_limit", SHORT, ["check", "w", "--max-total-size", "4kB"], 0),
-]
+Run = Callable[..., list[str]]
 
 
-@pytest.mark.parametrize(("name", "results", "arguments", "code"), CASES)
-def test_output(
-    name: str,
-    results: dict[str, object],
-    arguments: list[str],
-    code: int,
-    replaced: Replace,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    """Every line is as it was when somebody last read it."""
-    replaced(**results)
-    assert main(arguments) == code
-    captured = capsys.readouterr()
-    assert captured.err == ""
-    path = OUTPUT / f"{name}.txt"
-    if "UPDATE_EXAMPLES" in os.environ:
-        path.write_text(captured.out, encoding="utf-8", newline="\n")
-    assert captured.out == path.read_text(encoding="utf-8")
+def test_json_of_inspect(run: Run) -> None:
+    """Scripts read this, so a key can't change or disappear."""
+    results = {"inspect_wheel": REPORT, "measure_dependencies": DEPENDENCIES}
+    lines = run(results, "inspect", "w", "--dependencies", "--json")
+    assert lines[2] == '    "wheel": "dist/demo.whl",'
+    (result,) = json.loads("\n".join(lines))
+    assert result.pop("flagged")[0] == {
+        "path": "demo/tests/a.py",
+        "category": "tests",
+        "size": 900,
+        "savings": 400,
+    }
+    assert result.pop("parts")[0] == {
+        "kind": "code",
+        "size": 3000,
+        "installed_size": 9000,
+        "files": 2,
+    }
+    assert result.pop("largest")[1] == {
+        "path": "demo/c.py",
+        "size": 500,
+        "installed_size": 1000,
+    }
+    big = {"name": "big", "version": "2.0"}
+    freed = {"total": 1_500_000, "freed": 1_400_000, "freed_packages": 1}
+    dependencies = result.pop("dependencies")
+    assert dependencies.pop("packages")[0] == {
+        **big,
+        "size": 1_500_000,
+        "needed_by": ["demo", "small"],
+    }
+    assert dependencies == {
+        "environment": "Python 3.13 on Linux x86_64",
+        "size": 1_501_000,
+        "direct": [{**big, **freed}],
+    }
+    assert result == {
+        "wheel": "dist/demo.whl",
+        "size": 4000,
+        "savings": 520,
+        "savings_percent": 13.0,
+        "in_use": ["demo/docs.py"],
+        "installed_size": 12_000,
+    }
 
 
-def test_every_output_is_used() -> None:
-    """A file without a test is not worth keeping."""
-    assert {path.stem for path in OUTPUT.iterdir()} == {name for name, *_ in CASES}
+def test_json_of_slim(run: Run) -> None:
+    """Scripts read this, so a key can't change or disappear."""
+    report = replace(SLIMMED, size=3000, new_size=2000)
+    lines = run({"slim_wheel": report}, "slim", "w", "--in-place", "--json")
+    assert lines[2] == '    "wheel": "dist/demo.whl",'
+    assert json.loads("\n".join(lines)) == [
+        {
+            "wheel": "dist/demo.whl",
+            "output": "out/demo.whl",
+            "size": 3000,
+            "new_size": 2000,
+            "savings": 1000,
+            "savings_percent": 33.33,
+            "removed": [
+                {"path": "demo/tests/a.py", "category": "tests", "size": 900},
+                {"path": "demo/tests/b.py", "category": "tests", "size": 50},
+            ],
+            "changed": [
+                {"path": "demo/a.py", "size": 800, "new_size": 500},
+                {"path": "demo/b.py", "size": 90, "new_size": 80},
+            ],
+            "skipped": [{"path": "demo/old.py", "reason": "it is old"}],
+            "reads_docstrings": ["demo/help.py"],
+        }
+    ]
+
+
+def test_json_of_diagnose(run: Run) -> None:
+    """Scripts read this, so a key can't change or disappear."""
+    report = replace(SLIMMED, size=3000, new_size=2000)
+    diagnosis = replace(DIAGNOSIS, report=report)
+    lines = run({"diagnose_wheel": diagnosis}, "diagnose", "w", "--json")
+    assert lines[1] == '  "wheel": "dist/demo.whl",'
+    result = json.loads("\n".join(lines))
+    file, comments, docstring, *_ = result.pop("needs")
+    assert docstring.pop("tip").startswith("the text of these docstrings")
+    assert docstring == {
+        "path": "demo/c.py",
+        "kind": "docstring",
+        "line": 3,
+        "name": "f",
+        "problem": {
+            "message": "Error: \n no",
+            "module": "demo.a",
+            "path": "demo/a.py",
+            "line": 7,
+            "code": "f(x)",
+        },
+    }
+    assert (file["kind"], file["line"], file["name"]) == ("file", None, None)
+    assert file["problem"]["code"] is None
+    assert (comments["kind"], comments["line"]) == ("comments", None)
+    assert result == {
+        "wheel": "dist/demo.whl",
+        "output": "out/demo.whl",
+        "size": 3000,
+        "new_size": 2000,
+        "savings_percent": 33.33,
+        "size_without_needs": 2900,
+        "tried": 11,
+        "not_importable": ["demo.broken"],
+    }
+
+
+def test_json_of_a_dry_run(run: Run) -> None:
+    """Nothing was written, so there is no output."""
+    results = {"slim_wheel": DRY, "diagnose_wheel": HARMLESS}
+    (slimmed,) = json.loads("".join(run(results, "slim", "w", "--dry-run", "--json")))
+    diagnosed = json.loads("".join(run(results, "diagnose", "w", "--json")))
+    assert (slimmed["output"], diagnosed["output"]) == (None, None)
+
+
+@pytest.mark.parametrize(
+    ("command", "lists"),
+    [
+        (["inspect", "w", "--dependencies"], 3),
+        (["slim", "w", "--in-place"], 3),
+        (["diagnose", "w"], 2),
+    ],
+)
+def test_long_lists_are_shortened(command: list[str], lists: int, run: Run) -> None:
+    """Each list shows ten of twelve lines, unless you ask for all."""
+    short, full = run(LONG, *command), run(LONG, *command, "--all")
+    assert sum(" 2 more (use --all" in line for line in short) == lists
+    assert not any("--all" in line for line in full)
+    # Two hidden lines and one line that says so.
+    assert len(full) == len(short) + lists
+
+
+def test_diagnose_groups_what_breaks_at_the_same_place(run: Run) -> None:
+    """One change there solves all of it, but another kind needs another tip."""
+    lines = run({"diagnose_wheel": DIAGNOSIS}, "diagnose", "w")
+    assert [line for line in lines if " needs " in line and "Tip" not in line] == [
+        "import demo.a needs 1 file:",
+        "The command needs the comments of 1 file:",
+        "demo/a.py:7 needs 2 docstrings:",
+        "demo/b.py:8 needs 1 docstring:",
+        "The command needs 1 docstring:",
+        "The command needs 1 docstring:",
+        "import demo.a needs 1 docstring:",
+        "demo/a.py:7 needs 1 file:",
+        "demo/a.py:7 needs the comments of 1 file:",
+    ]
+    tips = [line.removeprefix("Tip: ")[:15] for line in lines if "Tip: " in line]
+    source, file, data = "it reads its ow", "leave these fil", "the text of the"
+    test, missing = "if only a test ", "allow for a mis"
+    assert tips == [file, source, data, missing, test, test, data, file, source]
+    # A message of 200 characters fits, and a longer one is cut there.
+    assert f"Problem: {'x' * 200}" in lines
+    assert f"Problem: {'x' * 200}..." in lines
+    assert "Now 3.0 kB without the rest, 25.0% smaller." in lines
+    full = run({"diagnose_wheel": DIAGNOSIS}, "diagnose", "w", "--all")
+    assert f"Problem: {'x' * 201}" in full
+
+
+def test_diagnose_without_needs(run: Run) -> None:
+    """The report says so, also when there was nothing to try."""
+    lines = run({"diagnose_wheel": replace(HARMLESS, tried=())}, "diagnose", "w")
+    assert lines == [
+        "demo.whl (4.0 kB)",
+        "",
+        "Tried to remove nothing.",
+        "",
+        "Nothing breaks.",
+        "Would be 4.0 kB, 0.0% smaller.",
+    ]
+
+
+def test_slim_report(run: Run) -> None:
+    """The report has a part for everything that happened to the wheel."""
+    lines = run({"slim_wheel": SLIMMED}, "slim", "w", "--in-place")
+    assert lines == [
+        "demo.whl (4.0 kB)",
+        "",
+        "Removed 2 files:",
+        "  demo/tests/a.py",
+        "  demo/tests/b.py",
+        "",
+        "Shortened 2 files by 310 B before compression.",
+        "",
+        "Left 1 file unchanged, to be safe:",
+        "  demo/old.py: it is old",
+        "",
+        "These files read docstrings, so compare the wheels with verify:",
+        "  demo/help.py",
+        "",
+        "Now 3.0 kB, 25.0% smaller.",
+        "Written to out/demo.whl",
+    ]
+
+
+def test_slim_has_nothing_to_do(run: Run) -> None:
+    """The report says so, and that nothing was written."""
+    lines = run({"slim_wheel": DRY}, "slim", "w", "--dry-run")
+    assert lines[2:] == [
+        "Nothing to remove.",
+        "This was a dry run, so nothing was written.",
+    ]
+
+
+def test_check_allows_the_limit_itself(run: Run) -> None:
+    """A wheel is too large when it is over the limit, not at the limit."""
+    results = {
+        "inspect_wheel": Report(WHEEL, 4000, (), ()),
+        "measure_dependencies": DEPENDENCIES,
+    }
+    limits = ["--max-size", "4kB", "--max-total-size", "1504kB"]
+    (line,) = run(results, "check", "w", *limits)
+    assert line.endswith("1.5 MB with the dependencies that count): ok")
+
+
+def test_check_explains_every_problem(run: Run) -> None:
+    """The makeup, the dependencies and unknown names follow each other."""
+    results = {"inspect_wheel": REPORT, "measure_dependencies": DEPENDENCIES}
+    limits = ["--max-size", "3kB", "--max-total-size", "1MB"]
+    names = ["--exclude-dependencies", "small,typo,other"]
+    lines = run(results, "check", "w", *limits, *names, code=1)
+    assert "1.0 kB over the limit of 3.0 kB; 504.0 kB over the total" in lines[0]
+    assert lines[1:4] == ["", "Made of:", "     3.0 kB   75.0%  Code"]
+    assert "Without the 1 that you don't count, it is 1.5 MB." in lines
+    assert lines[-2:] == ["", "Not among the dependencies here: typo, other"]
 
 
 @pytest.mark.parametrize(

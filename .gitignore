@@ -30,7 +30,6 @@
 !/**/src/**/py.typed
 !/scripts/*.py
 !/tests/**/*.py
-!/tests/output/*.txt
 !/tests/usage/*.console
 !/tests/usage/*.toml
 !/tests/usage/concise/*.console
