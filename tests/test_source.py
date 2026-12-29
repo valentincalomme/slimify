@@ -13,6 +13,7 @@ from hypothesis import strategies as st
 from slimify import _source
 from slimify._source import (
     CannotSlimError,
+    find_docstrings,
     is_same_program,
     slim_source,
     split_source,
@@ -326,6 +327,52 @@ def test_is_not_fooled_by_prose(comment: str) -> None:
     """A word that looks like a directive or a TODO is not one."""
     source = f"x  {comment}\n"
     assert slim(source, comments=("directives", "todos")) == source
+
+
+def test_goes_on_after_a_docstring_that_stays() -> None:
+    """Only the item with the comment is protected, not the ones around it."""
+    kept = 'def a():  # slimify: keep\n    "A."\n    x\n'
+    also = 'def b():\n    "B."  # slimify: keep\n    x\n'
+    command = '@command()\n@other[0]\ndef c():\n    "C."\n    x\n'
+    gone = 'def d():\n    "D."\n    x  # slimify: keep\n'
+    source = kept + also + command + gone
+    assert without_docstrings(source) == source.replace('    "D."', "")
+
+
+def test_trimming_never_moves_code() -> None:
+    """A statement behind a docstring stays on its line, so nothing is trimmed."""
+    source = 'def f():\n    """Do.\n\n    Args:\n        a: b\n    """; run()\n'
+    assert trimmed(source) == source
+
+
+def test_edits_several_docstrings_with_windows_line_endings() -> None:
+    """Each line keeps its ending, and no edit moves the next one."""
+    source = 'def f():\r\n    """A\r\n    b."""\r\ndef g():\r\n    "C."\r\n    x\r\n'
+    after = "def f():\r\n    pass\r\n\r\ndef g():\r\n\r\n    x\r\n"
+    assert without_docstrings(source) == after
+
+
+def test_names_the_owner_of_each_docstring() -> None:
+    """The name is what a person would look for, also in another encoding."""
+    source = b"""# coding: latin-1
+'\xe9'
+class A:
+    if x:
+        def f():
+            'Doc.'
+            class B: 'Doc.'
+def g():  # slimify: keep
+    'Doc.'
+"""
+    everything = Settings(docstrings=("all",))
+    path = PurePosixPath("a.py")
+    assert find_docstrings(source, everything, path) == {
+        2: "the module",
+        6: "A.f",
+        7: "A.f.B",
+    }
+    assert find_docstrings(b"print 'x'", everything, path) == {}
+    assert find_docstrings(source, Settings(), path) == {}
 
 
 SCOPES = '''\

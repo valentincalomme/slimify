@@ -1,5 +1,6 @@
 """Tests for the inspection of wheels."""
 
+import ast
 import errno
 import zipfile
 from collections.abc import Callable
@@ -7,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from slimify._references import find_references
 from slimify.inspection import Category, InvalidWheelError, inspect_wheel
 from tests.conftest import MakeWheel
 
@@ -133,6 +135,39 @@ def test_keeps_modules_of_entry_points(make_wheel: MakeWheel) -> None:
         }
     )
     assert flagged(wheel) == {}
+
+
+def test_reads_all_entry_points(make_wheel: MakeWheel) -> None:
+    """Odd ones count too: signs, names that come back, and a second file."""
+    first = (
+        "[one]\nx = tests.a:main\nx = tests.a:other\npercent = %(b)s\n"
+        "y:z = tests.b\n[two]\n\xff = tests.c:x\n"
+    )
+    wheel = make_wheel(
+        {
+            **{f"tests/{letter}.py": "" for letter in "abcde"},
+            "a-1.0.dist-info/entry_points.txt": "broken",
+            "b-1.0.dist-info/entry_points.txt": first,
+            "c-1.0.dist-info/entry_points.txt": "[three]\nx = tests.d",
+        }
+    )
+    assert flagged(wheel) == {"tests/e.py": Category.TESTS}
+
+
+@pytest.mark.parametrize(
+    ("statement", "package", "expected"),
+    [
+        ("from . import x", "a.b.c", {"a.b.c", "a.b.c.x"}),
+        ("from .. import x", "a.b.c", {"a.b", "a.b.x"}),
+        ("from ...d import x", "a.b.c", {"a.d", "a.d.x"}),
+        ("import x.y", "a", {"x.y"}),
+        (f"x = 'a.{'b' * 198}'", "a", {f"a.{'b' * 198}"}),
+        (f"x = 'a.{'b' * 199}'", "a", set()),
+    ],
+)
+def test_references(statement: str, package: str, expected: set[str]) -> None:
+    """Relative imports start from the package, and long strings are no names."""
+    assert find_references(ast.parse(statement), package).modules == expected
 
 
 def test_ignores_broken_entry_points(make_wheel: MakeWheel) -> None:

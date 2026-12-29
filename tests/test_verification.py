@@ -1,6 +1,7 @@
 """Tests for comparing two wheels."""
 
 import json
+import os
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -8,7 +9,13 @@ from typing import Any
 import pytest
 
 from slimify import verification
-from slimify.verification import Difference, verify_wheel
+from slimify.verification import (
+    Difference,
+    Outcome,
+    compare_outcomes,
+    environment_for,
+    verify_wheel,
+)
 from tests.demo import build_wheel
 
 
@@ -93,3 +100,32 @@ def test_python_that_does_not_start(
     wheel = build_wheel(tmp_path)
     with pytest.raises(OSError, match="could not be started"):
         verify_wheel(wheel, wheel)
+
+
+def test_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The wheel comes first, and what the user has set still counts."""
+    folders = [tmp_path / "x.data" / name for name in ("purelib", "platlib")]
+    for folder in folders:
+        folder.mkdir(parents=True)
+    ours = [str(path) for path in (tmp_path, *folders)]
+    monkeypatch.setenv("PYTHONPATH", "theirs")
+    environment = environment_for(tmp_path)
+    assert environment["PYTHONPATH"].split(os.pathsep) == [*ours, "theirs"]
+    assert environment["PYTHONDONTWRITEBYTECODE"] == "1"
+    assert environment.keys() >= os.environ.keys()
+    monkeypatch.delenv("PYTHONPATH")
+    assert environment_for(tmp_path)["PYTHONPATH"].split(os.pathsep) == ours
+
+
+def test_modules_can_print(tmp_path: Path, capfd: pytest.CaptureFixture[str]) -> None:
+    """Their output would end up in the middle of a report."""
+    code = "import sys\nprint('out')\nprint('err', file=sys.stderr)"
+    wheel = build_wheel(tmp_path, {"greetings/a.py": code})
+    assert "greetings.a" in verify_wheel(wheel, wheel).compared
+    assert capfd.readouterr() == ("", "")
+
+
+def test_lists_lost_names() -> None:
+    """All of them, in order."""
+    old = Outcome(None, frozenset("cab"), None)
+    assert compare_outcomes(old, Outcome(None, frozenset("a"), None)) == "lost b, c"

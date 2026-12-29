@@ -252,3 +252,57 @@ def test_highest_level_is_not_always_the_best(monkeypatch: pytest.MonkeyPatch) -
     assert slimming._best_level(data) == 9
     monkeypatch.setattr(slimming.zlib, "compressobj", worse)
     assert slimming._best_level(data) == 6
+
+
+def test_makes_the_output_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Also when it is in another one that doesn't exist, and nothing else is left."""
+    wheel = build_wheel(tmp_path / "dist")
+    current = tmp_path / "current"
+    current.mkdir()
+    monkeypatch.chdir(current)
+    report = slim_wheel(wheel, tmp_path / "a" / "b")
+    assert report.output == tmp_path / "a" / "b" / WHEEL_NAME
+    assert [path.name for path in (tmp_path / "a" / "b").iterdir()] == [WHEEL_NAME]
+    assert list(current.iterdir()) == []
+
+
+def test_files_are_stored_well(tmp_path: Path) -> None:
+    """An empty file can't get smaller, and all others are compressed as well as can."""
+    wheel = build_wheel(tmp_path, {"greetings/long.txt": "abcd efgh " * 5000})
+    report = slim_wheel(wheel, tmp_path / "out")
+    assert report.output is not None
+    with zipfile.ZipFile(report.output) as archive:
+        for info in archive.infolist():
+            data = archive.read(info)
+            method = zipfile.ZIP_DEFLATED if data else zipfile.ZIP_STORED
+            assert info.compress_type == method
+            if data:
+                sizes = []
+                for level in (6, 9):
+                    compressor = zlib.compressobj(level, wbits=-15)
+                    size = len(compressor.compress(data) + compressor.flush())
+                    sizes.append(size)
+                assert info.compress_size == min(sizes)
+
+
+def test_record_keeps_its_notation(tmp_path: Path) -> None:
+    """Names with a comma or a line ending are quoted, and lines end the same way."""
+    names = ["greetings/a,b.py", 'greetings/"c".py', "greetings/d\r\ne.txt"]
+    wheel = build_wheel(tmp_path, dict.fromkeys(names, "x = 1  # note\n"))
+    report = slim_wheel(wheel, tmp_path / "out", EVERYTHING)
+    assert report.output is not None
+    record = read_wheel(report.output)[RECORD]
+    short = b"x = 1\n"
+    assert f'"greetings/a,b.py",sha256={digest(short)},6\n'.encode() in record
+    assert b'"greetings/d\r\ne.txt",sha256=' in record
+    assert record.count(b"\r") == 1
+
+
+@pytest.mark.parametrize("code", ["inspect.getdoc(x)", "x.__doc__"])
+def test_ways_to_read_docstrings(tmp_path: Path, code: str) -> None:
+    """Both need the docstrings of other objects."""
+    wheel = build_wheel(tmp_path, {"greetings/odd.py": code})
+    report = slim_wheel(wheel, None, EVERYTHING)
+    assert report.reads_docstrings == ("greetings/odd.py",)

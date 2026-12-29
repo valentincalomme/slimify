@@ -15,7 +15,7 @@ from slimify.inspection import open_wheel
 from slimify.settings import Settings
 from slimify.slimming import COMMENTS
 from slimify.verification import verify_wheel
-from tests.demo import build_wheel
+from tests.demo import build_wheel, read_wheel
 
 PYTHON = subprocess.list2cmdline([sys.executable]) + " -P"
 ALL = Settings(comments=("all",), docstrings=("all",))
@@ -105,7 +105,11 @@ def test_finds_files_and_comments(tmp_path: Path) -> None:
         tmp_path,
         {"greetings/many.py": f"{MANY}# marker\n", "greetings/reader.py": reader},
     )
-    diagnosis = diagnose_wheel(wheel, None, ALL)
+    diagnosis = diagnose_wheel(wheel, tmp_path / "out", ALL)
+    assert diagnosis.report.output is not None
+    files = read_wheel(diagnosis.report.output)
+    assert "greetings/tests/names.csv" in files
+    assert "greetings/tests/test_core.py" not in files
     assert found(diagnosis.needs) == [
         ("greetings/tests/names.csv", None, ""),
         ("greetings/many.py", COMMENTS, ""),
@@ -231,6 +235,14 @@ def test_command(tmp_path: Path) -> None:
     ("command", "message"),
     [
         (f'{PYTHON} -c "raise SystemExit(3)"', "fails with .* too: exit code 3"),
+        (
+            f"{PYTHON} -c \"import os; os.write(1, b'one\\ntwo \\xff\\n'); 1 / 0\"",
+            "too: ZeroDivisionError: division by zero",
+        ),
+        (
+            f"{PYTHON} -c \"print('x'); print('ERROR a'); print('y'); exit(1)\"",
+            "too: ERROR a$",
+        ),
         (f'{PYTHON} -c "pass"', "doesn't use the wheel"),
     ],
 )
