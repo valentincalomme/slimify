@@ -1,6 +1,8 @@
 """Tests for the inspection of wheels."""
 
+import errno
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -133,6 +135,18 @@ def test_keeps_modules_of_entry_points(make_wheel: MakeWheel) -> None:
     assert flagged(wheel) == {}
 
 
+def test_ignores_broken_entry_points(make_wheel: MakeWheel) -> None:
+    """A file that can't be read names no modules."""
+    wheel = make_wheel(
+        {
+            **CORE,
+            "demo/examples/first.py": "",
+            "demo-1.0.dist-info/entry_points.txt": "demo = demo.examples.first:main",
+        }
+    )
+    assert flagged(wheel) == {"demo/examples/first.py": Category.DOCS}
+
+
 @pytest.mark.parametrize(
     ("code", "path"),
     [
@@ -177,6 +191,25 @@ def test_keeps_all_sources_of_a_compiler(make_wheel: MakeWheel) -> None:
     assert flagged(wheel) == {}
 
 
+@pytest.mark.parametrize(
+    ("code", "is_test"),
+    [
+        ("async def test_run(): ...", True),
+        ("class TestRun: ...", True),
+        ("class RunTest: ...", True),
+        ("class RunTests: ...", True),
+        ("def run_test(): ...", False),
+        ("class Run:\n    def test_run(self): ...", False),
+        ("test_run = 1", False),
+    ],
+)
+def test_needs_tests_in_a_file_with_such_a_name(
+    make_wheel: MakeWheel, code: str, *, is_test: bool
+) -> None:
+    """Only what pytest or unittest would run counts, since the name can be a chance."""
+    assert bool(flagged(make_wheel({**CORE, "demo/test_run.py": code}))) == is_test
+
+
 def test_survives_code_that_does_not_parse(make_wheel: MakeWheel) -> None:
     """Python 2 code and templates are common in wheels."""
     wheel = make_wheel(
@@ -210,3 +243,35 @@ def test_rejects_other_files(tmp_path: Path) -> None:
         archive.writestr("demo/__init__.py", "")
     with pytest.raises(InvalidWheelError, match=r"no \.dist-info directory"):
         inspect_wheel(path)
+
+
+def test_rejects_files_without_a_name(make_wheel: MakeWheel) -> None:
+    """There is no place where such a file could be installed."""
+    with pytest.raises(InvalidWheelError, match="a file without a name"):
+        inspect_wheel(make_wheel({".": ""}))
+
+
+@pytest.mark.parametrize("path", ["demo-1.0.data", "demo-1.0.data/purelib"])
+def test_data_directory_can_be_a_file(make_wheel: MakeWheel, path: str) -> None:
+    """It is odd, but it is not a reason to stop."""
+    assert flagged(make_wheel({path: ""})) == {}
+
+
+def test_rejects_wheels_that_point_nowhere(
+    make_wheel: MakeWheel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The system refuses to read before the start of a file, but the wheel is to blame."""
+    wheel = make_wheel({**CORE, "demo/tests/test_core.py": TEST})
+
+    def fail(code: int) -> Callable[..., bytes]:
+        def read(*_: object) -> bytes:
+            raise OSError(code, "reason")
+
+        return read
+
+    monkeypatch.setattr(zipfile.ZipFile, "read", fail(errno.EINVAL))
+    with pytest.raises(InvalidWheelError, match="not a readable wheel: .*reason"):
+        inspect_wheel(wheel)
+    monkeypatch.setattr(zipfile.ZipFile, "read", fail(errno.EIO))
+    with pytest.raises(OSError, match="reason"):
+        inspect_wheel(wheel)

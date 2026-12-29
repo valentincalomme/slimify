@@ -1,6 +1,7 @@
 """Inspect a built wheel for files that its users don't need."""
 
 import configparser
+import errno
 import os
 import re
 import zipfile
@@ -83,6 +84,12 @@ def open_wheel(
     try:
         with zipfile.ZipFile(path) as archive:
             yield WheelContents(path, archive, settings)
+    except OSError as error:
+        # A damaged file can point to a place before its own start.
+        if error.errno != errno.EINVAL:
+            raise
+        msg = f"not a readable wheel: {error}"
+        raise InvalidWheelError(msg) from error
     except (zipfile.BadZipFile, zlib.error, EOFError, RuntimeError) as error:
         # RuntimeError covers encrypted files and unknown compression methods.
         msg = f"not a readable wheel: {error}"
@@ -116,6 +123,9 @@ class WheelContents:
         self.files = {i.filename: i for i in archive.infolist() if not i.is_dir()}
         if not any(re.match(r"[^/]+\.dist-info/", name) for name in self.files):
             msg = "not a wheel: it has no .dist-info directory"
+            raise InvalidWheelError(msg)
+        if not all(PurePosixPath(name).parts for name in self.files):
+            msg = "not a wheel: it has a file without a name"
             raise InvalidWheelError(msg)
 
         # Where each file is installed, relative to site-packages.
@@ -312,7 +322,7 @@ def _installed_paths(names: Iterable[str]) -> Iterator[tuple[str, PurePosixPath]
         if top.endswith(".dist-info"):
             continue
         if top.endswith(".data"):
-            if path.parts[1] in {"purelib", "platlib"}:
+            if len(path.parts) > 2 and path.parts[1] in {"purelib", "platlib"}:
                 yield name, PurePosixPath(*path.parts[2:])
             continue
         yield name, path
