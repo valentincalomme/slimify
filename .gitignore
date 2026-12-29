@@ -1,15 +1,12 @@
-# Ignore everything by default, and then provide exceptions for the files we do want to
-# keep track of. This helps accidentally adding files to source control and keeps the
-# .gitignore file more readable.
+# Everything is ignored, and the lines below list what we do want to track. This way, no file
+# is added by accident. A new file or folder that git doesn't see needs a line here, or in the
+# .gitignore of its folder, which also says what belongs there.
 
 # Ignore everything
-**/*
+*
 
-# But don't ignore directories
-!**/
-
-# We never want to ignore other .gitignore files, and the directories they reside in
-!**/.gitignore
+# Except for the .gitignore files of the folders listed below
+!.gitignore
 
 # Root folder files
 !/.gitattributes
@@ -25,25 +22,23 @@
 !/uv.lock
 !/zensical.toml
 
-# Any python file in a source folder
-!/**/src/**/*.py
-!/**/src/**/py.typed
-!/scripts/*.py
-!/scripts/demo.tape
-!/tests/**/*.py
-!/tests/usage/*.console
-!/tests/usage/*.toml
-!/tests/usage/concise/*.console
-!/tests/usage/concise/*.toml
-!/tests/usage/concise/*.txt
-!/tests/usage/code/*.txt
-!/tests/usage/stubs/*.console
-!/tests/usage/stubs/*.toml
-!/tests/usage/stubs/*.txt
+# Folders. Git doesn't look inside any other folder, such as .venv, dist or site.
+!/.github/
+!/changes/
+!/docs/
+!/scripts/
+!/src/
+!/tests/
+
+# The package. It has no .gitignore of its own, because that would end up in the wheel.
+!/src/**/
+!/src/**/*.py
+!/src/**/py.typed
 
 # Changes for the next release
 !/changes/*.md
 
 # Documentation
+!/docs/**/
 !/docs/**/*.md
 !/docs/demo.gif
