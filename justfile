@@ -79,11 +79,10 @@ test *args:
 coverage:
     uv run {{ pytest }} --cov --ignore=tests/e2e
 
-# Change the code in small ways with mutmut, and list what no test noticed, such as `just mutate 'slimify._trim*'`
+# Change the code in small ways with mutmut, and see if a test notices, such as `just mutate 'slimify._trim*'`
 [group("test")]
 mutate *names:
     uv run mutmut run {{ names }}
-    uv run mutmut results
 
 # Run the property tests with thousands of new examples
 [group("test")]
