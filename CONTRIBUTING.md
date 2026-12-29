@@ -99,10 +99,10 @@ You can also write the file by hand, without installing anything: `changes/12.ad
 
 ## Releasing
 
-1. On a branch, run `just release 0.2.0`. It sets the version, moves the files in `changes` into `CHANGELOG.md`, and updates the examples for the action and the hook. Read the changelog once more, put the most important changes first, and merge the branch into `main`.
+1. On a branch, run `just release 0.2.0`. [bump-my-version](https://callowayproject.github.io/bump-my-version/) sets the version, also in the examples for the action and the hook, and towncrier moves the files in `changes` into `CHANGELOG.md`. Read the changelog once more, put the most important changes first, and merge the branch into `main`.
 2. Tag the merge commit and push the tag: `git tag v0.2.0 && git push origin v0.2.0`. Or make a release with that tag on the [releases page](https://github.com/valentincalomme/slimify/releases/new). **This publishes the release.** A version on PyPI can be hidden, but never replaced.
 
-The `release` workflow does the rest. It checks that the tag is on `main` and matches the version, the changelog and the repository. It runs CI, publishes to PyPI, and makes the GitHub release.
+The `release` workflow does the rest. It checks that the tag is on `main`, matches the version, and has release notes. It runs CI, publishes to PyPI, and makes the GitHub release.
 
 Before 1.0, a new middle number (0.2.0) can break things, and a new last number (0.1.1) only fixes them. From 1.0 on, only a new first number breaks things.
 
@@ -112,6 +112,6 @@ To see what a release would look like, run `just release 0.2.0`, `just build` an
 
 ### How publishing is set up
 
-PyPI trusts one workflow, `release.yml` in `valentincalomme/slimify`, with the environment `pypi`. No token is stored anywhere. If the repository or the workflow gets another name, change it in the [publishing settings on PyPI](https://pypi.org/manage/project/slimify/settings/publishing/), and in `pyproject.toml`.
+PyPI trusts one workflow, `release.yml` in `valentincalomme/slimify`, with the environment `pypi`. No token is stored anywhere. If the repository or the workflow gets another name, change it in the [publishing settings on PyPI](https://pypi.org/manage/project/slimify/settings/publishing/).
 
 If the environment has a required reviewer, a release waits for their approval before it goes to PyPI.

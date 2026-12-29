@@ -84,6 +84,24 @@ extend-select = ["ANN"]
 [tool.ty.environment]
 extra-paths = ["scripts"]
 
+[tool.bumpversion]
+current_version = "0.1.0rc0"
+parse = '(?P<major>\d+)\.(?P<minor>\d+)\.(?P<patch>\d+)(rc(?P<rc>\d+))?'
+serialize = ["{major}.{minor}.{patch}rc{rc}", "{major}.{minor}.{patch}"]
+allow_dirty = true
+
+[tool.bumpversion.parts.rc]
+optional_value = "none" # A version without rc
+
+[[tool.bumpversion.files]]
+filename = "src/slimify/__init__.py"
+
+# The tag in the examples for the action and the hook
+[[tool.bumpversion.files]]
+filename = "docs/limits.md"
+search = "v{current_version}"
+replace = "v{new_version}"
+
 [tool.towncrier]
 directory = "changes"
 filename = "CHANGELOG.md"
