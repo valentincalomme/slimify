@@ -40,7 +40,6 @@ slimify = "slimify.cli:main"
 dev = [
     { include-group = "docs" },
     { include-group = "lint" },
-    { include-group = "mutation" },
     { include-group = "test" },
 ]
 # The guide about writing less code shows the output of mypy and vulture.
@@ -64,8 +63,6 @@ test = [
     "pytest-xdist >= 3.6.1",
     "towncrier >= 25.8.0",
 ]
-# Has no wheels for a Python that is still in development, so it is not in `test`.
-mutation = ["mutmut >= 3.10.0"]
 
 [tool.importlinter]
 # https://import-linter.readthedocs.io/en/stable/toml.html
@@ -118,20 +115,3 @@ source_pkgs = ["slimify"]
 fail_under = 100
 show_missing = true
 skip_covered = true
-
-[tool.mutmut]
-source_paths = ["src/"]
-# What the tests read, besides the source and the tests themselves
-also_copy = ["action.yml", "README.md", "docs/", ".pre-commit-hooks.yaml"]
-pytest_add_cli_args_test_selection = [
-    "tests/",
-    # These take too long to repeat for every mutant, or don't run slimify.
-    "--ignore=tests/e2e",
-    "--ignore=tests/usage/test_concise.py",
-    "--ignore=tests/usage/test_stubs.py",
-    "--ignore=tests/test_release.py",
-    "--ignore=tests/test_formats.py",
-    "--deselect=tests/test_source.py::test_standard_library_stays_the_same",
-]
-pytest_add_cli_args_stats_run = ["-n", "auto"]
-pytest_add_cli_args_clean_run = ["-n", "auto"]

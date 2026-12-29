@@ -25,16 +25,7 @@ You need [uv](https://docs.astral.sh/uv/) 0.14 or later and [just](https://just.
 
 The tests have to cover every line and every branch, and `just coverage` fails below 100%. Tests that install wheels or start other test suites are left out of that, so the fast tests have to do it by themselves. If a line can't be reached, remove it instead of excluding it.
 
-Covered code is not always tested code. These find what coverage misses:
-
-| Command | What it does | When |
-| --- | --- | --- |
-| `just explore` | Runs the property tests with 5,000 new examples each | After changing what they test, and every week in CI |
-| `just mutate 'slimify._trim*'` | Changes the code in small ways with mutmut, and counts what no test noticed | After writing code with many conditions |
-
-**Property tests** are in `tests/test_properties.py`. [Hypothesis](https://hypothesis.readthedocs.io) makes up input and looks for an example that breaks a rule. Add one when you can say what is always true, such as "a slimmed wheel holds everything that the report doesn't mention", or when there is something to compare with, such as pip. When it finds a bug, add that example to an ordinary test too. Pull requests use the same examples each time, so they never fail by chance.
-
-**Mutation tests** are plain [mutmut](https://mutmut.readthedocs.io), and only run when you ask for them. `just mutate` without a name changes all code, and takes about half an hour. `uv run mutmut browse` shows each change that no test noticed. Write a test for the ones that would matter to a user, and leave the rest, such as another word in a message. There is no score to reach.
+**Property tests** are in `tests/test_properties.py`. [Hypothesis](https://hypothesis.readthedocs.io) makes up input and looks for an example that breaks a rule. Add one when you can say what is always true, such as "a slimmed wheel holds everything that the report doesn't mention", or when there is something to compare with, such as pip. When it finds a bug, add that example to an ordinary test too. Pull requests use the same examples each time, so they never fail by chance. `just explore` tries 5,000 new examples for each test. Run it after you change what they test. CI runs it every week.
 
 ## Pull requests and commits
 

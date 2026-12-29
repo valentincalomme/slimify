@@ -97,8 +97,6 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     """Describe the commands and their options."""
-    # Nearly all of it is text for the help, which no test should repeat.
-    # pragma: no mutate block
     parser = argparse.ArgumentParser(
         prog="slimify", description="Keep Python wheels tidy and small."
     )

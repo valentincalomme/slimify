@@ -45,6 +45,3 @@
 
 # Documentation
 !/docs/**/*.md
-
-# Made by mutmut, with a copy of the source in it
-/mutants/
