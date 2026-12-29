@@ -29,7 +29,9 @@
 # Any python file in a source folder
 !/**/src/**/*.py
 !/**/src/**/py.typed
+!/scripts/*.py
 !/tests/**/*.py
+!/tests/output/*.txt
 !/tests/usage/*.console
 !/tests/usage/*.toml
 !/tests/usage/concise/*.console
@@ -42,3 +44,6 @@
 
 # Documentation
 !/docs/**/*.md
+
+# Made by mutmut, with a copy of the source in it
+/mutants/

@@ -122,6 +122,29 @@ def test_explains_mistakes(tmp_path: Path, text: str, message: str) -> None:
     assert message in str(error.value)
 
 
+def test_explains_a_table_that_is_not_one(tmp_path: Path) -> None:
+    """Other tools have a single value in that place."""
+    write(tmp_path / "pyproject.toml", "[tool]\nslimify = true\n")
+    with pytest.raises(SettingsError, match="pyproject.toml: tool.slimify is not a"):
+        load_settings(directory=tmp_path, environ={})
+
+
+def test_explains_mistakes_in_options() -> None:
+    """The message names the option."""
+    with pytest.raises(SettingsError, match="^--comments: 'x' is not one of"):
+        load_settings({"comments": "x"}, environ={})
+
+
+def test_sizes_can_be_numbers(tmp_path: Path) -> None:
+    """Then they are in bytes, and they can't be negative."""
+    write(tmp_path / "slimify.toml", "max-size = 0\nmax-total-size = 2000")
+    settings = load_settings(directory=tmp_path, environ={})
+    assert settings == Settings(max_size=0, max_total_size=2000)
+    write(tmp_path / "slimify.toml", "max-size = -1")
+    with pytest.raises(SettingsError, match="expected a size, not -1"):
+        load_settings(directory=tmp_path, environ={})
+
+
 def test_explains_mistakes_in_the_environment(tmp_path: Path) -> None:
     """The message names the variable."""
     with pytest.raises(SettingsError, match="SLIMIFY_COMMENTS: 'x' is not one of"):

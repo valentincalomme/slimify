@@ -1,7 +1,13 @@
 """Tests for comparing two wheels."""
 
+import json
+import subprocess
 from pathlib import Path
+from typing import Any
 
+import pytest
+
+from slimify import verification
 from slimify.verification import Difference, verify_wheel
 from tests.demo import build_wheel
 
@@ -56,3 +62,34 @@ def test_ignores_what_was_already_broken(tmp_path: Path) -> None:
     result = verify_wheel(wheel, wheel)
     assert result.not_importable == ("greetings.a",)
     assert result.differences == ()
+
+
+def test_module_that_never_finishes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """It is reported like a crash, and the modules after it still run."""
+    real = subprocess.run
+
+    def fake(command: list[str], *, input: bytes, **options: Any) -> object:  # noqa: A002, ANN401
+        assert options["timeout"] == 300
+        names = json.loads(input)
+        if names[0] == "a_slow":
+            Path(command[-2]).write_text('["a_slow", "started", null, null]\n')
+            raise subprocess.TimeoutExpired(command, 300)
+        return real(command, input=input, **options)
+
+    monkeypatch.setattr(verification.subprocess, "run", fake)
+    wheel = build_wheel(tmp_path, {"a_slow.py": "", "zebra.py": ""})
+    result = verify_wheel(wheel, wheel)
+    assert result.not_importable == ("a_slow",)
+    assert "zebra" in result.compared
+
+
+def test_python_that_does_not_start(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without this check, it would try forever."""
+    monkeypatch.setattr(verification.subprocess, "run", lambda *_, **__: None)
+    wheel = build_wheel(tmp_path)
+    with pytest.raises(OSError, match="could not be started"):
+        verify_wheel(wheel, wheel)

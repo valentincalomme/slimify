@@ -8,10 +8,15 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 from hypothesis import example, given
-from hypothesis import settings as limits
 from hypothesis import strategies as st
 
-from slimify._source import CannotSlimError, is_same_program, slim_source
+from slimify import _source
+from slimify._source import (
+    CannotSlimError,
+    is_same_program,
+    slim_source,
+    split_source,
+)
 from slimify.settings import SCOPES as SETTINGS_SCOPES
 from slimify.settings import Settings
 
@@ -196,6 +201,7 @@ def test_removes_docstring(before: str, after: str) -> None:
             'def f():\n    """Doc."""  # slimify: keep\n    run()\n',
             id="kept docstring",
         ),
+        pytest.param('"""Doc."""  # slimify: keep\n', id="kept module docstring"),
         pytest.param('def f():\n    """a\n    b"""; run()\n', id="would move code"),
     ],
 )
@@ -265,6 +271,14 @@ def test_removes_chosen_comments(comments: tuple[str, ...], gone: list[str]) -> 
         assert expected.count(text) == 1
         expected = expected.replace(text, "")
     assert slim(MIXED, comments=comments) == expected
+
+
+def test_todo_goes_on_only_on_its_own_lines() -> None:
+    """A comment behind code is about that code, and spaces at the end don't count."""
+    source = "# TODO: a\nx  #   b\n# TODO: c\n#   d\n#   e\n#f\n# region  \n"
+    assert slim(source, comments=("todos",)) == "\nx  #   b\n\n\n\n#f\n# region  \n"
+    assert slim("x  # a  \n", comments=("# a",)) == "x\n"
+    assert slim("#   first\n", comments=("todos",)) == "#   first\n"
 
 
 def test_chosen_kinds_add_up() -> None:
@@ -455,6 +469,26 @@ def test_keeps_encoding_and_line_endings(
     assert decoded.endswith(f"    return 'é'{newline}")
 
 
+def test_result_has_to_be_the_same_program(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A mistake in slimify never ends up in a wheel."""
+    monkeypatch.setattr(_source, "is_same_program", lambda *_, **__: False)
+    with pytest.raises(CannotSlimError, match="would not be the same program"):
+        slim_source(b"x = 1  # note", Settings(comments=("all",)))
+
+
+def test_source_that_can_not_be_read(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The parser and the tokenizer of some versions of Python don't always agree."""
+
+    def fail(_: str) -> None:
+        msg = "odd"
+        raise tokenize.TokenError(msg)
+
+    monkeypatch.setattr(_source, "_find_comments", fail)
+    with pytest.raises(CannotSlimError, match="it can't be read: odd"):
+        slim_source(b"x = 1  # note", Settings(comments=("all",)))
+    assert split_source(b"x = 1  # note") is None
+
+
 @pytest.mark.parametrize("source", [b"print 'hello'\n", b"x = 1\ry = 2\n", b"\xff = 1"])
 def test_refuses_what_it_does_not_understand(source: bytes) -> None:
     """Such a file has to stay as it is."""
@@ -500,7 +534,6 @@ COMMENTS = st.text(
 
 
 @example([("x = 1", "  #!", "  #!")], ())
-@limits(deadline=None)  # A slow computer is not a bug.
 @given(st.lists(st.tuples(STATEMENTS, COMMENTS, COMMENTS)), st.sampled_from(PARTS))
 def test_any_program_stays_the_same(
     parts: list[tuple[str, str, str]], docstrings: tuple[str, ...]

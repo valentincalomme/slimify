@@ -1,0 +1,14 @@
+[
+  {
+    "wheel": "dist/demo.whl",
+    "output": null,
+    "size": 4000,
+    "new_size": 4000,
+    "savings": 0,
+    "savings_percent": 0.0,
+    "removed": [],
+    "changed": [],
+    "skipped": [],
+    "reads_docstrings": []
+  }
+]

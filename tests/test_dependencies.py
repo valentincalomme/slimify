@@ -1,6 +1,8 @@
 """Tests for measuring what gets installed along with a wheel."""
 
 import itertools
+import subprocess
+import sys
 import threading
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -13,7 +15,9 @@ from slimify import dependencies
 from slimify.dependencies import (
     DependencyError,
     _applies,
+    _ask_pip,
     _download_size,
+    _Edges,
     download_wheel,
     measure_dependencies,
 )
@@ -119,6 +123,89 @@ def test_needs_a_tool(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         measure_dependencies(build_package(tmp_path, "app", 10))
 
 
+def test_uses_uv_without_pip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """It can run pip for the Python that slimify runs on."""
+    calls: list[list[str]] = []
+
+    def fake(command: list[str], **_: object) -> subprocess.CompletedProcess[bytes]:
+        calls.append(command)
+        build_package(tmp_path, "other", 10)
+        return subprocess.CompletedProcess(command, 0, b"")
+
+    monkeypatch.setattr(dependencies.importlib.util, "find_spec", lambda _: None)
+    monkeypatch.setattr(dependencies.shutil, "which", {"uv": "/bin/uv"}.get)
+    monkeypatch.setattr(dependencies.subprocess, "run", fake)
+    assert download_wheel("other", tmp_path).name == "other-1.0-py3-none-any.whl"
+    uv = ["/bin/uv", "tool", "run", "--python", sys.executable, "pip"]
+    options = ["--only-binary=:all:", "--disable-pip-version-check", "--quiet"]
+    rest = ["--no-deps", f"--dest={tmp_path}", "other"]
+    assert calls == [[*uv, "download", *options, *rest]]
+
+
+def test_asks_pip_and_installs_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without one of these options, pip would change the environment of the user."""
+    calls: list[tuple[str, ...]] = []
+
+    def fake(*arguments: str) -> str:
+        calls.append(arguments)
+        path = arguments[3].removeprefix("--report=")
+        assert not Path(path).is_relative_to(Path.cwd())
+        Path(path).write_text('{"name": "\u00e9"}', encoding="utf-8")
+        return ""
+
+    monkeypatch.setattr(dependencies, "_run_pip", fake)
+    wheel = tmp_path / "app-1.0-py3-none-any.whl"
+    assert _ask_pip(wheel, []) == {"name": "\u00e9"}
+    _ask_pip(wheel, ["one", "two"])
+    options = ("install", "--dry-run", "--ignore-installed")
+    assert [call[:3] for call in calls] == [options, options]
+    assert [call[4:] for call in calls] == [
+        (f"app @ {wheel.as_uri()}",),
+        (f"app[one,two] @ {wheel.as_uri()}",),
+    ]
+
+
+def test_equal_savings_are_sorted_by_what_they_bring_in(
+    tmp_path: Path, index: Path
+) -> None:
+    """Of dependencies that free nothing, the one that is worth a look comes first."""
+    build_package(index, "a", 10, ["b"])
+    build_package(index, "b", 10, ["a", "c"])
+    build_package(index, "c", 10)
+    app = build_package(tmp_path, "app", 10, ["c", "b", "a"])
+    direct = measure_dependencies(app).direct
+    assert [d.freed for d in direct] == [0, 0, 0]
+    assert [d.package.name for d in direct] == ["a", "b", "c"]
+    assert direct[0].total == direct[1].total > direct[2].total
+
+
+def test_conditions_of_an_extra() -> None:
+    """They are for that extra only, and what comes after them is read too."""
+    requirements = {
+        "app": ["one; extra == 'x'", "two; os_name == 'nt'", "three"],
+        "one": [],
+        "two": [],
+        "three": [],
+    }
+    edges = _Edges(requirements, {"os_name": "posix"})
+    assert list(edges.of(("app", ""))) == [("three", "")]
+    assert list(edges.of(("app", "x"))) == [("app", ""), ("one", ""), ("three", "")]
+
+
+def test_skips_requirements_that_were_not_chosen() -> None:
+    """Pip decides, so what it leaves out or what can't be read doesn't count."""
+    requirements = {"app": ["@ nothing", "Other[Fast_One, ,b]", "absent"], "other": []}
+    edges = _Edges(requirements, {})
+    assert list(edges.of(("app", ""))) == [
+        ("other", ""),
+        ("other", "fast-one"),
+        ("other", "b"),
+    ]
+    assert list(edges.of(("unknown", "x"))) == [("unknown", "")]
+
+
 @pytest.fixture
 def server() -> Iterator[str]:
     """Serve one file, which is only asked for its size."""
@@ -144,8 +231,20 @@ def test_download_size(server: str, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("no_proxy", "127.0.0.1")
     assert _download_size(f"{server}/a.whl") == 1234
     with pytest.raises(DependencyError, match=r"size of b\.whl .*404") as error:
-        _download_size(f"{server}/b.whl?token=secret")
+        _download_size(f"{server}/a/b.whl?token=secret")
     assert "secret" not in str(error.value)
+
+
+def test_download_size_does_not_wait_forever(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A server that never answers gives an error."""
+
+    def fake(_: object, timeout: float | None = None) -> None:
+        assert timeout == 60
+        raise TimeoutError
+
+    monkeypatch.setattr(dependencies.urllib.request, "urlopen", fake)
+    with pytest.raises(DependencyError, match=r"size of a\.whl can't be found"):
+        _download_size("https://example.org/a.whl")
 
 
 ENVIRONMENTS = [
@@ -169,6 +268,9 @@ MARKERS = [
     'python_version>="3.10"',
     "python_version == '3.*'",
     "python_version != '3.9.*'",
+    "python_version == '3.1.*'",
+    "python_version > '3.9'",
+    "python_version >= '3.9'",
     "python_full_version > '3.13.0'",
     "'3.10' <= python_version",
     "python_version in '3.9 3.10'",
@@ -192,7 +294,15 @@ def test_conditions_mean_the_same_as_for_pip(marker: str) -> None:
 
 def test_unreadable_condition_counts() -> None:
     """Pip chose what to install, so when in doubt it is needed."""
-    markers = ["python_version ~= '3.9'", "unknown == 'x'", "os_name", "x ==", "f()"]
+    markers = [
+        "python_version ~= '3.9'",
+        "os_name is 'x'",
+        "os_name == f()",
+        "unknown == 'x'",
+        "os_name",
+        "x ==",
+        "f()",
+    ]
     for marker, values in itertools.product(markers, ENVIRONMENTS):
         assert _applies(marker, values)
 
@@ -217,6 +327,9 @@ def test_what_counts(tmp_path: Path, index: Path) -> None:
     assert counted(("big-one",), ()) == {"Big_One", "huge", "shared"}
     assert counted(("big-one",), ("huge",)) == {"Big_One", "shared"}
     assert counted(("nothing",), ()) == set()
+    # It needs the app itself, but that doesn't bring in everything else.
+    build_package(index, "other", 10, ["shared", "app"])
+    assert counted(("other",), ()) == {"other", "shared"}
     result = measure_dependencies(app)
     assert result.missing(["big-one", "typo"]) == ["typo"]
 

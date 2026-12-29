@@ -1,0 +1,22 @@
+demo.whl (4.0 kB, 1.5 MB with the dependencies that count): 1.0 kB over the limit of 3.0 kB; 504.0 kB over the total limit of 1.0 MB; 3 files to remove (520 B), see slimify inspect
+
+Made of:
+     3.0 kB   75.0%  Code
+      500 B   12.5%  Tests (unnecessary)
+      500 B   12.5%  Metadata
+
+Largest files:
+     2.5 kB  demo/a|b.py
+      500 B  demo/c.py
+
+With 2 dependencies, it is 1.5 MB to download for Python 3.13 on Linux x86_64.
+Without the 1 that you don't count, it is 1.5 MB.
+
+  Brings in  Saves if dropped
+     1.5 MB            1.4 MB  big 2.0
+
+Largest packages:
+     1.5 MB  big 2.0, needed by demo, small
+     1.0 kB  small 1.0, needed by demo (not counted)
+
+Not among the dependencies here: typo, other

@@ -1,0 +1,59 @@
+demo.whl (4.0 kB)
+
+Tried to remove 3 files, 6 docstrings and the comments of 2 files.
+
+import demo.a needs 1 file:
+  demo/x.csv
+Problem: lost y
+Tip: leave these files in with the keep setting, or stop using them.
+
+The command needs the comments of 1 file:
+  demo/c.py (comments)
+Problem: FAILED test_c
+Tip: it reads its own source, so put '# slimify: skip-file' in these files.
+
+demo/a.py:7 needs 2 docstrings:
+  demo/c.py:3 f
+  demo/c.py:9 A.g
+Code: f(x)
+Problem: Error: \n no
+Tip: the text of these docstrings is used as data. Move that text to a constant or an argument, or skip this step when it is missing.
+
+demo/b.py:8 needs 1 docstring:
+  demo/d.py:1 the module
+Problem: 'NoneType' has no split
+Tip: allow for a missing docstring there, for example with `x.__doc__ or ""`. Python has none with the option -OO either.
+
+The command needs 1 docstring:
+  demo/d.py:5 h
+Problem: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...
+Tip: if only a test needs these docstrings, change the test. Otherwise move the text that is used to a constant.
+
+The command needs 1 docstring:
+  demo/d.py:6 i
+Problem: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+Tip: if only a test needs these docstrings, change the test. Otherwise move the text that is used to a constant.
+
+import demo.a needs 1 docstring:
+  demo/d.py:7 j
+Problem: lost z
+Tip: the text of these docstrings is used as data. Move that text to a constant or an argument, or skip this step when it is missing.
+
+demo/a.py:7 needs 1 file:
+  demo/z.csv
+Code: f(x)
+Problem: Error: \n no
+Tip: leave these files in with the keep setting, or stop using them.
+
+demo/a.py:7 needs the comments of 1 file:
+  demo/z.py (comments)
+Code: f(x)
+Problem: Error: \n no
+Tip: it reads its own source, so put '# slimify: skip-file' in these files.
+
+Not checked, because the original can't be imported here:
+  demo.broken
+
+Now 3.0 kB without the rest, 25.0% smaller.
+What is needed takes 99 B.
+Written to out/demo.whl

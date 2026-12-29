@@ -12,6 +12,7 @@ from slimify.badge import badge_json, badge_markdown
     [
         (1000, 770, "23% smaller"),
         (1000, 761, "23% smaller"),
+        (1000, 990, "1% smaller"),
         (1000, 999, "<1% smaller"),
         (1000, 1000, "nothing to remove"),
         (1000, 1100, "nothing to remove"),

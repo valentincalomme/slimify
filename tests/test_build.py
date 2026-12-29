@@ -3,9 +3,9 @@
 import importlib.util
 import json
 import shutil
-import subprocess
 import sys
 from pathlib import Path
+from subprocess import PIPE, STDOUT, CompletedProcess
 
 import pytest
 
@@ -22,11 +22,13 @@ def commands(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
     """Replace the build tool, and return the commands that it is given."""
     calls: list[list[str]] = []
 
-    def fake(command: list[str], **_: object) -> subprocess.CompletedProcess[bytes]:
+    def fake(command: list[str], **options: object) -> CompletedProcess[bytes]:
+        # Errors are printed to either of the two, and a failure is handled later.
+        assert options == {"stdout": PIPE, "stderr": STDOUT, "check": False}
         calls.append(command)
         if "broken" not in command[-1]:
             demo_wheel(Path(command[-2]))
-        return subprocess.CompletedProcess(command, 0, b"some output")
+        return CompletedProcess(command, 0, b"some \xff output\n")
 
     monkeypatch.setattr(_build.subprocess, "run", fake)
     monkeypatch.setattr(shutil, "which", lambda _: None)
@@ -39,10 +41,12 @@ def test_prefers_build(
 ) -> None:
     """It is what the hook installs."""
     spec = importlib.util.spec_from_loader("build", None, origin="here")
-    monkeypatch.setattr(importlib.util, "find_spec", lambda _: spec)
-    monkeypatch.setattr(shutil, "which", lambda _: "uv")
+    monkeypatch.setattr(importlib.util, "find_spec", {"build": spec}.get)
+    monkeypatch.setattr(shutil, "which", {"uv": "/bin/uv"}.get)
     assert build_wheel(ROOT, tmp_path).name == WHEEL_NAME
-    assert commands[0][:3] == [sys.executable, "-m", "build"]
+    python = [sys.executable, "-m", "build"]
+    options = ["--wheel", "--outdir", str(tmp_path)]
+    assert commands == [[*python, *options, str(ROOT)]]
 
 
 def test_uses_uv_otherwise(
@@ -50,10 +54,11 @@ def test_uses_uv_otherwise(
 ) -> None:
     """A directory called build is not the build tool."""
     spec = importlib.util.spec_from_loader("build", None)
-    monkeypatch.setattr(importlib.util, "find_spec", lambda _: spec)
-    monkeypatch.setattr(shutil, "which", lambda _: "uv")
+    monkeypatch.setattr(importlib.util, "find_spec", {"build": spec}.get)
+    monkeypatch.setattr(shutil, "which", {"uv": "/bin/uv"}.get)
     build_wheel(ROOT, tmp_path)
-    assert commands[0][:2] == ["uv", "build"]
+    options = ["--wheel", "--out-dir", str(tmp_path)]
+    assert commands == [["/bin/uv", "build", *options, str(ROOT)]]
 
 
 @pytest.mark.usefixtures("commands")
@@ -69,7 +74,7 @@ def test_shows_why_a_build_fails(
 ) -> None:
     """The output of the tool is what helps."""
     monkeypatch.setattr(shutil, "which", lambda _: "uv")
-    with pytest.raises(BuildError, match="could not be built:\nsome output"):
+    with pytest.raises(BuildError, match="could not be built:\nsome \ufffd output$"):
         build_wheel(Path("broken"), tmp_path)
 
 

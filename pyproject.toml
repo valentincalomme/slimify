@@ -34,6 +34,7 @@ slimify = "slimify.cli:main"
 dev = [
     { include-group = "docs" },
     { include-group = "lint" },
+    { include-group = "mutation" },
     { include-group = "test" },
 ]
 # The guide about writing less code shows the output of mypy and vulture.
@@ -53,8 +54,11 @@ test = [
     "pip >= 24.1",
     "prek >= 0.6.2",
     "pytest >= 8.3.2",
-    "pytest-cov >= 5.0.0",
+    "pytest-cov >= 7.0.0",
+    "pytest-xdist >= 3.6.1",
 ]
+# Has no wheels for a Python that is still in development, so it is not in `test`.
+mutation = ["mutmut >= 3.10.0"]
 
 [tool.importlinter]
 # https://import-linter.readthedocs.io/en/stable/toml.html
@@ -78,3 +82,36 @@ extend-select = ["ANN"]
 addopts = "--strict-markers"
 testpaths = ["src", "tests"]
 markers = ["network: downloads packages from PyPI"]
+
+[tool.coverage.run]
+branch = true
+# By name and not by path, or the example projects in the tests count too.
+source_pkgs = ["slimify"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+skip_covered = true
+
+[tool.mutmut]
+source_paths = ["src/"]
+# What the tests read, besides the source and the tests themselves
+also_copy = ["action.yml", "README.md", "docs/", ".pre-commit-hooks.yaml"]
+pytest_add_cli_args_test_selection = [
+    "tests/",
+    # These take too long to repeat for every mutant, or don't run slimify.
+    "--ignore=tests/e2e",
+    "--ignore=tests/usage/test_concise.py",
+    "--ignore=tests/usage/test_stubs.py",
+    "--deselect=tests/test_source.py::test_standard_library_stays_the_same",
+]
+pytest_add_cli_args_stats_run = ["-n", "auto"]
+pytest_add_cli_args_clean_run = ["-n", "auto"]
+# Another case says as little as another text, which is what `string.wrap` tries.
+disable_mutation_types = ["string.lower", "string.upper"]
+do_not_mutate_patterns = [
+    # The words of the help, and the names of temporary directories
+    '^\s*(help|description|metavar)=',
+    '^\s*f?"[^"]* [^"]*",?$',
+    'prefix="',
+]

@@ -1,0 +1,45 @@
+demo.whl (4.0 kB)
+
+Removed 12 files:
+  demo/tests/00.py
+  demo/tests/01.py
+  demo/tests/02.py
+  demo/tests/03.py
+  demo/tests/04.py
+  demo/tests/05.py
+  demo/tests/06.py
+  demo/tests/07.py
+  demo/tests/08.py
+  demo/tests/09.py
+  and 2 more (use --all to list them)
+
+Shortened 2 files by 310 B before compression.
+
+Left 12 files unchanged, to be safe:
+  demo/tests/00.py: it is old
+  demo/tests/01.py: it is old
+  demo/tests/02.py: it is old
+  demo/tests/03.py: it is old
+  demo/tests/04.py: it is old
+  demo/tests/05.py: it is old
+  demo/tests/06.py: it is old
+  demo/tests/07.py: it is old
+  demo/tests/08.py: it is old
+  demo/tests/09.py: it is old
+  and 2 more (use --all to list them)
+
+These files read docstrings, so compare the wheels with verify:
+  demo/tests/00.py
+  demo/tests/01.py
+  demo/tests/02.py
+  demo/tests/03.py
+  demo/tests/04.py
+  demo/tests/05.py
+  demo/tests/06.py
+  demo/tests/07.py
+  demo/tests/08.py
+  demo/tests/09.py
+  and 2 more (use --all to list them)
+
+Now 3.0 kB, 25.0% smaller.
+Written to out/demo.whl

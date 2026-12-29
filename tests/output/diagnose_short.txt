@@ -1,0 +1,6 @@
+demo.whl (4.0 kB)
+
+Tried to remove the comments of 1 file.
+
+Nothing breaks.
+Would be 4.0 kB, 0.0% smaller.

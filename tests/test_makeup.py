@@ -1,13 +1,21 @@
 """Tests for measuring what a wheel is made of."""
 
+import zipfile
 import zlib
 from pathlib import Path
 
 import pytest
 
+from slimify import makeup as makeup_module
 from slimify._source import split_source
 from slimify.inspection import Category
-from slimify.makeup import Kind, Part, measure_wheel
+from slimify.makeup import (
+    Kind,
+    LargeFile,
+    Part,
+    _compressed_size,
+    measure_wheel,
+)
 from slimify.settings import Settings
 from tests.demo import build_wheel
 
@@ -35,6 +43,7 @@ def test_parts_add_up_to_the_wheel(tmp_path: Path) -> None:
         ("greetings/fast.cpython-312-x86_64-linux-gnu.so", Kind.COMPILED),
         ("greetings.libs/libx-1a2b.so.3", Kind.COMPILED),
         ("greetings/fast.pyd", Kind.COMPILED),
+        ("greetings/fast.dll.txt", Kind.DATA),
         ("greetings/core.pyi", Kind.STUBS),
         ("greetings/model.bin", Kind.DATA),
         ("greetings-1.0.data/scripts/run.py", Kind.DATA),
@@ -54,6 +63,50 @@ def test_counts_a_file_as_one_kind(
     size = before[kind].installed_size if kind in before else 0
     assert after[kind].files == count + 1
     assert after[kind].installed_size - size >= len(data)
+
+
+def test_exact_parts(tmp_path: Path) -> None:
+    """Every number is what it says, and equal sizes are sorted by name."""
+    wheel = tmp_path / "demo-1.0-py3-none-any.whl"
+    module = '"""Doc."""\n# a\nx = 1  # b\n'
+    with zipfile.ZipFile(wheel, "w") as archive:
+        archive.writestr("demo-1.0.dist-info/METADATA", "Name: demo")
+        # The last one has no comments, but its docstring counts.
+        for name in ("a.py", "b.py", "c.py"):
+            archive.writestr(name, module if name != "c.py" else '"""Doc."""\n')
+        archive.writestr("one.bin", b"12345")
+        archive.writestr("two.pyi", b"12345")
+    makeup = measure_wheel(wheel)
+    assert makeup.wheel == wheel
+    assert {part.kind: (part.files, part.installed_size) for part in makeup.parts} == {
+        Kind.CODE: (3, 2 * len("\n\nx = 1\n") + 1),
+        Kind.COMMENTS: (2, 2 * len("# a  # b")),
+        Kind.DOCSTRINGS: (3, 3 * len('"""Doc."""')),
+        Kind.DATA: (1, 5),
+        Kind.STUBS: (1, 5),
+        Kind.METADATA: (1, len("Name: demo")),
+    }
+    sizes = {part.kind: part.size for part in makeup.parts}
+    assert sizes[Kind.DATA] == sizes[Kind.STUBS] == 5 + 30 + 46 + 2 * len("one.bin")
+    kinds = [part.kind for part in makeup.parts]
+    assert kinds.index(Kind.DATA) == kinds.index(Kind.STUBS) - 1
+    path = "demo-1.0.dist-info/METADATA"
+    size = 10 + 30 + 46 + 2 * len(path)
+    assert makeup.largest[0] == LargeFile(path, size, len("Name: demo"))
+
+
+def test_code_that_does_not_get_smaller(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A part is never negative, even if compression works out badly."""
+    monkeypatch.setattr(makeup_module, "_compressed_size", lambda data: -len(data))
+    parts = parts_of(build_wheel(tmp_path))
+    assert parts[Kind.COMMENTS].size == parts[Kind.DOCSTRINGS].size == 0
+
+
+def test_compressed_size_has_no_header() -> None:
+    """A zip file stores the data without the header and checksum of zlib."""
+    assert _compressed_size(b"x" * 100) == len(zlib.compress(b"x" * 100)) - 6
 
 
 def test_divides_code(tmp_path: Path) -> None:
@@ -118,3 +171,18 @@ def test_split_keeps_only_code() -> None:
     assert b"Help" in split[1]
     assert split[2].split() == b'@app.command def \xc3\xa9(): ; x = "# no"'.split()
     assert len(zlib.compress(split[2])) < len(zlib.compress(split[1]))
+
+
+def test_split_of_several_docstrings() -> None:
+    """Taking one out doesn't move the next one."""
+    source = b"""# coding: latin-1
+def f():
+    '''One
+    more.'''
+def g():
+    'Two \xe9.'; x = 1
+"""
+    split = split_source(source)
+    assert split is not None
+    assert split[1] == source.replace(b"# coding: latin-1", b"")
+    assert split[2] == b"\ndef f():\n    \ndef g():\n    ; x = 1\n"

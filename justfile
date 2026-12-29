@@ -11,7 +11,7 @@ upcoming := "3.16"
 # Runs in an environment of its own, and leaves .venv and uv.lock as they are
 
 isolated := "uv run --isolated --no-default-groups --group test"
-pytest := "pytest --doctest-modules"
+pytest := "pytest --doctest-modules -n auto"
 
 # List the commands
 default:
@@ -58,10 +58,27 @@ fix:
     uv run ruff check --fix --preview src tests
     uv run ruff format src tests
 
-# Run the tests, with coverage
+# Run all tests, or some of them, such as `just test -k badge`
 [group("test")]
 test *args:
-    uv run {{ pytest }} --cov=src {{ args }}
+    uv run {{ pytest }} {{ if args == "" { "--cov" } else { "" } }} {{ args }}
+
+# Run the fast tests, and check that they cover every line and branch
+[group("test")]
+coverage:
+    uv run {{ pytest }} --cov --ignore=tests/e2e
+
+# Check that the tests notice small changes to the code, everywhere or in some places, such as `just mutate 'slimify._trim*'`
+[group("test")]
+mutate *names:
+    uv run mutmut run {{ names }}
+    uv run mutmut export-cicd-stats
+    uv run python scripts/mutation.py {{ if names == "" { "95" } else { "0" } }}
+
+# Run the property tests with thousands of new examples
+[group("test")]
+explore:
+    uv run {{ pytest }} --hypothesis-profile=explore tests/test_properties.py tests/test_source.py::test_any_program_stays_the_same
 
 # Run the tests on one Python version, such as 3.14
 [group("test")]

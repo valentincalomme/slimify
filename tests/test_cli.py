@@ -1,6 +1,8 @@
 """Tests for the command line interface."""
 
+import contextlib
 import json
+import runpy
 import subprocess
 import sys
 from pathlib import Path
@@ -8,6 +10,8 @@ from tempfile import TemporaryDirectory
 
 import pytest
 
+from slimify import __version__
+from slimify.badge import badge_json, badge_markdown
 from slimify.cli import main
 from tests.conftest import MakeWheel
 from tests.demo import build_package, build_wheel
@@ -79,6 +83,27 @@ def test_control_characters_are_escaped(
     wheel = make_wheel({"demo/tests/\x1b[2J\u00e9.txt": ""})
     main(["inspect", str(wheel)])
     assert r"demo/tests/\x1b[2J\xe9.txt" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("arguments", [[], ["nothing"]])
+def test_needs_a_command(
+    arguments: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The error starts with the name of the command, and names what is missing."""
+    with pytest.raises(SystemExit) as error:
+        main(arguments)
+    assert error.value.code == 2
+    message = capsys.readouterr().err
+    assert message.startswith("usage: slimify [-h]")
+    assert "command" in message.splitlines()[-1]
+
+
+def test_version(capsys: pytest.CaptureFixture[str]) -> None:
+    """Only the number, so that a script can use it."""
+    with pytest.raises(SystemExit) as error:
+        main(["--version"])
+    assert error.value.code == 0
+    assert capsys.readouterr().out == f"{__version__}\n"
 
 
 def test_runs_as_a_module() -> None:
@@ -229,21 +254,20 @@ NEEDS_ONE = {
 
 def test_diagnose(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """What is needed is grouped by what needs it, with a tip."""
-    many = "\n".join(f'def f{n}():\n    """Text {n}."""' for n in range(12))
+    many = "\n".join(f'def f{n}():\n    """Text {n}."""' for n in range(2))
     reader = "from greetings import many\n[f(many) for f in [lambda m: 0]]\n"
-    reader += "for n in range(12): getattr(many, f'f{n}').__doc__[0]"
+    reader += "for n in range(2): getattr(many, f'f{n}').__doc__[0]"
     files = {"greetings/many.py": many, "greetings/reader.py": reader}
     wheel = build_wheel(tmp_path, files)
     assert main(["diagnose", str(wheel), "--docstrings", "all"]) == 0
     output = capsys.readouterr().out
-    assert output.count("needs 12 docstrings:") == 1
-    assert "and 2 more (use --all to list them)" in output
+    assert output.count("needs 2 docstrings:") == 1
     assert "Tip: allow for a missing docstring" in output
 
     arguments = ["diagnose", str(wheel), "--docstrings", "all", "--json"]
     assert main(arguments) == 0
     report = json.loads(capsys.readouterr().out)
-    assert len(report["needs"]) == 12
+    assert len(report["needs"]) == 2
     assert report["needs"][0]["kind"] == "docstring"
     assert report["needs"][0]["problem"]["path"] == "greetings/reader.py"
 
@@ -296,7 +320,12 @@ def test_inspect_dependencies(
     assert main(["inspect", wheel, "--json"]) == 0
     assert "dependencies" not in json.loads(capsys.readouterr().out)[0]
     assert main(["inspect", wheel, "--extras", "more"]) == 2
-    assert "only makes sense with" in capsys.readouterr().err
+    assert "only makes sense with --dependencies" in capsys.readouterr().err
+    assert main(["check", wheel, "--extras", "more"]) == 2
+    assert "only makes sense with --max-total-size" in capsys.readouterr().err
+    both = ["inspect", wheel, "--dependencies", "--extras", " more ,,other"]
+    assert main(both) == 2
+    assert "no extra called 'other'" in capsys.readouterr().err
     assert main(["inspect", wheel, "--dependencies", "--extras", "nope"]) == 2
     assert "no extra called 'nope'" in capsys.readouterr().err
 
@@ -350,3 +379,41 @@ def test_inspect_package(
     assert "pip can't find" in capsys.readouterr().err
     assert main(["inspect", wheel, "--package", "other"]) == 2
     assert "or --package to download one" in capsys.readouterr().err
+
+
+def test_badge(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """It compares two wheels, or finds out itself, and can go to a file."""
+    wheel = str(build_wheel(tmp_path / "dist"))
+    settings = ["--comments", "all"]
+    assert main(["slim", wheel, "-o", str(tmp_path / "out"), *settings]) == 0
+    slimmed = str(tmp_path / "out" / Path(wheel).name)
+    capsys.readouterr()
+
+    assert main(["badge", wheel, *settings]) == 0
+    expected = capsys.readouterr().out
+    size, new_size = (Path(path).stat().st_size for path in (wheel, slimmed))
+    assert expected == f"{badge_markdown(size, new_size)}\n"
+    assert main(["badge", wheel, slimmed]) == 0
+    assert capsys.readouterr().out == expected
+
+    file = tmp_path / "badge.json"
+    assert main(["badge", wheel, slimmed, "--format", "json", "-o", str(file)]) == 0
+    assert capsys.readouterr().out == ""
+    assert file.read_text(encoding="utf-8") == f"{badge_json(size, new_size)}\n"
+
+
+@pytest.mark.parametrize(("name", "runs"), [("__main__", 1), ("other", 0)])
+def test_module_only_runs_as_a_script(
+    name: str, runs: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Importing it does nothing, and the exit code is passed on."""
+    calls: list[int] = []
+
+    def fake() -> int:
+        calls.append(1)
+        return 3
+
+    monkeypatch.setattr("slimify.cli.main", fake)
+    with contextlib.suppress(SystemExit) if not runs else pytest.raises(SystemExit):
+        runpy.run_module("slimify.__main__", run_name=name)
+    assert len(calls) == runs

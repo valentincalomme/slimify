@@ -1,0 +1,43 @@
+[
+  {
+    "wheel": "dist/demo.whl",
+    "output": "out/demo.whl",
+    "size": 4000,
+    "new_size": 2999,
+    "savings": 1001,
+    "savings_percent": 25.02,
+    "removed": [
+      {
+        "path": "demo/tests/a.py",
+        "category": "tests",
+        "size": 900
+      },
+      {
+        "path": "demo/tests/b.py",
+        "category": "tests",
+        "size": 50
+      }
+    ],
+    "changed": [
+      {
+        "path": "demo/a.py",
+        "size": 800,
+        "new_size": 500
+      },
+      {
+        "path": "demo/b.py",
+        "size": 90,
+        "new_size": 80
+      }
+    ],
+    "skipped": [
+      {
+        "path": "demo/old.py",
+        "reason": "it is old"
+      }
+    ],
+    "reads_docstrings": [
+      "demo/help.py"
+    ]
+  }
+]

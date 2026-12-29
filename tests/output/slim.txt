@@ -1,0 +1,16 @@
+demo.whl (4.0 kB)
+
+Removed 2 files:
+  demo/tests/a.py
+  demo/tests/b.py
+
+Shortened 2 files by 310 B before compression.
+
+Left 1 file unchanged, to be safe:
+  demo/old.py: it is old
+
+These files read docstrings, so compare the wheels with verify:
+  demo/help.py
+
+Now 3.0 kB, 25.0% smaller.
+Written to out/demo.whl

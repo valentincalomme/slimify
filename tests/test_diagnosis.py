@@ -2,17 +2,22 @@
 
 import subprocess
 import sys
-from pathlib import Path
+from collections.abc import Collection
+from pathlib import Path, PurePosixPath
 from textwrap import dedent
 
 import pytest
 
-from slimify.diagnosis import DiagnosisError, Need, diagnose_wheel
+from slimify import diagnosis as diagnosis_module
+from slimify._source import CannotSlimError
+from slimify.diagnosis import DiagnosisError, Need, Problem, _Trial, diagnose_wheel
+from slimify.inspection import open_wheel
 from slimify.settings import Settings
 from slimify.slimming import COMMENTS
 from slimify.verification import verify_wheel
 from tests.demo import build_wheel
 
+PYTHON = subprocess.list2cmdline([sys.executable]) + " -P"
 ALL = Settings(comments=("all",), docstrings=("all",))
 MANY = "\n".join(f'def f{n}():\n    """Text {n}."""\n' for n in range(20))
 
@@ -134,7 +139,71 @@ def test_only_what_the_settings_ask(tmp_path: Path) -> None:
     assert COMMENTS not in {item.line for item in diagnosis.tried}
 
 
-PYTHON = subprocess.list2cmdline([sys.executable]) + " -P"
+def test_lines_of_a_module(tmp_path: Path) -> None:
+    """A line that isn't there is empty, for example in a file that was made later."""
+    wheel = build_wheel(tmp_path, {"greetings/a.py": b"  one\n  \xff\n  three"})
+    with open_wheel(wheel, ALL) as contents:
+        trial = _Trial(tmp_path, contents, ALL)
+    lines = [trial.line("greetings/a.py", number) for number in range(5)]
+    assert lines == ["", "one", "\ufffd", "three", ""]
+    assert trial.line("other.py", 1) == ""
+
+
+def test_command_uses_modules_that_never_change(tmp_path: Path) -> None:
+    """All modules are broken for a moment, and work again after that."""
+    files = {"greetings/plain.py": "x = 1\n", "greetings/many.py": MANY}
+    wheel = build_wheel(tmp_path, files)
+    code = "import greetings.plain, greetings.many as m; m.f7.__doc__[0]"
+    diagnosis = diagnose_wheel(wheel, None, ALL, f'{PYTHON} -c "{code}"')
+    assert found(diagnosis.needs) == [("greetings/many.py", 23, "f7")]
+
+
+def test_lost_name_has_no_line(tmp_path: Path) -> None:
+    """Nothing fails, so there is no place to point to."""
+    source = 'def f():\n    """Do."""\n    return 1\nif f.__doc__:\n    y = 1\n'
+    wheel = build_wheel(tmp_path, {"greetings/a.py": source})
+    diagnosis = diagnose_wheel(wheel, None, ALL)
+    [need] = diagnosis.needs
+    assert need.problem == Problem("lost y", "greetings.a")
+
+
+def test_code_that_can_not_be_parsed_is_not_tried(tmp_path: Path) -> None:
+    """Slimming leaves it alone too."""
+    wheel = build_wheel(tmp_path, {"greetings/old.py": "print 'hello'  # note"})
+    diagnosis = diagnose_wheel(wheel, None, ALL)
+    assert "greetings/old.py" not in {item.path for item in diagnosis.tried}
+
+
+def test_module_that_can_not_lose_only_a_part(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Then it stays as it was, like slimming does."""
+    real = diagnosis_module.slim_module
+
+    def fake(
+        source: bytes, settings: Settings, path: PurePosixPath, needed: Collection[int]
+    ) -> bytes:
+        if needed and path.name == "many.py":
+            raise CannotSlimError
+        return real(source, settings, path, needed)
+
+    wheel = build_wheel(
+        tmp_path,
+        {"greetings/many.py": f"{MANY}if not f0.__doc__:\n    raise ValueError\n"},
+    )
+    settings = Settings(docstrings=("all",), keep=("*/tests/*",))
+    with open_wheel(wheel, settings) as contents:
+        site = tmp_path / "site"
+        contents.archive.extractall(site)
+        trial = _Trial(site, contents, settings)
+        monkeypatch.setattr(diagnosis_module, "slim_module", fake)
+        path = site / "greetings" / "many.py"
+        before = path.read_bytes()
+        items = [item for item in trial.items if item.path == "greetings/many.py"]
+        trial.remove(items)
+        assert path.read_bytes() != before
+        trial.remove(items[1:])
+        assert path.read_bytes() == before
 
 
 def test_command(tmp_path: Path) -> None:
