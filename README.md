@@ -8,10 +8,10 @@ Wheels often hold files that their users never need, such as tests, C sources an
 
 ## Install
 
-The first release is being tried out, as version 0.1.0rc0. Give that version when you install it, because without it you get an older, empty package. You need Python 3.11 or later. Slimify has no dependencies.
+The first release is being tried out, as version 0.1.0rc1. Give that version when you install it, because without it you get an older, empty package. You need Python 3.11 or later. Slimify has no dependencies.
 
 ```bash
-uv tool install slimify==0.1.0rc0
+uv tool install slimify==0.1.0rc1
 ```
 
 ## Quick start
