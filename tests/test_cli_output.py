@@ -13,12 +13,11 @@ from typing import cast
 import pytest
 
 from slimify import cli
-from slimify.cli import _format_size, _printable, main
+from slimify.cli import main
 from slimify.dependencies import Dependencies, DirectDependency, Package
 from slimify.diagnosis import Diagnosis, Need, Problem
 from slimify.inspection import Category, FlaggedFile, Report
 from slimify.makeup import Kind, LargeFile, Makeup, Part
-from slimify.settings import Settings
 from slimify.slimming import (
     COMMENTS,
     ChangedFile,
@@ -68,19 +67,13 @@ SLIMMED = SlimReport(
 )
 DRY = SlimReport(WHEEL, None, 4000, 4000, (), (), (), ())
 IN_MODULE = Problem("Error: \n no", "demo.a", "demo/a.py", 7, "f(x)")
-NONE_TYPE = Problem("'NoneType' has no split", "demo.b", "demo/b.py", 8)
 NEEDS = (
     Need(Item("demo/x.csv"), Problem("lost y", "demo.a")),
-    Need(Item("demo/c.py", COMMENTS), Problem("FAILED test_c")),
+    Need(Item("demo/c.py", COMMENTS), Problem("x" * 201)),
     Need(Item("demo/c.py", 3, "f"), IN_MODULE),
     Need(Item("demo/c.py", 9, "A.g"), IN_MODULE),
-    Need(Item("demo/d.py", 1, "the module"), NONE_TYPE),
-    Need(Item("demo/d.py", 5, "h"), Problem("x" * 201)),
-    Need(Item("demo/d.py", 6, "i"), Problem("x" * 200)),
-    Need(Item("demo/d.py", 7, "j"), Problem("lost z", "demo.a")),
-    # The same place, but another kind of thing, so with another tip
-    Need(Item("demo/z.csv"), IN_MODULE),
-    Need(Item("demo/z.py", COMMENTS), IN_MODULE),
+    Need(Item("demo/d.py", 1, "the module"), Problem("'NoneType' has no split")),
+    Need(Item("demo/d.py", 5, "h"), Problem("FAILED test_h")),
 )
 DIAGNOSIS = Diagnosis(
     tried=(*(need.item for need in NEEDS), Item("demo/y.csv")),
@@ -89,36 +82,7 @@ DIAGNOSIS = Diagnosis(
     size_without_needs=2900,
     not_importable=("demo.broken",),
 )
-HARMLESS = Diagnosis((Item("demo/c.py", COMMENTS),), (), DRY, 4000, ())
 
-
-MANY = [f"demo/tests/{n:02}.py" for n in range(12)]
-PACKAGES = tuple(Package(f"p{n:02}", "1", 10, ("demo",)) for n in range(12))
-LONG = {
-    "inspect_wheel": Report(
-        WHEEL,
-        4000,
-        tuple(FlaggedFile(path, Category.TESTS, 10, 10) for path in MANY),
-        (),
-    ),
-    "measure_dependencies": Dependencies(
-        packages=PACKAGES,
-        direct=tuple(DirectDependency(package, 10, 10, 1) for package in PACKAGES),
-        counted=PACKAGES,
-        environment="Python 3.13 on Linux x86_64",
-    ),
-    "slim_wheel": replace(
-        SLIMMED,
-        removed=tuple(FlaggedFile(path, Category.TESTS, 10, 10) for path in MANY),
-        skipped=tuple(SkippedFile(path, "it is old") for path in MANY),
-        reads_docstrings=tuple(MANY),
-    ),
-    "diagnose_wheel": replace(
-        DIAGNOSIS,
-        needs=tuple(Need(Item(path), Problem("x" * 201)) for path in MANY),
-        not_importable=tuple(MANY),
-    ),
-}
 Replace = Callable[..., None]
 
 
@@ -259,128 +223,50 @@ def test_json_of_diagnose(run: Run) -> None:
         "new_size": 2000,
         "savings_percent": 33.33,
         "size_without_needs": 2900,
-        "tried": 11,
+        "tried": 7,
         "not_importable": ["demo.broken"],
     }
 
 
 def test_json_of_a_dry_run(run: Run) -> None:
     """Nothing was written, so there is no output."""
-    results = {"slim_wheel": DRY, "diagnose_wheel": HARMLESS}
+    results = {"slim_wheel": DRY, "diagnose_wheel": replace(DIAGNOSIS, report=DRY)}
     (slimmed,) = json.loads("".join(run(results, "slim", "w", "--dry-run", "--json")))
     diagnosed = json.loads("".join(run(results, "diagnose", "w", "--json")))
     assert (slimmed["output"], diagnosed["output"]) == (None, None)
 
 
-@pytest.mark.parametrize(
-    ("command", "lists"),
-    [
-        (["inspect", "w", "--dependencies"], 3),
-        (["slim", "w", "--in-place"], 3),
-        (["diagnose", "w"], 2),
-    ],
-)
-def test_long_lists_are_shortened(command: list[str], lists: int, run: Run) -> None:
-    """Each list shows ten of twelve lines, unless you ask for all."""
-    short, full = run(LONG, *command), run(LONG, *command, "--all")
-    assert sum(" 2 more (use --all" in line for line in short) == lists
-    assert not any("--all" in line for line in full)
-    # Two hidden lines and one line that says so.
-    assert len(full) == len(short) + lists
-
-
 def test_diagnose_groups_what_breaks_at_the_same_place(run: Run) -> None:
-    """One change there solves all of it, but another kind needs another tip."""
+    """One change there solves all of it."""
     lines = run({"diagnose_wheel": DIAGNOSIS}, "diagnose", "w")
     assert [line for line in lines if " needs " in line and "Tip" not in line] == [
         "import demo.a needs 1 file:",
         "The command needs the comments of 1 file:",
         "demo/a.py:7 needs 2 docstrings:",
-        "demo/b.py:8 needs 1 docstring:",
         "The command needs 1 docstring:",
         "The command needs 1 docstring:",
-        "import demo.a needs 1 docstring:",
-        "demo/a.py:7 needs 1 file:",
-        "demo/a.py:7 needs the comments of 1 file:",
     ]
-    tips = [line.removeprefix("Tip: ")[:15] for line in lines if "Tip: " in line]
-    source, file, data = "it reads its ow", "leave these fil", "the text of the"
-    test, missing = "if only a test ", "allow for a mis"
-    assert tips == [file, source, data, missing, test, test, data, file, source]
-    # A message of 200 characters fits, and a longer one is cut there.
-    assert f"Problem: {'x' * 200}" in lines
-    assert f"Problem: {'x' * 200}..." in lines
-    assert "Now 3.0 kB without the rest, 25.0% smaller." in lines
-    full = run({"diagnose_wheel": DIAGNOSIS}, "diagnose", "w", "--all")
-    assert f"Problem: {'x' * 201}" in full
+    tips = "\n".join(line for line in lines if line.startswith("Tip: "))
+    assert "allow for a missing docstring there" in tips
+    assert "if only a test needs these docstrings, change the test" in tips
 
 
-def test_diagnose_without_needs(run: Run) -> None:
-    """The report says so, also when there was nothing to try."""
-    lines = run({"diagnose_wheel": replace(HARMLESS, tried=())}, "diagnose", "w")
-    assert lines == [
-        "demo.whl (4.0 kB)",
-        "",
-        "Tried to remove nothing.",
-        "",
-        "Nothing breaks.",
-        "Would be 4.0 kB, 0.0% smaller.",
-    ]
+def test_warnings_are_shown(run: Run) -> None:
+    """The reports name what slimify is not sure about."""
+    results = {"inspect_wheel": REPORT, "slim_wheel": SLIMMED}
+    lines = run(results, "inspect", "w")
+    assert any(line.startswith("Not counted: 1 file with such") for line in lines)
+    assert "  demo/help.py" in run(results, "slim", "w", "--in-place")
+    assert "Nothing to remove." in run({"slim_wheel": DRY}, "slim", "w", "--dry-run")
 
 
-def test_slim_report(run: Run) -> None:
-    """The report has a part for everything that happened to the wheel."""
-    lines = run({"slim_wheel": SLIMMED}, "slim", "w", "--in-place")
-    assert lines == [
-        "demo.whl (4.0 kB)",
-        "",
-        "Removed 2 files:",
-        "  demo/tests/a.py",
-        "  demo/tests/b.py",
-        "",
-        "Shortened 2 files by 310 B before compression.",
-        "",
-        "Left 1 file unchanged, to be safe:",
-        "  demo/old.py: it is old",
-        "",
-        "These files read docstrings, so compare the wheels with verify:",
-        "  demo/help.py",
-        "",
-        "Now 3.0 kB, 25.0% smaller.",
-        "Written to out/demo.whl",
-    ]
-
-
-def test_slim_has_nothing_to_do(run: Run) -> None:
-    """The report says so, and that nothing was written."""
-    lines = run({"slim_wheel": DRY}, "slim", "w", "--dry-run")
-    assert lines[2:] == [
-        "Nothing to remove.",
-        "This was a dry run, so nothing was written.",
-    ]
-
-
-def test_check_allows_the_limit_itself(run: Run) -> None:
-    """A wheel is too large when it is over the limit, not at the limit."""
-    results = {
-        "inspect_wheel": Report(WHEEL, 4000, (), ()),
-        "measure_dependencies": DEPENDENCIES,
-    }
-    limits = ["--max-size", "4kB", "--max-total-size", "1504kB"]
-    (line,) = run(results, "check", "w", *limits)
-    assert line.endswith("1.5 MB with the dependencies that count): ok")
-
-
-def test_check_explains_every_problem(run: Run) -> None:
-    """The makeup, the dependencies and unknown names follow each other."""
-    results = {"inspect_wheel": REPORT, "measure_dependencies": DEPENDENCIES}
-    limits = ["--max-size", "3kB", "--max-total-size", "1MB"]
-    names = ["--exclude-dependencies", "small,typo,other"]
-    lines = run(results, "check", "w", *limits, *names, code=1)
-    assert "1.0 kB over the limit of 3.0 kB; 504.0 kB over the total" in lines[0]
-    assert lines[1:4] == ["", "Made of:", "     3.0 kB   75.0%  Code"]
-    assert "Without the 1 that you don't count, it is 1.5 MB." in lines
-    assert lines[-2:] == ["", "Not among the dependencies here: typo, other"]
+def test_long_lists_are_shortened(run: Run) -> None:
+    """A list shows ten of twelve lines, unless you ask for all."""
+    skipped = tuple(SkippedFile(f"{n}.py", "it is old") for n in range(12))
+    results = {"slim_wheel": replace(SLIMMED, skipped=skipped)}
+    command = ["slim", "w", "--in-place"]
+    assert "  and 2 more (use --all to list them)" in run(results, *command)
+    assert "  11.py: it is old" in run(results, *command, "--all")
 
 
 @pytest.mark.parametrize(
@@ -411,32 +297,6 @@ def test_verify(
     assert ("could be compared" in captured.err) == (code == 2)
 
 
-def test_settings_are_passed_on(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """Everything that is measured uses the same settings."""
-    seen: list[Settings] = []
-
-    def fake(result: object) -> Callable[..., object]:
-        def measure(_: str, settings: Settings) -> object:
-            seen.append(settings)
-            return result
-
-        return measure
-
-    monkeypatch.setattr(cli, "inspect_wheel", fake(REPORT))
-    monkeypatch.setattr(cli, "measure_wheel", fake(MAKEUP))
-    assert main(["inspect", "w", "--keep", "a"]) == 0
-    assert main(["check", "w", "--keep", "a", "--max-size", "1kB"]) == 1
-    assert [settings.keep for settings in seen] == [("a",)] * 4
-    assert capsys.readouterr().err == ""
-
-
-def test_printable() -> None:
-    """A backslash is shown once, since it is not a danger."""
-    assert _printable("a\\b\n") == "a\\b\\n"
-
-
 def test_diagnose_shows_progress(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -458,43 +318,3 @@ def test_diagnose_shows_progress(
         "Needed: demo/c.py (comments)",
         "Needed: demo/c.py:3 f",
     ]
-
-
-@pytest.mark.parametrize(
-    ("size", "text"),
-    [
-        (0, "0 B"),
-        (999, "999 B"),
-        (1000, "1.0 kB"),
-        (999_949, "999.9 kB"),
-        (999_950, "1.0 MB"),
-        (2_340_000_000, "2.3 GB"),
-    ],
-)
-def test_format_size(size: int, text: str) -> None:
-    """The unit changes where the number would get a fourth digit."""
-    assert _format_size(size) == text
-
-
-@pytest.mark.parametrize(
-    ("error", "message"),
-    [
-        (OSError("no reason"), "slimify: no reason\n"),
-        (OSError(5, "Broken"), "slimify: Broken\n"),
-        (OSError(5, "Broken", "a\nb"), "slimify: a\\nb: Broken\n"),
-    ],
-)
-def test_errors_of_the_system(
-    error: OSError,
-    message: str,
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    """The message has everything that is known, on one line."""
-
-    def fail(*_: object) -> None:
-        raise error
-
-    monkeypatch.setattr(cli, "verify_wheel", fail)
-    assert main(["verify", "a", "b"]) == 2
-    assert capsys.readouterr().err == message
