@@ -119,12 +119,12 @@ test-all: (test-on "3.11") (test-on "3.12") (test-on "3.13") (test-on "3.14") (t
 [group("docs")]
 docs:
     uv run pytest tests/usage/test_concise.py tests/usage/test_stubs.py
-    uv run mkdocs build --strict
+    uv run zensical build --clean --strict
 
 # Show the documentation while you work on it
 [group("docs")]
 serve-docs:
-    uv run mkdocs serve
+    uv run zensical serve
 
 # Build the package, and check how PyPI will show it
 [group("release")]

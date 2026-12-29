@@ -20,10 +20,10 @@
 !/CONTRIBUTING.md
 !/LICENSE
 !/justfile
-!/mkdocs.yml
 !/pyproject.toml
 !/README.md
 !/uv.lock
+!/zensical.toml
 
 # Any python file in a source folder
 !/**/src/**/*.py

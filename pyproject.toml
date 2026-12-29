@@ -28,6 +28,7 @@ classifiers = [
 ]
 
 [project.urls]
+Documentation = "https://valentincalomme.github.io/slimify/"
 Repository = "https://github.com/valentincalomme/slimify"
 Changelog = "https://github.com/valentincalomme/slimify/blob/main/CHANGELOG.md"
 Issues = "https://github.com/valentincalomme/slimify/issues"
@@ -44,9 +45,9 @@ dev = [
 ]
 # The guide about writing less code shows the output of mypy and vulture.
 docs = [
-    "mkdocs-material >= 9.5.33",
     "mypy >= 2.5",
     "vulture >= 2.14",
+    "zensical >= 0.1.8",
 ]
 lint = [
     "import-linter >= 2.0",
