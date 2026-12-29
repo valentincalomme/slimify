@@ -39,6 +39,11 @@ version = "1.4.0"
 """
 
 
+@pytest.fixture(autouse=True)
+def pip_prefix() -> None:
+    """Let pip install, since these tests have an environment of their own."""
+
+
 def read(name: str) -> str:
     """Return the text of an example."""
     return (EXAMPLES / name).read_text(encoding="utf-8")
