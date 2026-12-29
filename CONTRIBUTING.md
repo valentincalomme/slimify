@@ -10,6 +10,7 @@ You need [uv](https://docs.astral.sh/uv/) 0.14 or later and [just](https://just.
 | `just fix` | Fix what the linter can fix, and format the code |
 | `just check-commits` | Check the messages of the commits that are not on `main` yet |
 | `just docs` | Build the documentation |
+| `just record` | Record the terminal again, for the README and the documentation |
 | `just test-on 3.14` | Run the tests on one version of Python |
 | `just test-lowest` | Run the tests on the oldest Python, with the lowest versions that `pyproject.toml` allows |
 | `just test-highest` | Run the tests on the newest Python, with the newest versions that exist |
@@ -19,6 +20,12 @@ You need [uv](https://docs.astral.sh/uv/) 0.14 or later and [just](https://just.
 All test commands except `test-all` also take options for pytest, as in `just test-on 3.14 -k badge`. CI calls the same commands.
 
 `test-on`, `test-lowest`, `test-highest`, `test-all` and `test-upcoming` use an environment of their own. They don't change `.venv` or `uv.lock`.
+
+## The terminal recording
+
+`docs/demo.gif` is at the top of the README and the documentation. [VHS](https://github.com/charmbracelet/vhs) makes it from the script `scripts/demo.tape`. When the output of `slimify inspect` or `slimify slim` changes, run `just record`, look at the result and commit it.
+
+Only this command needs VHS, with [ttyd](https://github.com/tsl0922/ttyd) and ffmpeg. CI doesn't record. A test only checks that the script and the README use the same commands, so nothing warns you when the output in the recording is old.
 
 ## Pull requests and commits
 

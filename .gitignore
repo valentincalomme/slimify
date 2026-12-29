@@ -29,6 +29,7 @@
 !/**/src/**/*.py
 !/**/src/**/py.typed
 !/scripts/*.py
+!/scripts/demo.tape
 !/tests/**/*.py
 !/tests/usage/*.console
 !/tests/usage/*.toml
@@ -45,3 +46,4 @@
 
 # Documentation
 !/docs/**/*.md
+!/docs/demo.gif
