@@ -29,7 +29,7 @@ When you push a change to a `.tape` file, the `record` workflow makes the record
 
 When the output of `slimify inspect` or `slimify slim` changes but the script doesn't, start the [workflow](https://github.com/valentincalomme/slimify/actions/workflows/record.yml) by hand on your branch. No check notices that the recording is old.
 
-To try out a script, use `just record`. It needs VHS, [ttyd](https://github.com/tsl0922/ttyd) and ffmpeg.
+To try out a script, use `just record`. It needs VHS 2 or later and ffmpeg.
 
 ## Pull requests and commits
 

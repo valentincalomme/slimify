@@ -41,10 +41,10 @@ jobs:
         with:
           just-version: "1.60.0"
 
-      # Installs VHS, ttyd, ffmpeg and the font
+      # Installs VHS, ffmpeg and the font
       - uses: charmbracelet/vhs-action@0aaf74bab0f8f2acdeb31659800925cce8923073 # v3.0.0
         with:
-          version: v0.12.2
+          version: v2.0.1
 
       - name: Record the terminal
         run: just record

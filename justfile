@@ -109,7 +109,7 @@ docs:
 serve-docs:
     uv run zensical serve
 
-# Record the terminal for the README and the documentation. This needs VHS, ttyd and ffmpeg.
+# Record the terminal for the README and the documentation. This needs VHS 2 and ffmpeg.
 [group("docs")]
 record:
     uv run vhs scripts/demo.tape
