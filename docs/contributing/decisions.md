@@ -49,6 +49,12 @@ The price is that slimify reads the conditions in requirements, such as `python_
 
 *Working choice.* `sections,private:all` means both, and nothing can be excluded. Then the order of the list doesn't matter, and it is always clear why something was removed. `# slimify: keep` protects a single docstring.
 
+### Files can have settings of their own
+
+*Decided* that patterns can include or exclude files, and give some files other rules. A *working choice* how: a list of `overrides`, as in mypy and ty, where the last match wins. A list has an order, and the keys of a TOML table don't.
+
+Overrides only work in a file. An option for them would need a small language of its own, for something that belongs in the repository anyway. They stay in force next to `--comments` and `--docstrings`, because they often protect code that would break.
+
 ### Type stubs are advice, not a feature
 
 *Decided.* Moving types to a package of their own changes how a project is maintained. [Ship type stubs separately](../guides/stubs.md) explains how to do it, and slimify doesn't do it for you.

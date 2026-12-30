@@ -6,10 +6,19 @@ import re
 import tomllib
 from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass, replace
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
-__all__ = ["Comments", "Docstrings", "Settings", "SettingsError", "load_settings"]
+from slimify._rules import matches
+
+__all__ = [
+    "Comments",
+    "Docstrings",
+    "Override",
+    "Settings",
+    "SettingsError",
+    "load_settings",
+]
 
 CONFIG_FILES = ("slimify.toml", ".slimify.toml", "pyproject.toml")
 NONE = "none"
@@ -56,6 +65,20 @@ SCOPES = (
 
 
 @dataclass(frozen=True)
+class Override:
+    """Other settings for the code of some files. None leaves a setting as it is."""
+
+    files: tuple[str, ...]
+    """Patterns of files, like those of `Settings.keep`."""
+    comments: tuple[str, ...] | None = None
+    docstrings: tuple[str, ...] | None = None
+
+    def __post_init__(self) -> None:
+        """Refuse the same mistakes as in the settings for all files."""
+        _check_kinds(self.comments or (), self.docstrings or ())
+
+
+@dataclass(frozen=True)
 class Settings:
     """What to remove from a wheel. The defaults only remove unnecessary files."""
 
@@ -75,24 +98,31 @@ class Settings:
     """If given, only these count for the total, with everything that they need."""
     exclude_dependencies: tuple[str, ...] = ()
     """These don't count for the total, and neither does what only they need."""
+    overrides: tuple[Override, ...] = ()
+    """Exceptions for some files. If several set the same thing, the last one wins."""
 
     def __post_init__(self) -> None:
         """Refuse kinds that don't exist, since they would do nothing."""
-        for value in self.comments:
-            if value not in list(Comments) and not value.startswith("#"):
-                msg = (
-                    f"{value!r} is not one of {_choices(Comments)}, "
-                    "or a pattern that starts with #"
-                )
-                raise SettingsError(msg)
-        for value in self.docstrings:
-            scope, separator, part = value.rpartition(":")
-            if part not in list(Docstrings):
-                msg = f"{part!r} is not one of {_choices(Docstrings)}"
-                raise SettingsError(msg)
-            if separator and scope not in SCOPES:
-                msg = f"{scope!r} is not one of {_choices(SCOPES)}"
-                raise SettingsError(msg)
+        _check_kinds(self.comments, self.docstrings)
+
+    def for_file(self, path: PurePosixPath) -> "Settings":
+        """Return the settings for one file, with the overrides for it filled in.
+
+        >>> override = Override(files=("demo/api.py",), comments=())
+        >>> settings = Settings(comments=("all",), overrides=(override,))
+        >>> settings.for_file(PurePosixPath("demo/api.py")).comments
+        ()
+        >>> settings.for_file(PurePosixPath("demo/core.py")).comments
+        ('all',)
+        """
+        comments, docstrings = self.comments, self.docstrings
+        for override in self.overrides:
+            if matches(path, override.files):
+                if override.comments is not None:
+                    comments = override.comments
+                if override.docstrings is not None:
+                    docstrings = override.docstrings
+        return replace(self, comments=comments, docstrings=docstrings, overrides=())
 
     def docstring_parts(self, scopes: Collection[str]) -> set[str]:
         """Return what has to go from a docstring that is in all of these scopes.
@@ -107,7 +137,14 @@ class Settings:
     @property
     def changes_code(self) -> bool:
         """Whether modules can change, and not only the list of files."""
-        return bool(self.comments or self.docstrings)
+        return self.changes_docstrings or any(
+            part.comments for part in (self, *self.overrides)
+        )
+
+    @property
+    def changes_docstrings(self) -> bool:
+        """Whether docstrings can change in any module."""
+        return any(part.docstrings for part in (self, *self.overrides))
 
 
 KEYS = {
@@ -123,6 +160,10 @@ KEYS = {
 SIZES = frozenset({"max-size", "max-total-size"})
 PATTERNS = frozenset({"keep", "remove"})
 NAMES = frozenset({"include-dependencies", "exclude-dependencies"})
+# Not in KEYS, because only a file can hold it. An option or a variable has one value,
+# and an override needs several that belong together.
+OVERRIDES = "overrides"
+OVERRIDE_KEYS = ("files", "comments", "docstrings")
 
 
 def load_settings(
@@ -145,9 +186,14 @@ def load_settings(
 
     path = Path(config) if config is not None else _find_config(Path(directory))
     if path is not None:
-        for key, value in (_read_config(path) or {}).items():
+        content = dict(_read_config(path) or {})
+        if OVERRIDES in content:
+            origin = f"{path.name}: {OVERRIDES}"
+            values[OVERRIDES] = _convert_overrides(content.pop(OVERRIDES), origin)
+        for key, value in content.items():
             if key not in KEYS:
-                msg = f"{path.name}: unknown setting {key!r}, use {_choices(KEYS)}"
+                choices = _choices([*KEYS, OVERRIDES])
+                msg = f"{path.name}: unknown setting {key!r}, use {choices}"
                 raise SettingsError(msg)
             values[KEYS[key]] = _convert(key, value, f"{path.name}: {key}")
 
@@ -196,6 +242,56 @@ def _read_config(path: Path) -> dict[str, object] | None:
         msg = f"{path.name}: tool.slimify is not a table"
         raise SettingsError(msg)
     return table
+
+
+def _convert_overrides(value: object, origin: str) -> tuple[Override, ...]:
+    if not isinstance(value, list) or not all(isinstance(v, dict) for v in value):
+        msg = f"{origin}: expected a list of tables, not {value!r}"
+        raise SettingsError(msg)
+    return tuple(
+        _convert_override(table, f"{origin}: number {number}")
+        for number, table in enumerate(value, 1)
+    )
+
+
+def _convert_override(table: Mapping[str, object], origin: str) -> Override:
+    if unknown := [key for key in table if key not in OVERRIDE_KEYS]:
+        choices = _choices(OVERRIDE_KEYS)
+        msg = f"{origin}: unknown setting {unknown[0]!r}, use {choices}"
+        raise SettingsError(msg)
+    files = table.get("files")
+    if isinstance(files, str):
+        files = [files]
+    if not files or table.keys() == {"files"}:
+        msg = f"{origin}: it needs files, and comments or docstrings"
+        raise SettingsError(msg)
+    values: dict[str, Any] = {
+        key: _convert(key, value, f"{origin}: {key}")
+        for key, value in table.items()
+        if key != "files"
+    }
+    if not isinstance(files, list) or not all(isinstance(file, str) for file in files):
+        msg = f"{origin}: files: expected a list of strings, not {files!r}"
+        raise SettingsError(msg)
+    return Override(files=tuple(files), **values)
+
+
+def _check_kinds(comments: Iterable[str], docstrings: Iterable[str]) -> None:
+    for value in comments:
+        if value not in list(Comments) and not value.startswith("#"):
+            msg = (
+                f"{value!r} is not one of {_choices(Comments)}, "
+                "or a pattern that starts with #"
+            )
+            raise SettingsError(msg)
+    for value in docstrings:
+        scope, separator, part = value.rpartition(":")
+        if part not in list(Docstrings):
+            msg = f"{part!r} is not one of {_choices(Docstrings)}"
+            raise SettingsError(msg)
+        if separator and scope not in SCOPES:
+            msg = f"{scope!r} is not one of {_choices(SCOPES)}"
+            raise SettingsError(msg)
 
 
 def _convert(key: str, value: object, origin: str) -> object:

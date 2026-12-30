@@ -12,7 +12,7 @@ from slimify import diagnosis as diagnosis_module
 from slimify._source import CannotSlimError
 from slimify.diagnosis import DiagnosisError, Need, Problem, _Trial, diagnose_wheel
 from slimify.inspection import open_wheel
-from slimify.settings import Settings
+from slimify.settings import Override, Settings
 from slimify.slimming import COMMENTS
 from slimify.verification import verify_wheel
 from tests.demo import build_wheel, read_wheel
@@ -44,6 +44,20 @@ def test_nothing_to_try(tmp_path: Path) -> None:
     diagnosis = diagnose_wheel(wheel, None, Settings(keep=("*",)), "exit 1")
     assert diagnosis.tried == ()
     assert diagnosis.report.savings == 0
+
+
+def test_only_tries_what_the_overrides_ask_for(tmp_path: Path) -> None:
+    """A protected module has nothing to try, and its docstrings are not needed."""
+    reader = "from greetings.many import f3\nWORDS = f3.__doc__.split()\n"
+    files = {"greetings/many.py": MANY, "greetings/reader.py": reader}
+    wheel = build_wheel(tmp_path, files)
+    override = Override(files=("greetings/many.py",), docstrings=())
+    settings = Settings(docstrings=("all",), overrides=(override,))
+    diagnosis = diagnose_wheel(wheel, None, settings)
+    assert diagnosis.needs == ()
+    tried = {item.path for item in diagnosis.tried if item.line is not None}
+    assert "greetings/core.py" in tried
+    assert "greetings/many.py" not in tried
 
 
 def test_finds_each_docstring_and_why(tmp_path: Path) -> None:

@@ -3,13 +3,14 @@
 import csv
 import zipfile
 import zlib
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from slimify import slimming
 from slimify.inspection import InvalidWheelError
-from slimify.settings import Settings
+from slimify.settings import Override, Settings
 from slimify.slimming import slim_wheel
 from tests.demo import WHEEL_NAME, build_wheel, digest, read_wheel
 
@@ -106,6 +107,49 @@ def test_kinds_of_modules(tmp_path: Path) -> None:
     report = slim_wheel(wheel, None, Settings(docstrings=("private-modules:all",)))
     changed = {file.path for file in report.changed}
     assert changed == {"greetings/_a.py", "greetings/_c/__init__.py"}
+
+
+class TestOverrides:
+    """Settings for some files, next to those for the whole wheel."""
+
+    CORE = "greetings/core.py"
+
+    def test_protect_one_module(self, tmp_path: Path) -> None:
+        """It stays the same to the byte, while the others are slimmed."""
+        wheel = build_wheel(tmp_path)
+        settings = replace(
+            EVERYTHING,
+            overrides=(Override(files=(self.CORE,), comments=(), docstrings=()),),
+        )
+        report = slim_wheel(wheel, tmp_path / "out", settings)
+        assert report.output is not None
+        before, after = read_wheel(wheel), read_wheel(report.output)
+        assert after[self.CORE] == before[self.CORE]
+        changed = {file.path for file in report.changed}
+        assert changed == {"greetings/__init__.py", "greetings/cli.py"}
+
+    def test_slim_one_module(self, tmp_path: Path) -> None:
+        """Without general settings, the rest of the code stays as it is."""
+        override = Override(files=(self.CORE,), comments=("all",))
+        settings = Settings(overrides=(override,))
+        report = slim_wheel(build_wheel(tmp_path), None, settings)
+        assert [file.path for file in report.changed] == [self.CORE]
+
+    def test_keep_wins(self, tmp_path: Path) -> None:
+        """A file that is kept never changes, whatever else is asked for."""
+        override = Override(files=("greetings",), comments=("all",))
+        settings = Settings(keep=(self.CORE,), overrides=(override,))
+        report = slim_wheel(build_wheel(tmp_path), None, settings)
+        changed = {file.path for file in report.changed}
+        assert changed == {"greetings/cli.py"}
+
+    def test_report_who_reads_docstrings(self, tmp_path: Path) -> None:
+        """A module can read docstrings that go elsewhere, so its own don't matter."""
+        reader = "from greetings.core import greet\nTEXT = greet.__doc__\n"
+        wheel = build_wheel(tmp_path, {"greetings/reader.py": reader})
+        override = Override(files=(self.CORE,), docstrings=("all",))
+        report = slim_wheel(wheel, None, Settings(overrides=(override,)))
+        assert report.reads_docstrings == ("greetings/reader.py",)
 
 
 def test_dry_run_writes_nothing(tmp_path: Path) -> None:

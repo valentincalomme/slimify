@@ -1,0 +1,10 @@
+[tool.slimify]
+comments = "all"
+
+[[tool.slimify.overrides]]
+files = "greetings/core.py"
+comments = "none"
+
+[[tool.slimify.overrides]]
+files = ["greetings/cli.py", "greetings/_*"]
+docstrings = "all"

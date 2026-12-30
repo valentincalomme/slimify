@@ -1,10 +1,11 @@
 """Tests for reading settings."""
 
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 
 from slimify.settings import (
+    Override,
     Settings,
     SettingsError,
     load_settings,
@@ -156,3 +157,116 @@ def test_rejects_sizes(text: str) -> None:
     """Only decimal units are understood."""
     with pytest.raises(ValueError, match="is not a size"):
         parse_size(text)
+
+
+class TestOverrides:
+    """Some files can have other settings than the rest."""
+
+    PATH = PurePosixPath("demo/api/core.py")
+
+    def test_come_from_a_file(self, tmp_path: Path) -> None:
+        """What an override leaves out is different from what it sets to none."""
+        write(
+            tmp_path / "slimify.toml",
+            """
+            comments = "all"
+            [[overrides]]
+            files = "demo/a,b.py"
+            comments = "none"
+            [[overrides]]
+            files = ["demo/_*", "demo/cli.py"]
+            docstrings = ["sections", "private:all"]
+            """,
+        )
+        settings = load_settings(directory=tmp_path, environ={})
+        assert settings.overrides == (
+            Override(files=("demo/a,b.py",), comments=()),
+            Override(
+                files=("demo/_*", "demo/cli.py"),
+                docstrings=("sections", "private:all"),
+            ),
+        )
+
+    @pytest.mark.parametrize(
+        "pattern",
+        [
+            pytest.param("demo/api/core.py", id="path"),
+            pytest.param("demo/api", id="directory"),
+            pytest.param("*/core.py", id="glob"),
+        ],
+    )
+    def test_replace_the_general_setting(self, pattern: str) -> None:
+        """Only for files that match, and only the setting that is given."""
+        override = Override(files=(pattern,), comments=("todos",))
+        settings = Settings(("all",), ("sections",), overrides=(override,))
+        assert settings.for_file(self.PATH) == Settings(("todos",), ("sections",))
+        other = PurePosixPath("demo/other.py")
+        assert settings.for_file(other) == Settings(("all",), ("sections",))
+
+    def test_last_one_wins(self) -> None:
+        """So a file can be an exception to an exception."""
+        settings = Settings(
+            overrides=(
+                Override(files=("demo/*",), comments=("all",), docstrings=("all",)),
+                Override(files=("demo/api",), comments=()),
+            )
+        )
+        assert settings.for_file(self.PATH) == Settings(docstrings=("all",))
+
+    def test_stay_when_an_option_replaces_the_general_setting(
+        self, tmp_path: Path
+    ) -> None:
+        """Whoever tries another option still protects the files that need it."""
+        write(
+            tmp_path / "slimify.toml",
+            '[[overrides]]\nfiles = "demo/api"\ncomments = "none"',
+        )
+        settings = load_settings({"comments": "all"}, directory=tmp_path, environ={})
+        assert settings.comments == ("all",)
+        assert settings.for_file(self.PATH).comments == ()
+
+    @pytest.mark.parametrize(
+        ("overrides", "message"),
+        [
+            pytest.param("1", "expected a list of tables, not 1", id="number"),
+            pytest.param("['a']", "expected a list of tables", id="text"),
+            pytest.param(
+                "[{files = 'a', keep = 'b'}]",
+                "number 1: unknown setting 'keep', use files, comments, docstrings",
+                id="unknown-setting",
+            ),
+            pytest.param(
+                "[{comments = 'all'}]", "number 1: it needs files", id="no-files"
+            ),
+            pytest.param(
+                "[{files = 'a'}]",
+                "number 1: it needs files, and comments or docstrings",
+                id="no-settings",
+            ),
+            pytest.param(
+                "[{files = [1], comments = 'all'}]",
+                "number 1: files: expected a list of strings, not [1]",
+                id="files-of-another-type",
+            ),
+            pytest.param(
+                "[{files = 'a', comments = 'all'}, {files = 'a', docstrings = 'x'}]",
+                "number 2: docstrings: 'x' is not one of all, details",
+                id="unknown-part",
+            ),
+        ],
+    )
+    def test_explain_mistakes(
+        self, tmp_path: Path, overrides: str, message: str
+    ) -> None:
+        """The message says which override is wrong."""
+        write(tmp_path / "slimify.toml", f"overrides = {overrides}")
+        with pytest.raises(
+            SettingsError, match=r"^slimify\.toml: overrides: "
+        ) as error:
+            load_settings(directory=tmp_path, environ={})
+        assert message in str(error.value)
+
+    def test_refuse_unknown_kinds_from_python(self) -> None:
+        """The same check as for the general settings."""
+        with pytest.raises(SettingsError, match="'x' is not one of all, directives"):
+            Override(files=("a",), comments=("x",))

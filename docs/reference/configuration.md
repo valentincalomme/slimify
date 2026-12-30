@@ -50,4 +50,6 @@ Each setting is also an option with the same name, and this is what the option d
 {% endfor %}
 [Slim a wheel](../guides/slimming.md) explains the first four, and [Limit the size](../guides/limits.md) explains the others.
 
+One more key, `overrides`, only works in a file. It holds [settings for some files](../guides/slimming.md#settings-for-some-files), such as a module that keeps its comments.
+
 A list replaces the list from a lower place, it does not add to it. Use `none` to empty one, as in `--comments none`. In a file, a list with one value can also be written as text, as in `comments = "all"`.

@@ -41,7 +41,7 @@ Other packages may use your tests, and slimify can't see that. Use `--keep` for 
 
 A pattern is compared with the path once installed, such as `greetings/tests/data.csv`. A `*` matches any text, slashes included. The name of a directory covers everything in it. Put patterns between quotes, or your shell may fill them in.
 
-Files that you keep are not changed either.
+Files that you keep are not changed either. To leave out only the comments of a file, or only its docstrings, [give it settings of its own](#settings-for-some-files).
 
 ## Code
 
@@ -167,9 +167,33 @@ If other code reads docstrings while running, slimify says so. Compare the wheel
 --8<-- "tests/usage/verify.console"
 ```
 
+## Settings for some files
+
+Some files need something else than the rest. Maybe people read the comments in one module, or nobody sees the docstrings of another. Add `overrides` to your [settings file](../reference/configuration.md#in-a-file):
+
+=== "slimify.toml"
+
+    ```toml
+    --8<-- "tests/usage/overrides/slimify.toml"
+    ```
+
+=== "pyproject.toml"
+
+    ```toml
+    --8<-- "tests/usage/overrides/pyproject.toml"
+    ```
+
+Here all comments go, except for those in `greetings/core.py`. The docstrings go from `greetings/cli.py`, and from files and directories in `greetings` that start with an underscore.
+
+- `files` takes one pattern or a list. They work like [those of `--keep`](#choose-files-yourself).
+- `comments` and `docstrings` take the same values as the general settings, and replace those for these files. Use `none` to leave them all in. What you leave out follows the general setting.
+- If several overrides set the same thing for a file, the last one wins. So put the exceptions below the rule.
+- Overrides also count when you use `--comments` or `--docstrings`, because those only replace the general settings.
+- A file that `keep` matches never changes, also when an override matches it.
+
 ## Protect code
 
-Two comments tell slimify to leave code alone:
+Two comments in the code itself tell slimify to leave it alone:
 
 - A comment that starts with `# slimify: keep` stays. Behind a docstring, or on the line with `def` or `class`, it keeps the docstring too.
 - `# slimify: skip-file` anywhere in a file keeps the whole file as it is.

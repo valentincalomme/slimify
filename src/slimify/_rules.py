@@ -2,6 +2,7 @@
 
 import enum
 import re
+from collections.abc import Iterable
 from fnmatch import fnmatchcase
 from pathlib import PurePosixPath
 
@@ -134,6 +135,18 @@ def categorize(path: PurePosixPath, siblings: frozenset[str]) -> Category | None
     if path.suffix in SOURCE_SUFFIXES and "include" not in directories:
         return Category.SOURCES
     return None
+
+
+def matches(path: PurePosixPath, patterns: Iterable[str]) -> bool:
+    """Tell whether a pattern matches a file, or a directory that it is in.
+
+    >>> matches(PurePosixPath("demo/tests/data/a.csv"), ["demo/tests"])
+    True
+    """
+    names = [str(part) for part in (path, *path.parents[:-1])]
+    return any(
+        fnmatchcase(name, pattern.rstrip("/")) for pattern in patterns for name in names
+    )
 
 
 def is_test_filename(path: PurePosixPath) -> bool:
