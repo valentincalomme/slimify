@@ -12,7 +12,7 @@ rule:
   any:
     # list and list[str], but not list(...) in a default
     - kind: identifier
-      regex: ^(list|dict|set|frozenset)$
+      regex: ^(list|dict|set|frozenset|frozendict)$
     # tuple[str, ...], but not tuple[int, str], which has a fixed length
     - kind: generic_type
       regex: ^tuple\[.*\.\.\.\s*\]$
