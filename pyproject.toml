@@ -129,7 +129,10 @@ type = [
 addopts = "--strict-markers"
 testpaths = ["src", "tests"]
 pythonpath = ["scripts"]
-markers = ["network: downloads packages from PyPI"]
+markers = [
+    "network: downloads packages from PyPI",
+    "slow: runs other test suites, and is left out where `just test-quick` is used",
+]
 
 [tool.coverage.run]
 branch = true
