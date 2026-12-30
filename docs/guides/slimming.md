@@ -169,6 +169,8 @@ If other code reads docstrings while running, slimify says so. Compare the wheel
 
 ## Settings for some files
 
+To protect one file, [a comment in that file](#protect-code) is enough. For several files, or to remove more from some of them, use the settings.
+
 Some files need something else than the rest. Maybe people read the comments in one module, or nobody sees the docstrings of another. Add `overrides` to your [settings file](../reference/configuration.md#in-a-file):
 
 === "slimify.toml"
@@ -194,10 +196,18 @@ Here all comments go, except for those in `greetings/core.py`. The docstrings go
 
 ## Protect code
 
-Two comments in the code itself tell slimify to leave it alone:
+A comment in the code itself can also tell slimify what to leave alone. Then the reason is next to the code, and it moves along when you rename the file.
 
-- A comment that starts with `# slimify: keep` stays. Behind a docstring, or on the line with `def` or `class`, it keeps the docstring too.
-- `# slimify: skip-file` anywhere in a file keeps the whole file as it is.
+| Comment | What stays |
+| --- | --- |
+| `# slimify: keep` | The comments on that line. Behind a docstring, or on the line with `def` or `class`, the docstring too |
+| `# slimify: keep-comments` | All comments in the file |
+| `# slimify: keep-docstrings` | All docstrings in the file |
+| `# slimify: skip-file` | The whole file, as it is |
+
+The last three work anywhere in a file, but are easiest to find at the top. All of them can follow another comment, as in `# noqa  # slimify: keep`, and you can put a reason behind them, as in `# slimify: keep, our tests read this`.
+
+These comments always win over the settings. Slimify never removes them, so slimming a wheel again doesn't remove more.
 
 ## When to slim
 

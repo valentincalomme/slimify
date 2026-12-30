@@ -51,7 +51,7 @@ For files that slimify doesn't know, use [`remove`](slimming.md#choose-files-you
 | Comments that belong to a licence or copyright notice. At the top of a file, those are all comments up to the first line of code | Put other comments below the first line of code |
 | Comments in type stubs, scripts, and files that aren't Python, such as JavaScript or SQL | Clean them up before you build. `slimify check` can only find those in type stubs |
 | Modules that slimify can't read. The report lists them | Run slimify with the newest Python that you support |
-| What you protect with `keep`, `# slimify: keep` or `# slimify: skip-file` | Check that it holds no notes |
+| What you protect with `keep` or [a comment for slimify](slimming.md#protect-code) | Check that it holds no notes |
 | Tests that the rest of the package imports | Move what is needed out of the tests |
 | The metadata, with your README and often a name and email address | Check the `[project]` table |
 

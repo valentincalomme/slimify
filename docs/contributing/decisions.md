@@ -67,6 +67,12 @@ The price is that slimify reads the conditions in requirements, such as `python_
 
 Overrides only work in a file. An option for them would need a small language of its own, for something that belongs in the repository anyway. They stay in force next to `--comments` and `--docstrings`, because they often protect code that would break.
 
+### Comments for slimify stay
+
+*Decided* that code can say itself what has to stay, and that these comments never go. Slimming twice then gives the same result as slimming once. The price is a few bytes, and that users of the package can see them.
+
+A *working choice* that they start with `# slimify:`, like those of other tools start with the name of the tool. `slimify check --forbid-comments` accepts them, and what they keep.
+
 ### Type stubs are advice, not a feature
 
 *Decided.* Moving types to a package of their own changes how a project is maintained. [Ship type stubs separately](../guides/stubs.md) explains how to do it, and slimify doesn't do it for you.

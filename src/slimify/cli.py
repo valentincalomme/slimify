@@ -671,7 +671,9 @@ def _tip(item: Item, problem: Problem) -> str:
     if item.line is None:
         return "leave these files in with the keep setting, or stop using them."
     if item.line == COMMENTS:
-        return "it reads its own source, so put '# slimify: skip-file' in these files."
+        return (
+            "it reads its own source, so put '# slimify: keep-comments' in these files."
+        )
     if "NoneType" in problem.message:
         return (
             "allow for a missing docstring there, for example with "

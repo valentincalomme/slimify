@@ -48,6 +48,7 @@ class TestInAModule:
         [
             pytest.param("x = 1  # slimify: keep, ask Bob", id="kept-comment"),
             pytest.param("# slimify: skip-file\nx = 1  # one", id="skipped-file"),
+            pytest.param("# slimify: keep-comments\nx = 1  # one", id="kept-module"),
             pytest.param("# coding: utf-8\nx = 1", id="encoding"),
         ],
     )

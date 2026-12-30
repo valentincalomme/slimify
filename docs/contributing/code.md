@@ -16,7 +16,7 @@ Lines that become empty stay. Tracebacks from users then show the same line numb
 
 1. **Parse.** If this Python can't parse the module, it stays as it is.
 2. **Find comments** with `tokenize`. Unlike a search for `#`, this can't mistake a part of a string for a comment.
-3. **Look for `# slimify: skip-file`**, which ends the work, and `# slimify: keep`, which protects a line.
+3. **Look for comments for slimify**, such as `# slimify: keep`. They [protect a line or the whole file](../guides/slimming.md#protect-code), and stay themselves. Otherwise a second run would remove more than the first.
 4. **Remove comments** of the chosen kinds. Licence notices, the `#!` line and the encoding stay.
 5. **Choose docstrings.** Each one gets a set of scopes, such as `methods`, `private` and `private-methods`. The settings say what has to go for each scope.
 6. **Edit docstrings**, starting with the last one, so that the positions of the others stay right.
