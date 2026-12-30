@@ -39,7 +39,7 @@ What slimify prints or writes is never copied into a page, because a copy gets o
 | `.yml` | Run the commands for slimify in it |
 | Python between `[start:name]` and `[end:name]` | Run it as part of a test |
 
-Sizes may differ by 5%, because the library that compresses differs between systems.
+Sizes may differ by 5% or a few bytes, because the library that compresses differs between systems.
 
 After a change in what slimify prints, let the tests write the new output. Then read the difference as if someone else had made it, because this accepts whatever slimify does now:
 

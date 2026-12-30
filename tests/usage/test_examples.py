@@ -52,8 +52,13 @@ def compare(shown: str, actual: str) -> None:
     assert re.sub(r" +", " ", NUMBER.sub("N", actual)) == re.sub(
         r" +", " ", NUMBER.sub("N", shown)
     )
-    numbers = [[float(n) for n in NUMBER.findall(text)] for text in (shown, actual)]
-    assert numbers[1] == pytest.approx(numbers[0], rel=0.05, abs=1)
+    pairs = zip(NUMBER.finditer(shown), NUMBER.finditer(actual), strict=True)
+    for expected, found in pairs:
+        # A few bytes are already more than 5% of something small.
+        margin = 5 if shown.startswith(" B", expected.end()) else 1
+        assert float(found[0]) == pytest.approx(
+            float(expected[0]), rel=0.05, abs=margin
+        )
 
 
 def split(text: str) -> Iterator[tuple[str, str]]:
