@@ -56,7 +56,8 @@ A wheel with a signature inside can't be changed without breaking that signature
 `--dependencies`, `--package` and `--max-total-size` ask pip to look up packages, and slimify shows what pip says. Check these:
 
 - pip or uv is installed.
-- pip can reach your package index. Slimify uses the index that pip is set up for.
+- pip can reach your package index. Slimify uses the index that pip is set up for, unless you [set another one](private-index.md).
+- The password is right, if your index needs one. "401 Error" means that it isn't, or that pip didn't find any.
 - Every dependency has a wheel for your system. Slimify doesn't build packages, because that would run their code.
 
 ## Something else

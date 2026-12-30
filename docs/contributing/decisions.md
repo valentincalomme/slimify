@@ -81,6 +81,12 @@ The price is that some files stay that could go. That is the right side to be wr
 
 *Working choice.* Working out versions is hard, and users would notice each difference with what they really get. pip can answer without installing anything. The price is that it only answers for the system it runs on.
 
+### Leave passwords to pip
+
+*Working choice.* A private index often needs a password. pip can already find one in an address, a `.netrc` file or a keyring, so slimify never looks for one itself. The price is that files are downloaded when the index doesn't tell their size without a password.
+
+Slimify refuses a password in a settings file, because those are usually committed. There is no setting for a second index, because pip then takes the highest version from either, also when a stranger published it under the name of a private package.
+
 ### Search for what is needed
 
 *Decided* that slimify helps maintainers to find the few docstrings that a package can't do without. A *working choice* that it does so by halves, and with imports or a command of the user. Reading the code can't tell this reliably, since a docstring can be used far away from where it is written.

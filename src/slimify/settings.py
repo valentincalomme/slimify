@@ -4,8 +4,9 @@ import enum
 import os
 import re
 import tomllib
+import urllib.parse
 from collections.abc import Container, Iterable, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -85,6 +86,12 @@ class Settings:
     """These don't count for the total, and neither does what only they need."""
     forbid_comments: tuple[str, ...] = ()
     """Comments that `slimify check` doesn't accept, written like `comments`."""
+    # Left out of the repr, because the address can hold a password.
+    index_url: str | None = field(default=None, repr=False)
+    """The package index to look up packages in, instead of the one pip is set up for.
+
+    With a password in it, this is as secret as the password.
+    """
 
     def __post_init__(self) -> None:
         """Refuse kinds that don't exist, since they would do nothing."""
@@ -130,10 +137,12 @@ KEYS = {
     "include-dependencies": "include_dependencies",
     "exclude-dependencies": "exclude_dependencies",
     "forbid-comments": "forbid_comments",
+    "index-url": "index_url",
 }
 SIZES = frozenset({"max-size", "max-total-size"})
 PATTERNS = frozenset({"keep", "remove"})
 NAMES = frozenset({"include-dependencies", "exclude-dependencies"})
+ADDRESSES = frozenset({"index-url"})
 
 
 def load_settings(
@@ -160,7 +169,15 @@ def load_settings(
             if key not in KEYS:
                 msg = f"{path.name}: unknown setting {key!r}, use {_choices(KEYS)}"
                 raise SettingsError(msg)
-            values[KEYS[key]] = _convert(key, value, f"{path.name}: {key}")
+            origin = f"{path.name}: {key}"
+            values[KEYS[key]] = converted = _convert(key, value, origin)
+            # These files are usually committed, and often end up in a public place.
+            if key in ADDRESSES and urllib.parse.urlsplit(str(converted)).password:
+                msg = (
+                    f"{origin}: leave the password out of this file, and set "
+                    f"SLIMIFY_{KEYS[key].upper()} to the address with the password"
+                )
+                raise SettingsError(msg)
 
     for key, name in KEYS.items():
         variable = f"SLIMIFY_{name.upper()}"
@@ -210,41 +227,62 @@ def _read_config(path: Path) -> dict[str, object] | None:
 
 
 def _convert(key: str, value: object, origin: str) -> object:
-    match key, value:
-        case _, str() if key not in SIZES | PATTERNS:
-            return _convert(key, _split(key, value), origin)
-        case _, list() if key in SIZES:
-            pass
-        case _, list() if all(isinstance(v, str) for v in value):
-            if key in PATTERNS:
-                return tuple(value)
-            chosen = tuple(v for v in value if v != NONE)
-            if key in NAMES:
-                return chosen
-            try:
-                replace(Settings(), **{KEYS[key]: chosen})
-            except SettingsError as error:
-                msg = f"{origin}: {error}"
-                raise SettingsError(msg) from error
-            return chosen
-        case _, int() if key in SIZES and not isinstance(value, bool) and value >= 0:
-            return value
-        case _, str() if key in SIZES:
-            try:
-                return parse_size(value)
-            except ValueError as error:
-                msg = f"{origin}: {error}"
-                raise SettingsError(msg) from error
-        case _:
-            pass
-    wanted = "a size" if key in SIZES else "a list of strings"
-    msg = f"{origin}: expected {wanted}, not {value!r}"
+    if key in ADDRESSES:
+        return _check_address(value, origin)
+    if key in SIZES:
+        return _convert_size(value, origin)
+    return _convert_list(key, value, origin)
+
+
+def _convert_size(value: object, origin: str) -> int:
+    if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+        return value
+    if isinstance(value, str):
+        try:
+            return parse_size(value)
+        except ValueError as error:
+            msg = f"{origin}: {error}"
+            raise SettingsError(msg) from error
+    msg = f"{origin}: expected a size, not {value!r}"
+    raise SettingsError(msg)
+
+
+def _convert_list(key: str, value: object, origin: str) -> tuple[str, ...]:
+    if isinstance(value, str) and key not in PATTERNS:
+        value = _split(key, value)
+    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+        msg = f"{origin}: expected a list of strings, not {value!r}"
+        raise SettingsError(msg)
+    if key in PATTERNS:
+        return tuple(value)
+    chosen = tuple(v for v in value if v != NONE)
+    if key not in NAMES:
+        try:
+            replace(Settings(), **{KEYS[key]: chosen})
+        except SettingsError as error:
+            msg = f"{origin}: {error}"
+            raise SettingsError(msg) from error
+    return chosen
+
+
+def _check_address(value: object, origin: str) -> str:
+    """Return the address of a package index, if it is one that pip understands."""
+    if isinstance(value, str):
+        address = value.strip()
+        try:
+            scheme = urllib.parse.urlsplit(address).scheme
+        except ValueError:
+            scheme = ""
+        if scheme in {"https", "http", "file"}:
+            return address
+    # Without the value, which can hold a password.
+    msg = f"{origin}: expected an address, such as https://example.org/simple"
     raise SettingsError(msg)
 
 
 def _split(key: str, text: str) -> str | list[str]:
     """Divide a list that is written on one line."""
-    if key in SIZES:
+    if key in SIZES | ADDRESSES:
         return text
     return [part.strip() for part in text.split(",") if part.strip()]
 
