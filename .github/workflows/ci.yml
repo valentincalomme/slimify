@@ -23,20 +23,11 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
-env:
-  # Fail when uv.lock doesn't match pyproject.toml, instead of updating it
-  UV_LOCKED: "1"
-
 jobs:
   qa:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # Installs uv and just, with the versions in mise.toml
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      - uses: $/.github/actions/setup
 
       - name: Run the linters
         run: just lint
@@ -73,12 +64,7 @@ jobs:
           - "3.14"
           - "3.15"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # Installs uv and just, with the versions in mise.toml
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      - uses: $/.github/actions/setup
 
       - name: Run tests
         run: just test-on ${{ matrix.python }}
@@ -91,16 +77,11 @@ jobs:
         versions:
           - lowest
           - highest
-    env:
-      # These choose other versions than uv.lock on purpose
-      UV_LOCKED: "0"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: $/.github/actions/setup
         with:
-          persist-credentials: false
-
-      # Installs uv and just, with the versions in mise.toml
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+          # These choose other versions than uv.lock on purpose
+          locked: false
 
       - name: Run tests
         run: just test-${{ matrix.versions }}

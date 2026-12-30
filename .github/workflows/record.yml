@@ -16,10 +16,6 @@ concurrency:
   group: record-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  # Fail when uv.lock doesn't match pyproject.toml, instead of updating it
-  UV_LOCKED: "1"
-
 jobs:
   # A push that merges main can bring in a script that main has a recording of already
   compare:
@@ -56,12 +52,7 @@ jobs:
     permissions:
       contents: write # To push the recording
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # Installs uv and just, with the versions in mise.toml
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      - uses: $/.github/actions/setup
 
       # Installs VHS, ffmpeg and the font
       - uses: charmbracelet/vhs-action@0aaf74bab0f8f2acdeb31659800925cce8923073 # v3.0.0
