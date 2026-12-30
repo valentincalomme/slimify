@@ -1,3 +1,9 @@
+---
+render_macros: true
+---
+
+{# The table with settings comes from src/slimify/cli.py, so change the texts there. #}
+
 # Configuration
 
 Settings come from four places. Each one wins over the next:
@@ -35,17 +41,13 @@ Separate values with commas, as in `SLIMIFY_KEEP="greetings/tests/*,greetings/do
 
 ## All settings
 
-| Key | Variable | Values | Default |
-| --- | --- | --- | --- |
-| `comments` | `SLIMIFY_COMMENTS` | `directives`, `todos`, `all`, or patterns that start with `#` | none |
-| `docstrings` | `SLIMIFY_DOCSTRINGS` | `sections`, `doctests`, `details` or `all`, if you like with a scope as in `private:all` | none |
-| `keep` | `SLIMIFY_KEEP` | patterns of files to leave alone | none |
-| `remove` | `SLIMIFY_REMOVE` | patterns of extra files to remove | none |
-| `max-size` | `SLIMIFY_MAX_SIZE` | a size such as `500kB` or `2MB`, for `slimify check` | no limit |
-| `max-total-size` | `SLIMIFY_MAX_TOTAL_SIZE` | the same, for the wheel and its dependencies together | no limit |
-| `include-dependencies` | `SLIMIFY_INCLUDE_DEPENDENCIES` | names of packages, the only ones to count for the total | all |
-| `exclude-dependencies` | `SLIMIFY_EXCLUDE_DEPENDENCIES` | names of packages that don't count for the total | none |
+Each setting is also an option with the same name, and this is what the option does. By default none of them is set, so only unnecessary files go and there is no limit on the size.
 
+| Key | Variable | Meaning |
+| --- | --- | --- |
+{% for key, variable, help in settings -%}
+| `{{ key }}` | `{{ variable }}` | {{ help }} |
+{% endfor %}
 [Slim a wheel](../guides/slimming.md) explains the first four, and [Limit the size](../guides/limits.md) explains the others.
 
 A list replaces the list from a lower place, it does not add to it. Use `none` to empty one, as in `--comments none`. In a file, a list with one value can also be written as text, as in `comments = "all"`.

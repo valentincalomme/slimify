@@ -1,4 +1,4 @@
-"""Gives the command reference what the command line interface knows about itself."""
+"""Gives the reference pages what the command line interface knows about itself."""
 
 import argparse
 from collections.abc import Iterator
@@ -6,13 +6,14 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 from slimify.cli import build_parser
+from slimify.settings import KEYS
 
 if TYPE_CHECKING:
     from zensical.extensions.macros import MacroEnv
 
 
 def define_env(env: "MacroEnv") -> None:
-    """Make the parser and its commands available. Zensical calls this for the page."""
+    """Make the parser and its commands available. Zensical calls this for a page."""
     parser = build_parser()
     [commands] = [
         action
@@ -25,6 +26,15 @@ def define_env(env: "MacroEnv") -> None:
         command.color = False
     env.variables["parser"] = parser
     env.variables["commands"] = commands.choices.values()
+    options = {
+        option: action.help
+        for command in commands.choices.values()
+        for option, action in command._option_string_actions.items()
+    }
+    env.variables["settings"] = [
+        (key, f"SLIMIFY_{name.upper()}", options[f"--{key}"])
+        for key, name in KEYS.items()
+    ]
     env.macro(tables)
 
 

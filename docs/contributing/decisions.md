@@ -79,9 +79,9 @@ The price is that some files stay that could go. That is the right side to be wr
 
 *Decided.* Each example in the documentation is run by the tests. See [Write documentation](documentation.md).
 
-### The code is the source of the command reference
+### The code is the source of the reference
 
-*Decided.* The descriptions of commands and options are written once, in the code, and the reference is made from them when the site is built. A second text would get old, and no test can tell whether a description is still true to the code.
+*Decided.* The descriptions of commands, options and settings are written once, in the code, and the reference is made from them when the site is built. A second text would get old, and no test can tell whether a description is still true to the code.
 
 The price is that these texts also have to work in a terminal, so they have no links. Explanations belong in the guides.
 

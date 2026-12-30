@@ -195,11 +195,19 @@ def test_every_option_is_documented() -> None:
             assert action.help, f"{name} {action.dest}"
 
 
-def test_every_setting_is_documented() -> None:
-    """Each key has a row with its variable."""
-    text = (DOCS / "reference" / "configuration.md").read_text(encoding="utf-8")
-    for key, name in KEYS.items():
-        assert f"| `{key}` | `SLIMIFY_{name.upper()}` |" in text
+def test_every_setting_is_an_option() -> None:
+    """The table with settings shows the text of the option with the same name."""
+    [commands] = [
+        action
+        for action in cli.build_parser()._actions
+        if isinstance(action, argparse._SubParsersAction)
+    ]
+    options = {
+        option
+        for command in commands.choices.values()
+        for option in command._option_string_actions
+    }
+    assert {f"--{key}" for key in KEYS} <= options
 
 
 def test_every_page_is_in_the_navigation() -> None:

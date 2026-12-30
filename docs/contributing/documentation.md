@@ -31,20 +31,21 @@ git diff tests/usage
 
 The README is also shown on GitHub and PyPI, which can't include files. Its examples are run too, but you change them by hand.
 
-## The command reference
+## The reference
 
-[Commands](../reference/commands.md) is made from the code each time the site is built. The commands, options and their descriptions are only in `build_parser` in `src/slimify/cli.py`, and `--help` shows the same texts. So to change the reference, change the code.
+[Commands](../reference/commands.md) is made from the code each time the site is built. The commands, options and their descriptions are only in `build_parser` in `src/slimify/cli.py`, and `--help` shows the same texts. So to change the reference, change the code. The table with settings in [Configuration](../reference/configuration.md) takes its texts from the options with the same names.
 
 The texts are Markdown in the reference and plain text in the terminal. Put values and names in backticks, which read well in both, and leave out links.
 
-`docs/reference/commands.md` is the template for the layout, and `docs/commands.py` hands it the parser. Zensical fills it in with [macros](https://zensical.org/docs/compatibility/mkdocs/plugins/), which are off for all other pages. On GitHub you only see the template. `just serve-docs` shows a change in `cli.py` after a restart.
+Both pages are templates for the layout, and `docs/commands.py` hands them the parser. Zensical fills them in with [macros](https://zensical.org/docs/compatibility/mkdocs/plugins/), which are off for all other pages. On GitHub you only see the templates. `just serve-docs` shows a change in `cli.py` after a restart.
 
 ## Tests that guard the documentation
 
 Tests also fail when the documentation is incomplete:
 
 - a command or option without a description in the code
-- a setting, kind of comment or scope that isn't explained
+- a setting without an option of the same name
+- a kind of comment or scope that isn't explained
 - a module that is missing from [How slimify is built](architecture.md)
 - a page that isn't in the navigation
 - an example that no page shows
