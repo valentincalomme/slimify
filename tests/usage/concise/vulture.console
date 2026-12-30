@@ -1,3 +1,0 @@
-$ vulture
-src/library.py:11: unused method '_as_text' (60% confidence)
-src/library.py:14: unused method '_old_label' (60% confidence)

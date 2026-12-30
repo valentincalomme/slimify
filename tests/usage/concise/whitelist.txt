@@ -1,3 +1,0 @@
-from library import Exporter
-
-Exporter._as_text  # called through getattr

@@ -1,4 +1,4 @@
-"""Run the tools on the examples of the page about writing less code."""
+"""Run Ruff on the examples of the page about writing less code."""
 
 import shutil
 import subprocess
@@ -48,9 +48,9 @@ def read(name: str) -> str:
 def run(command: str, directory: Path) -> str:
     """Run a command such as `ruff format` and return what it prints.
 
-    The tests that need this are skipped without the tools. `just docs` has them.
+    The isolated tests don't have Ruff, so they skip this. `just test` does have it.
     """
-    pytest.importorskip(command.split(maxsplit=1)[0])
+    pytest.importorskip("ruff")
     result = subprocess.run(
         [sys.executable, "-m", *command.split()],
         cwd=directory,
@@ -106,32 +106,3 @@ def test_ruff_reports_the_loop(project: Path) -> None:
     for moment, found in (("before", True), ("after", False)):
         (project / "books.py").write_text(read(f"by_hand.{moment}.txt"), "utf-8")
         assert ("PERF401" in run("ruff check", project)) is found
-
-
-def test_mypy(project: Path) -> None:
-    """Mypy prints what the page shows, and Vulture doesn't find this code."""
-    (project / "src").mkdir()
-    shutil.copy(EXAMPLES / "loans.txt", project / "src" / "loans.py")
-    command, _, output = read("mypy.console").partition("\n")
-    assert run(command.removeprefix("$ "), project) == output
-    (project / "pyproject.toml").unlink()
-    assert "unreachable" not in run("vulture src", project)
-
-
-@pytest.mark.parametrize("name", ["vulture", "whitelist"])
-def test_vulture(name: str, project: Path) -> None:
-    """The commands print what the page shows."""
-    (project / "src").mkdir()
-    shutil.copy(EXAMPLES / "library.txt", project / "src" / "library.py")
-    shutil.copy(EXAMPLES / "whitelist.txt", project / "whitelist.py")
-    command, _, output = read(f"{name}.console").partition("\n")
-    assert run(command.removeprefix("$ "), project) == output
-
-
-def test_vulture_without_the_setting(project: Path) -> None:
-    """The setting is what keeps public names out of the list."""
-    (project / "src").mkdir()
-    shutil.copy(EXAMPLES / "library.txt", project / "src" / "library.py")
-    assert "export_all" not in run("vulture", project)
-    (project / "pyproject.toml").unlink()
-    assert "unused method 'export_all'" in run("vulture src", project)

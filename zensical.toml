@@ -16,6 +16,7 @@ nav = [
       { "Choose your settings" = "profiles.md" },
       { "See what a wheel is made of" = "makeup.md" },
       { "Slim a wheel" = "slimming.md" },
+      { "Use any build backend" = "backends.md" },
       { "Limit the size" = "limits.md" },
       { "Compare two wheels" = "verify.md" },
       { "Find what a package needs" = "diagnose.md" },

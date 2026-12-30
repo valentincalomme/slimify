@@ -44,10 +44,12 @@ A stub is a `.pyi` file with the names and types of a module, but not the code. 
 --8<-- "tests/usage/stubs/loans.txt"
 ```
 
-[Stubgen](https://mypy.readthedocs.io/en/stable/stubgen.html) comes with mypy. Install your library in the same environment, then run:
+[Stubgen](https://mypy.readthedocs.io/en/stable/stubgen.html) comes with mypy. The output on this page is from version 2.5. Install your library in the same environment, then run:
 
 ```console
---8<-- "tests/usage/stubs/stubgen.console"
+$ stubgen --package shelf --output stubs
+Processed 2 modules
+Generated files under stubs/shelf/
 ```
 
 It makes a stub for every module:
@@ -80,13 +82,15 @@ Other tools can do more when the code has few hints. [Pyrefly](https://pyrefly.o
 [Stubtest](https://mypy.readthedocs.io/en/stable/stubtest.html), also part of mypy, imports the library and compares it with the stubs:
 
 ```console
---8<-- "tests/usage/stubs/stubtest.console"
+$ MYPYPATH=stubs stubtest shelf
+Success: no issues found in 2 modules
 ```
 
 Run it in CI, so that the stubs can't fall behind. This is what it prints after `days` was renamed to `period` in the code only:
 
 ```console
---8<-- "tests/usage/stubs/stale.console"
+$ MYPYPATH=stubs stubtest --concise shelf
+shelf.loans.borrow is inconsistent, stub parameter "days" differs from runtime parameter "period"
 ```
 
 Stubtest compares names, parameters and default values. It can't tell whether a return type is right, and it doesn't complain about missing types.
@@ -107,10 +111,11 @@ stubs/shelf/
 ```
 
 - In the wheel, the directory has to be called `shelf-stubs`. [Type checkers look for that name](https://typing.python.org/en/latest/spec/distributing.html#stub-only-packages), and prefer it over types in the library itself.
+- The last table is for Hatchling. With another backend, only the way to give the directory that name differs.
 - Don't call the package `types-shelf`. Names that start with `types-` are for typeshed.
 - The dependency tells which versions of the library the stubs describe.
 
-If the library had `.pyi` files or a `py.typed` marker, leave them out of its wheel. With Hatch:
+If the library had `.pyi` files or a `py.typed` marker, leave them out of its wheel. This is for Hatchling, and [other backends](backends.md#leave-tests-out-from-the-start) have similar settings:
 
 ```toml title="pyproject.toml"
 --8<-- "tests/usage/stubs/library.toml"
@@ -135,19 +140,28 @@ uv add --dev shelf-stubs
 Take a program with a mistake in it:
 
 ```python title="app.py"
---8<-- "tests/usage/stubs/app.txt"
+from datetime import date
+
+from shelf import borrow
+
+borrow(["Emma"], date.today(), days="7")
 ```
 
 Without the stubs, mypy can't find the mistake:
 
 ```console
---8<-- "tests/usage/stubs/without.console"
+$ mypy app.py
+app.py:3: error: Skipping analyzing "shelf": module is installed, but missing library stubs or py.typed marker  [import-untyped]
+app.py:3: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports
+Found 1 error in 1 file (checked 1 source file)
 ```
 
 With the stubs, it does:
 
 ```console
---8<-- "tests/usage/stubs/with.console"
+$ mypy app.py
+app.py:5: error: Argument "days" to "borrow" has incompatible type "str"; expected "int"  [arg-type]
+Found 1 error in 1 file (checked 1 source file)
 ```
 
 ## A smaller step: typing dependencies

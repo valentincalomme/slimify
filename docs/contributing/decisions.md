@@ -17,7 +17,7 @@ Removing docstrings breaks some packages. `import numpy.ma` fails without them, 
 
 ### It works on finished wheels
 
-*Decided.* Slimify starts after the build, and doesn't depend on the build backend. All backends make the same kind of file, so one implementation covers all of them. Advice that is specific to one backend belongs in the documentation.
+*Decided.* Slimify starts after the build, and doesn't depend on the build backend. All backends make the same kind of file, so one implementation covers all of them. Advice for one of them belongs in the documentation, on [Use any build backend](../backends.md).
 
 A [plugin for hatch](../ideas.md) is an idea for later. It would call the same functions on the finished wheel.
 

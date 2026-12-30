@@ -136,10 +136,15 @@ You can also write the file by hand, without installing anything: `changes/12.ad
 
 ## Releasing
 
-1. On a branch, run `just release 0.2.0`. [bump-my-version](https://callowayproject.github.io/bump-my-version/) sets the version, also in the examples for the action and the hook, and towncrier moves the files in `changes` into `CHANGELOG.md`. Read the changelog once more, put the most important changes first, and merge the branch into `main`.
-2. Tag the merge commit and push the tag: `git tag v0.2.0 && git push origin v0.2.0`. Or make a release with that tag on the [releases page](https://github.com/valentincalomme/slimify/releases/new). **This publishes the release.** A version on PyPI can be hidden, but never replaced.
+`main` is the only long-lived branch. **A release is a pull request that changes the version, and merging it publishes that version.** Merging any other pull request publishes nothing.
 
-The `release` workflow does the rest. It checks that the tag is on `main`, matches the version, and has release notes. It runs CI, publishes to PyPI, and makes the GitHub release.
+1. On a branch, run `just release 0.2.0`. [bump-my-version](https://callowayproject.github.io/bump-my-version/) sets the version, also in the examples for the action and the hook, and towncrier moves the files in `changes` into `CHANGELOG.md`. Read the changelog once more, and put the most important changes first.
+2. Open a pull request called `chore: release 0.2.0`, with nothing else in it.
+3. Merge it when CI is green. A version on PyPI can be hidden, but never replaced.
+
+The `release` workflow does the rest. It runs CI, publishes to PyPI, and then makes the tag and the GitHub release. It stops if the version already has a tag, or has no release notes.
+
+If it fails before PyPI, the version number is still free. Merge a fix, open the [release workflow](https://github.com/valentincalomme/slimify/actions/workflows/release.yml), and press **Run workflow**. If it fails after PyPI, re-run only the failed job.
 
 Before 1.0, a new middle number (0.2.0) can break things, and a new last number (0.1.1) only fixes them. From 1.0 on, only a new first number breaks things.
 

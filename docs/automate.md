@@ -2,7 +2,7 @@
 
 In this tutorial you let GitHub Actions make each wheel smaller, check it, and publish it. You do the setup once. After that, no one has to think of it.
 
-You need a project on GitHub that you can build with `uv build`, and that publishes to PyPI. If slimify is new to you, start with [your first small wheel](tutorial.md).
+You need a project on GitHub that you can build with `uv build`, and that publishes to PyPI. [Any build backend](backends.md) will do. If slimify is new to you, start with [your first small wheel](tutorial.md).
 
 ## Choose what to remove
 

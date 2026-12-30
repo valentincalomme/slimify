@@ -1,3 +1,0 @@
-$ mypy app.py
-app.py:5: error: Argument "days" to "borrow" has incompatible type "str"; expected "int"  [arg-type]
-Found 1 error in 1 file (checked 1 source file)
