@@ -1,3 +1,9 @@
+---
+render_macros: true
+---
+
+{# The commands and their texts come from the justfile, so change them there. #}
+
 # Set up the project
 
 ## Install the tools
@@ -21,24 +27,15 @@ uv downloads every version of Python that you don't have yet. [prek](https://pre
 
 ## Commands
 
-| Command | What it does |
+`just` lists all commands, in the same groups as here:
+
+{% for group, commands in recipes.items() %}
+| {{ group | capitalize }} | What it does |
 | --- | --- |
-| `just` | List all commands |
-| `just install` | Set up `.venv` and the git hooks |
-| `just check` | Run the linters, type checker and tests |
-| `just coverage` | Run the fast tests, and check that they cover every line and branch |
-| `just fix` | Fix what the linter can fix, and format the code |
-| `just check-commits` | Check the messages of the commits that are not on `main` yet |
-| `just check-change` | Check that your branch has an entry for the changelog |
-| `just docs` | Build the documentation |
-| `just links` | Find dead links in the documentation, the README and the code |
-| `just record` | Record the terminal again, for the README and the documentation |
-| `just test-on 3.14` | Run the tests on one version of Python |
-| `just test-quick 3.14` | The same, without the slow tests that run other test suites |
-| `just test-lowest` | Run the tests on the oldest Python, with the lowest versions that `pyproject.toml` allows |
-| `just test-highest` | Run the tests on the newest Python, with the newest versions that exist |
-| `just test-all` | Run the tests on every supported version, and with the lowest and highest dependencies |
-| `just test-upcoming` | Run the tests on the Python that is still in development |
+{% for command, text in commands.items() -%}
+| `{{ command }}` | {{ text }} |
+{% endfor %}
+{% endfor %}
 
 `just test` and the commands that start with it, except `test-all`, also take options for pytest, as in `just test-on 3.14 -k badge`. CI calls the same commands.
 

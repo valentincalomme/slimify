@@ -26,6 +26,7 @@ class TestSafety:
             pytest.param(b"print 'hello'\n", id="Python 2"),
             pytest.param(b"x = 1\ry = 2\n", id="line endings of old Macs"),
             pytest.param(b"\xff = 1", id="not UTF-8"),
+            pytest.param(b"x = " + b"+".join([b"1"] * 1500), id="a very long sum"),
         ],
     )
     def test_refuses_what_it_does_not_understand(self, source: bytes) -> None:
