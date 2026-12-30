@@ -30,6 +30,10 @@
 !/uv.lock
 !/zensical.toml
 
+# Settings of tools
+!/.config/
+!/.config/*.toml
+
 # Folders. Git doesn't look inside any other folder, such as .venv, dist or site.
 !/.devcontainer/
 !/.github/

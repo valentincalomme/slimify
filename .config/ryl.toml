@@ -1,0 +1,11 @@
+# Checks and formats YAML
+[format]
+# As Prettier does it, and Dependabot when it upgrades an action
+brace-spacing = true
+comment-spacing = 1
+quote-style = "preserve" # Single quotes are for patterns with a backslash
+
+[lint.rules]
+anchors = "enable" # Finds a name that doesn't exist, or that nothing uses
+key-duplicates = "enable" # The last one would win silently
+octal-values = "enable" # 010 is 8 for some programs

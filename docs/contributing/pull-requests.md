@@ -2,10 +2,9 @@
 
 A pull request makes one change that you can describe in one sentence. If its title needs the word "and", it is probably two. Start each one from `main`, not from another open pull request.
 
-
 ## The format of commits and titles
 
-Pull requests are squashed:each becomes one commit on `main`, with the title of the pull request as its first line and your commits listed below it. So the title and every commit have the same format:
+Pull requests are squashed: each becomes one commit on `main`, with the title of the pull request as its first line and your commits listed below it. So the title and every commit have the same format:
 
 ```text
 feat: limit the size of a wheel
