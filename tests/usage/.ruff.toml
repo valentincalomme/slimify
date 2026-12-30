@@ -5,5 +5,3 @@ extend = "../.ruff.toml"
 # The documentation shows these examples, each with its own imports and output
 "test_api.py" = ["import-outside-top-level", "print"]
 "test_internals.py" = ["import-outside-top-level"]
-# Its classes only group the tests
-"test_privacy.py" = ["unused-self"]

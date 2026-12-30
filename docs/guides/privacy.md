@@ -49,13 +49,28 @@ For files that slimify doesn't know, use [`remove`](slimming.md#choose-files-you
 | The code, with its names, texts and error messages | Expect that people read it |
 | Public docstrings | Write them for users, or remove them with `docstrings = ["all"]`. [A few always stay](slimming.md#what-always-stays) |
 | Comments that belong to a licence or copyright notice. At the top of a file, those are all comments up to the first line of code | Put other comments below the first line of code |
-| Comments in type stubs, scripts, and files that aren't Python, such as JavaScript or SQL | Clean them up before you build |
+| Comments in type stubs, scripts, and files that aren't Python, such as JavaScript or SQL | Clean them up before you build. `slimify check` can only find those in type stubs |
 | Modules that slimify can't read. The report lists them | Run slimify with the newest Python that you support |
 | What you protect with `keep`, `# slimify: keep` or `# slimify: skip-file` | Check that it holds no notes |
 | Tests that the rest of the package imports | Move what is needed out of the tests |
 | The metadata, with your README and often a name and email address | Check the `[project]` table |
 
-`slimify check` fails when there are unnecessary files, but it says nothing about comments. So it can't tell you that you forgot to remove them.
+## Let slimify guard it
+
+It is easy to forget a setting, and then the notes are published. `--forbid-comments` makes `slimify check` fail when a wheel still holds comments. Here someone forgot to ask for their removal:
+
+```console
+--8<-- "tests/usage/forbid_comments.console"
+```
+
+It takes the same kinds as [`--comments`](slimming.md#comments), so `todos` only refuses those. It also looks at what slimming leaves alone:
+
+- comments in type stubs
+- a TODO in a licence notice, although the notice itself is fine
+
+What you chose to keep, with `keep` or a comment for slimify, doesn't count. A module that slimify can't read makes the check fail too, because it may hold anything.
+
+Run this on the small wheel, just before you upload it. In a file or the environment, the setting is called [`forbid-comments`](../reference/configuration.md#all-settings). Then it also counts for the [hook](limits.md#before-you-push), which looks at the wheel before slimming, so it would refuse every comment in your code.
 
 ## The other ways out
 
@@ -80,7 +95,7 @@ Then upload what is in `dist`. This has a price: people can only install your pa
 
 ## Look before you upload
 
-Unpack the small wheel, and search it for words that shouldn't be there:
+`slimify check` doesn't look at docstrings, texts in the code or other kinds of files. So unpack the small wheel now and then, and search it for words that shouldn't be there:
 
 ```bash
 python -m zipfile -e dist/greetings-1.0-py3-none-any.whl unpacked

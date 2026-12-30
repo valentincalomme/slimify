@@ -1,0 +1,35 @@
+$ slimify slim dist/*.whl -o slimmed
+greetings-1.0-py3-none-any.whl (4.9 kB)
+
+Removed 3 files:
+  greetings/tests/names.csv
+  greetings/tests/test_core.py
+  greetings/tests/__init__.py
+
+Now 2.6 kB, 46.3% smaller.
+Written to slimmed/greetings-1.0-py3-none-any.whl
+
+$ slimify check slimmed/*.whl --forbid-comments all
+greetings-1.0-py3-none-any.whl (2.6 kB): 4 forbidden comments
+
+Comments:
+  greetings/cli.py:12  # a code, not a name
+  greetings/core.py:10  # Kept in a file, so that translators don't need to touch the code.
+  greetings/core.py:13  # always UTF-8
+  greetings/core.py:36  # Name the supported ones, that is what people look for next.
+
+$ slimify slim dist/*.whl -o slimmed --comments all
+greetings-1.0-py3-none-any.whl (4.9 kB)
+
+Removed 3 files:
+  greetings/tests/names.csv
+  greetings/tests/test_core.py
+  greetings/tests/__init__.py
+
+Shortened 2 files by 174 B before compression.
+
+Now 2.5 kB, 48.3% smaller.
+Written to slimmed/greetings-1.0-py3-none-any.whl
+
+$ slimify check slimmed/*.whl --forbid-comments all
+greetings-1.0-py3-none-any.whl (2.5 kB): ok

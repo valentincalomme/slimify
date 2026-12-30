@@ -89,6 +89,49 @@ def slim_source(
     return result
 
 
+def find_comments(source: bytes, kinds: Collection[str]) -> dict[int, str]:
+    r"""Return the line and the text of each comment of these kinds.
+
+    What someone chose to keep with a comment for slimify is left out. A licence notice
+    is not in `all`, but a TODO next to it is, because slimming leaves that one behind.
+
+    Raises `CannotSlimError` if the source can't be read, since nobody knows then.
+
+    >>> find_comments(b"# Copyright Ada\n# TODO: ask Bob\nx = 1  # one", ["all"])
+    {2: '# TODO: ask Bob', 3: '# one'}
+    """
+    if parse(source) is None:
+        msg = "this Python version can't parse it"
+        raise CannotSlimError(msg)
+    try:
+        encoding, _ = tokenize.detect_encoding(io.BytesIO(source).readline)
+        text = source.decode(encoding)
+        if "\r" in text.replace("\r\n", "\n"):
+            msg = "it has old Mac line endings"
+            raise CannotSlimError(msg)
+        lines = text.split("\n")
+        found = list(_find_comments(text))
+    except (SyntaxError, tokenize.TokenError, UnicodeError) as error:
+        msg = f"it can't be read: {error}"
+        raise CannotSlimError(msg) from error
+    directives = _find_directives(lines, found)
+    if "skip-file" in directives.values():
+        return {}
+
+    chosen: dict[int, int] = {}
+    if Comments.ALL in kinds:
+        licences = _licence_lines(lines, found)
+        chosen = {n: column for n, column in found if n not in licences}
+        kinds = {*kinds, Comments.TODOS}
+    for number, column in _choose_comments(lines, found, kinds):
+        chosen.setdefault(number, column)
+    return {
+        number: lines[number - 1][column:].strip()
+        for number, column in sorted(chosen.items())
+        if number not in directives and not _is_for_python(number, lines[number - 1])
+    }
+
+
 def find_docstrings(
     source: bytes, settings: Settings, path: PurePosixPath
 ) -> dict[int, str]:
@@ -198,14 +241,17 @@ def _remove_comments(
         found = _choose_comments(lines, found, comments)
     for number, column in found:
         line = lines[number - 1]
-        if (
-            number in kept_lines
-            or (number == 1 and line.startswith("#!"))
-            or (number <= LAST_CODING_LINE and CODING.match(line))
-        ):
+        if number in kept_lines or _is_for_python(number, line):
             continue
         ending = "\r" if line.endswith("\r") else ""
         lines[number - 1] = line[:column].rstrip() + ending
+
+
+def _is_for_python(number: int, line: str) -> bool:
+    """Tell whether this is the `#!` line or the encoding, which have a meaning."""
+    return (number == 1 and line.startswith("#!")) or (
+        number <= LAST_CODING_LINE and CODING.match(line) is not None
+    )
 
 
 def _choose_comments(

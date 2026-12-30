@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pytest
 
-from slimify.inspection import inspect_wheel
 from slimify.settings import Settings, load_settings
 from slimify.slimming import SlimReport, slim_wheel
 from tests.demo import build_wheel, read_wheel
@@ -103,13 +102,3 @@ class TestWhatStays:
         report, files = slim(tmp_path, path, f"print 'x'  # {NOTE}\n", settings)
         assert NOTE in files[path].decode(), "a module changed that can't be parsed"
         assert [file.path for file in report.skipped] == [path], "nobody was warned"
-
-    def test_check_only_looks_at_files(
-        self, tmp_path: Path, settings: Settings
-    ) -> None:
-        """A wheel with only comments left to remove counts as tidy."""
-        path = "greetings/extra.py"
-        report, _ = slim(tmp_path, path, f"x = 1  # {NOTE}\n", Settings())
-        assert report.output is not None
-        flagged = inspect_wheel(report.output, settings).flagged
-        assert flagged == (), "comments are now reported, so correct the page"

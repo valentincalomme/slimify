@@ -31,6 +31,12 @@ A [plugin for hatch](ideas.md) is an idea for later. It would call the same func
 
 It is a *working choice* that the defaults stay the same, and that the documentation is open about the limits. Slimify doesn't hide code, and only changes wheels. Someone who trusts it too much is worse off than someone who looks for themselves.
 
+### Forbidding comments is a setting of its own
+
+*Decided* that `slimify check` can refuse a wheel that still holds comments. It is a *working choice* that `forbid-comments` does this, and not `comments`. The hook checks a wheel before it is slimmed, so with one setting it would fail for everyone who lets slimify remove comments later.
+
+What someone chose to keep is accepted. A module that can't be read is not, because a check that passes without looking gives false comfort.
+
 ### Pure Python, without dependencies
 
 *Decided* that it is pure Python, and a *working choice* that it has no dependencies. A tool against needless downloads should not cause many itself. It can also run from a checkout without being installed, and the GitHub Action does that.
