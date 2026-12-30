@@ -1,2 +1,2 @@
 $ slimify badge dist/greetings-1.0-py3-none-any.whl
-[![slimify: 46% smaller](https://img.shields.io/badge/slimify-46%25%20smaller-brightgreen)](https://github.com/valentincalomme/slimify)
+[![slimify: 2.6 kB (46% smaller)](https://img.shields.io/badge/slimify-2.6%20kB%20%2846%25%20smaller%29-brightgreen)](https://github.com/valentincalomme/slimify)

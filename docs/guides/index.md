@@ -42,7 +42,7 @@ Each guide answers one question. If slimify is new to you, [get started](../star
 
 - **[Make a badge](badge.md)**
 
-    Show in your README how much you saved.
+    Show in your README how large your wheel is, and how much you saved.
 
 </div>
 

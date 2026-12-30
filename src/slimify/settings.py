@@ -32,7 +32,8 @@ CONFIG_FILES = ("slimify.toml", ".slimify.toml", "pyproject.toml")
 # counts as one that isn't set.
 NONE = "none"
 # PyPI shows sizes in these units, so a limit means the same here and there.
-UNITS = {"b": 1, "kb": 1000, "mb": 1000**2, "gb": 1000**3}
+KILOBYTE = 1000
+UNITS = {"b": 1, "kb": KILOBYTE, "mb": KILOBYTE**2, "gb": KILOBYTE**3}
 
 
 class SettingsError(Exception):
@@ -267,6 +268,22 @@ def parse_size(text: str) -> int:
         msg = f"{text!r} is not a size, use for example 500kB or 2MB"
         raise ValueError(msg)
     return int(float(found[1]) * UNITS[found[2] or "b"])
+
+
+def format_size(size: int) -> str:
+    """Format a number of bytes, in the decimal units that PyPI uses.
+
+    >>> format_size(999), format_size(17_710_292)
+    ('999 B', '17.7 MB')
+    """
+    if size < KILOBYTE:
+        return f"{size} B"
+    value = size / KILOBYTE
+    for unit in ("kB", "MB"):
+        if round(value, 1) < KILOBYTE:
+            return f"{value:.1f} {unit}"
+        value /= KILOBYTE
+    return f"{value:.1f} GB"
 
 
 def matches(path: PurePosixPath, patterns: Iterable[str]) -> bool:
