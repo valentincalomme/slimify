@@ -6,6 +6,8 @@
 # Made by slimify from original.txt
 /tests/usage/code/*.txt linguist-generated
 /tests/usage/code/original.txt -linguist-generated
+# Made by slimify from before.txt
+/tests/usage/privacy/after.txt linguist-generated
 # Made by Ruff from the .before.txt files, except for the one by hand
 /tests/usage/concise/*.after.txt linguist-generated
 /tests/usage/concise/by_hand.after.txt -linguist-generated
