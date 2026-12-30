@@ -45,26 +45,31 @@ ci: check changes docs build
 lint:
     just --fmt --check
     uv run deptry src
-    uv run ruff check --no-fix pyproject.toml src tests scripts
-    uv run ruff format --check src tests scripts
-    uv run python scripts/formats.py changes
+    uv run ruff check --no-fix pyproject.toml src tests
+    uv run ruff format --check src tests
+    uv run prek run --all-files entry-name entry-text entry-added entry-deprecated entry-removed entry-fixed
 
 # Run the type checker
 [group("check")]
 typecheck:
-    uv run ty check src tests scripts
+    uv run ty check src tests
 
 # Fix what the linter can fix, and format the code
 [group("check")]
 fix:
     just --fmt
-    uv run ruff check --fix pyproject.toml src tests scripts
-    uv run ruff format src tests scripts
+    uv run ruff check --fix pyproject.toml src tests
+    uv run ruff format src tests
 
 # Check the messages of the commits that are not on main yet
 [group("check")]
 check-commits base="origin/main":
-    uv run --no-project python scripts/formats.py branch {{ quote(base) }}
+    uv run cz check --rev-range {{ quote(base + "..HEAD") }}
+
+# Check the title of a pull request, which has the same format as a commit
+[group("check")]
+check-title title:
+    uv run cz check --message={{ quote(title) }}
 
 # Check that a branch adds or changes an entry for the changelog, or is a release
 [group("check")]
@@ -74,7 +79,7 @@ check-change base="origin/main":
 # Check one commit message. The git hook calls this.
 [private]
 check-message file:
-    @uv run --no-project python scripts/formats.py message {{ quote(file) }}
+    @uv run cz check --commit-msg-file {{ quote(file) }}
 
 # Run all tests, or some of them, such as `just test -k badge`
 [group("test")]

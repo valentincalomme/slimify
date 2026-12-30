@@ -70,7 +70,7 @@ A pull request runs the slow tests on Linux, with the lowest and highest version
 
 1. Change the code. `just fix` does it for you where it can.
 2. If the rule is wrong about this line, say why in a comment, and put `# ruff: ignore[name-of-the-rule]` on the line below it.
-3. If the rule doesn't fit a whole folder, turn it off in the `.ruff.toml` of that folder, with the reason. `tests`, `tests/usage` and `scripts` have one. Each adds to the settings of the folder above it. `src/slimify` can't have one, because it would end up in the wheel.
+3. If the rule doesn't fit a whole folder, turn it off in the `.ruff.toml` of that folder, with the reason. `tests` and `tests/usage` have one. Each adds to the settings of the folder above it. `src/slimify` can't have one, because it would end up in the wheel.
 4. If it doesn't fit anywhere, turn it off in `pyproject.toml`.
 
 A new version of Ruff can bring new rules, which are on from the start. `uv.lock` has the version, so they only show up in the pull request that upgrades it.
@@ -114,13 +114,13 @@ such a wheel is released.
 | `ci` | The workflows on GitHub changed |
 | `chore` | Nothing above fits |
 
-`just install` adds a git hook that checks each message when you commit. A pull request checks its title and all its commits. Messages that git writes for a merge or a revert are fine as they are.
+`just install` adds a git hook that checks each message when you commit. A pull request checks its title and all its commits. [Commitizen](https://commitizen-tools.github.io/commitizen/) does this, with a pattern in `pyproject.toml`. Messages that git writes for a merge or a revert are fine as they are.
 
 If a commit fails the check, `just check-commits` shows which one. Change the last message with `git commit --amend`, or older ones with `git rebase -i origin/main`, and push with `--force-with-lease`.
 
 ### Changelog entries
 
-An entry is a file in `changes` with one line of text. The file is named after the pull request and the kind of change, as in `12.added.md`. `just lint` checks these rules:
+An entry is a file in `changes` with one line of text. The file is named after the pull request and the kind of change, as in `12.added.md`. `just lint` checks these rules, with patterns in `.pre-commit-config.yaml`:
 
 | Kind | Starts with | Example |
 | --- | --- | --- |
