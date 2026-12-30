@@ -28,7 +28,9 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
           BASE: origin/${{ github.base_ref }}
-        run: just check-commits "$BASE"
+        run: |
+          just check-title "$PR_TITLE"
+          just check-commits "$BASE"
 
       # Users don't notice the other types of changes, so those need no entry.
       - name: Check that the changelog describes the change

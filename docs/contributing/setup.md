@@ -49,7 +49,7 @@ uv downloads every version of Python that you don't have yet. [prek](https://pre
 
 1. Change the code. `just fix` does it for you where it can.
 2. If the rule is wrong about this line, say why in a comment, and put `# ruff: ignore[name-of-the-rule]` on the line below it.
-3. If the rule doesn't fit a whole folder, turn it off in the `.ruff.toml` of that folder, with the reason. `tests`, `tests/usage` and `scripts` have one. Each adds to the settings of the folder above it. `src/slimify` can't have one, because it would end up in the wheel.
+3. If the rule doesn't fit a whole folder, turn it off in the `.ruff.toml` of that folder, with the reason. `tests` and `tests/usage` have one. Each adds to the settings of the folder above it. `src/slimify` can't have one, because it would end up in the wheel.
 4. If it doesn't fit anywhere, turn it off in `pyproject.toml`.
 
 A new version of Ruff can bring new rules, which are on from the start. `uv.lock` has the version, so they only show up in the pull request that upgrades it.

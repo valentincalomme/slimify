@@ -30,7 +30,7 @@ such a wheel is released.
 | `ci` | The workflows on GitHub changed |
 | `chore` | Nothing above fits |
 
-`just install` adds a git hook that checks each message when you commit. A pull request checks its title and all its commits. Messages that git writes for a merge or a revert are fine as they are.
+`just install` adds a git hook that checks each message when you commit. A pull request checks its title and all its commits. [Commitizen](https://commitizen-tools.github.io/commitizen/) does this, with a pattern in `pyproject.toml`. Messages that git writes for a merge or a revert are fine as they are.
 
 If a commit fails the check, `just check-commits` shows which one. Change the last message with `git commit --amend`, or older ones with `git rebase -i origin/main`, and push with `--force-with-lease`.
 
@@ -44,7 +44,7 @@ You can also write the file by hand, without installing anything: `changes/12.ad
 
 ### Changelog entries
 
-An entry is a file in `changes` with one line of text. The file is named after the pull request and the kind of change, as in `12.added.md`. `just lint` checks these rules:
+An entry is a file in `changes` with one line of text. The file is named after the pull request and the kind of change, as in `12.added.md`. `just lint` checks these rules, with patterns in `.pre-commit-config.yaml`:
 
 | Kind | Starts with | Example |
 | --- | --- | --- |

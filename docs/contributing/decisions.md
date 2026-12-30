@@ -85,7 +85,7 @@ The price is that some files stay that could go. That is the right side to be wr
 
 ### Existing tools over our own scripts
 
-*Decided.* Each script has to be maintained. For example, a script for releases was replaced with bump-my-version, towncrier and a few lines in the `justfile`.
+*Decided.* Each script has to be maintained. For example, a script for releases was replaced with bump-my-version, towncrier and a few lines in the `justfile`, and a script for the format of commits and changelog entries with Commitizen and a few patterns.
 
 ## What we left out, for now
 

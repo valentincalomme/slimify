@@ -47,6 +47,7 @@ dev = [
 ]
 docs = ["zensical >= 0.1.8"]
 lint = [
+    "commitizen >= 4.21.3",
     "deptry >= 0.25.1", # Finds imports in the package that users don't have, such as tests
     "ruff >= 0.17.0",
     "ty >= 1.5.0",
@@ -109,8 +110,14 @@ extend-immutable-calls = ["pathlib.PurePosixPath"]
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
-[tool.ty.environment]
-extra-paths = ["scripts"]
+# Checks commit messages and pull request titles. docs/contributing/pull-requests.md explains the format.
+[tool.commitizen]
+name = "cz_customize"
+# Git writes these itself, and so does the revert button on GitHub
+allowed_prefixes = ["Merge ", 'Revert "', 'Reapply "', "fixup! ", "squash! ", "amend! "]
+
+[tool.commitizen.customize]
+schema_pattern = '(?=.{1,72}(\n|\Z))(feat|fix|perf|refactor|docs|test|build|ci|chore)!?: [a-z].*[^.\s]\s*(\n\n|\Z)'
 
 [tool.bumpversion]
 current_version = "0.1.0rc1"
@@ -155,7 +162,6 @@ type = [
 addopts = "--strict-markers"
 testpaths = ["src", "tests"]
 xfail_strict = true # A test that is expected to fail, but passes, is a failure
-pythonpath = ["scripts"]
 markers = [
     "network: downloads packages from PyPI",
     "slow: runs other test suites, and is left out where `just test-quick` is used",
