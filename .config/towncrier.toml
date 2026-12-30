@@ -1,0 +1,15 @@
+# How the files in changes/ become the changelog. Paths start at the top of the repository.
+[tool.towncrier]
+directory = "changes"
+filename = "CHANGELOG.md"
+title_format = "## {version} ({project_date})"
+issue_format = "[#{issue}](https://github.com/valentincalomme/slimify/pull/{issue})"
+ignore = [] # Without this, a file with a wrong name is left out instead of an error
+type = [
+    { name = "Added" },
+    { name = "Changed" },
+    { name = "Deprecated" },
+    { name = "Removed" },
+    { name = "Fixed" },
+    { name = "Security" },
+]

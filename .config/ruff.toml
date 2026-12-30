@@ -1,0 +1,39 @@
+# Ruff doesn't look in this folder by itself. Each folder with code has a .ruff.toml that
+# starts from these settings, and adds what is different there.
+cache-dir = "../.ruff_cache" # One for all folders
+src = ["..", "../src"] # Otherwise, the folders with a .ruff.toml take slimify for a dependency
+
+[lint]
+# Every rule is on, also the new ones after an upgrade of Ruff. If one is wrong about a line,
+# use a comment such as `# ruff: ignore[print]`. Turn it off here or in a .ruff.toml only if
+# it doesn't fit at all.
+select = ["ALL"]
+preview = true
+ignore = [
+    # The formatter already takes care of it
+    "missing-trailing-comma",
+
+    # Docstrings here say in a sentence what is returned or raised, if it isn't obvious
+    "missing-docstring-returns-section",
+    "missing-docstring-yields-section",
+    "undocumented-raised-exception",
+
+    # The LICENSE file is enough
+    "missing-copyright-notice",
+
+    # Starting other programs is part of the job, and Ruff can't tell which input is safe
+    "subprocess-without-shell-equals-true",
+    "suspicious-subprocess-import",
+
+    # A limit on these leads to worse code: a name explains something, and the errors
+    # that a try has to catch can come from any line in it
+    "too-many-locals",
+    "too-many-statements-in-try-clause",
+]
+
+[lint.flake8-bugbear]
+# These never change, so they are safe as the default of a parameter
+extend-immutable-calls = ["pathlib.PurePosixPath"]
+
+[lint.pydocstyle]
+convention = "google"

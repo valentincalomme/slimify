@@ -100,6 +100,16 @@ def test_the_readme_shows_the_example(name: str) -> None:
     )
 
 
+def test_the_badge_for_coverage_finds_the_limit() -> None:
+    """The badge asks shields.io for a value in a file on main."""
+    address = r"main%2F([^&]+)&query=%24\.([\w.]+)"
+    [(path, query)] = re.findall(address, read("README.md"))
+    value = tomllib.loads(read(path.replace("%2F", "/")))
+    for key in query.split("."):
+        value = value[key]
+    assert value == 100, f"{query} in {path} is not the limit"
+
+
 def test_the_inputs_of_the_action_are_explained() -> None:
     """The page about limits has a table with them."""
     inputs, _, steps = read("action.yml").partition("\nruns:")
@@ -116,7 +126,7 @@ def test_every_category_of_files_is_explained() -> None:
 
 def test_the_types_of_commits_are_explained() -> None:
     """Commitizen accepts what its pattern lists."""
-    [types] = re.findall(r"\((feat\|[a-z|]+)\)", read("pyproject.toml"))
+    [types] = re.findall(r"\((feat\|[a-z|]+)\)", read(".config/commitizen.toml"))
     page = "docs/contributing/pull-requests.md"
     assert table(page, "Type") == types.split("|")
 
@@ -142,7 +152,7 @@ def test_the_commands_for_contributors_exist() -> None:
 def test_people_without_mise_know_what_to_install() -> None:
     """They follow a table, because the files of mise mean nothing to them."""
     guide = read("docs/contributing/setup.md").lower().replace(" ", "")
-    files = [path.name for path in ROOT.glob("mise*.toml")]
+    files = [f".config/{path.name}" for path in ROOT.glob(".config/mise*.toml")]
     assert files
     for file in files:
         assert f"`{file}`" in guide

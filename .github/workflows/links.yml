@@ -14,7 +14,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/links.yml
-      - lychee.toml
+      - .config/lychee.toml
 
 permissions:
   contents: read

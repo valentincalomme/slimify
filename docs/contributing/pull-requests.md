@@ -30,7 +30,7 @@ such a wheel is released.
 | `ci` | The workflows on GitHub changed |
 | `chore` | Nothing above fits |
 
-`just install` adds a git hook that checks each message when you commit. A pull request checks its title and all its commits. [Commitizen](https://commitizen-tools.github.io/commitizen/) does this, with a pattern in `pyproject.toml`. Messages that git writes for a merge or a revert are fine as they are.
+`just install` adds a git hook that checks each message when you commit. A pull request checks its title and all its commits. [Commitizen](https://commitizen-tools.github.io/commitizen/) does this, with a pattern in `.config/commitizen.toml`. Messages that git writes for a merge or a revert are fine as they are.
 
 If a commit fails the check, `just check-commits` shows which one. Change the last message with `git commit --amend`, or older ones with `git rebase -i origin/main`, and push with `--force-with-lease`.
 

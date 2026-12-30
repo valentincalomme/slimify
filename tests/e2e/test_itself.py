@@ -57,6 +57,7 @@ def test_slimmed_slimify_still_works(
         assert again == report.output.read_bytes(), "the wheels differ"
 
     ignored = [f"--rootdir={ROOT}", f"--ignore={ROOT / 'tests' / 'e2e'}"]
-    options = ["-q", "-p", "no:cacheprovider", "-n", "auto"]
+    config = ROOT / ".config" / "pytest.toml"
+    options = ["-c", config, "-q", "-p", "no:cacheprovider", "-n", "auto"]
     with subtests.test("it passes its own tests"):
         run_python(site, "-m", "pytest", *options, *ignored, ROOT / "tests")

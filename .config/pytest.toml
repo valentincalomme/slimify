@@ -1,0 +1,11 @@
+# The recipes in the justfile start pytest with these settings.
+[pytest]
+testpaths = ["src", "tests"]
+# Unknown settings and marks are errors, and so are two cases of a test with the same name.
+# A test that is expected to fail, but passes, is a failure.
+strict = true
+verbosity_assertions = 2 # Show the whole difference when a test fails
+markers = [
+    "network: downloads packages from PyPI",
+    "slow: runs other test suites, and is left out where `just test-quick` is used",
+]

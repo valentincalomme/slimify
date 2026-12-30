@@ -57,7 +57,7 @@ jobs:
     steps:
       - uses: $/.github/actions/setup
 
-      # Installs VHS, ffmpeg and the font first, with the versions in mise.record.toml
+      # Installs VHS, ffmpeg and the font first, with the versions in .config/mise.record.toml
       - name: Record the terminal
         run: just record
 

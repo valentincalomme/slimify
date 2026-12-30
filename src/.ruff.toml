@@ -1,0 +1,5 @@
+# Added to the settings for all code
+extend = "../.config/ruff.toml"
+
+[lint.per-file-ignores]
+"slimify/cli.py" = ["print"] # The only module that prints

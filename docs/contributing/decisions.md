@@ -155,6 +155,10 @@ The price is that these texts also have to work in a terminal, so they have no l
 
 *Decided.* The fast tests cover every line and branch. Hypothesis helps where a rule holds for every input. Mutation testing is useful now and then, but developers run it by hand and it isn't part of the repository.
 
+### Tools have their settings in `.config`
+
+*Decided.* `pyproject.toml` is only about the package, and each tool has its own file in `.config`. A diff then shows which of the two changed, and the top of the repository stays short. The price is that most tools don't look there, so without `just` they need an option to [find their settings](setup.md#where-the-settings-are).
+
 ### Existing tools over our own scripts
 
 *Decided.* Each script has to be maintained. For example, a script for releases was replaced with bump-my-version, towncrier and a few lines in the `justfile`, and a script for the format of commits and changelog entries with Commitizen and a few patterns.

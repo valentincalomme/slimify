@@ -156,7 +156,7 @@ def draw(source: str, *_: object, **__: object) -> str:
     """
     # D2 drops the other layout engines after version 0.12, including its default.
     options = ["--layout=tala", "--pad=2", "--background=transparent", "--no-xml-tag"]
-    # mise has the version in mise.docs.toml. Without mise, use what someone installed.
+    # mise has the version in .config/mise.docs.toml. Without it, use what is installed.
     mise = ["mise", "--env", "docs", "exec", "--"] if shutil.which("mise") else []
     # Two drawings on one page may not share the names that their styles use.
     salt = hashlib.sha256(source.encode()).hexdigest()
