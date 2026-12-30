@@ -70,6 +70,6 @@ Ask who needs to know it, and when.
 | [How it is built](architecture.md) | How slimify works inside now |
 | This part of the documentation | A rule that the next contributor has to follow. If a tool can check it, make it a check instead |
 | [Design decisions](decisions.md) | A choice that shapes later work and is costly to reverse, such as "slimify only removes unnecessary files by default". Write it before you build |
-| Code comment | A surprise that only matters at that line |
+| Code comment | The reason for a line that someone could "improve" by mistake. If a page here has the reason, give its full address instead of the reason, so that `just links` notices when it is gone |
 
 Commits and pull requests describe a moment. Documentation has to stay true. When someone needs to know something without searching the history, move it there.

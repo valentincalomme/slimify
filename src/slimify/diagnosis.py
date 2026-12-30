@@ -3,7 +3,7 @@
 import logging
 import os
 import tempfile
-from collections.abc import Callable, Collection, Iterator, Sequence
+from collections.abc import Callable, Collection, Container, Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
@@ -24,6 +24,7 @@ __all__ = ["Diagnosis", "DiagnosisError", "Need", "Problem", "diagnose_wheel"]
 
 _LOG = logging.getLogger(__name__)
 
+# An error, because a command could still succeed with modules that are only empty.
 EMPTIED = b'raise ImportError("slimify emptied this module")\n'
 
 
@@ -164,10 +165,10 @@ class _Trial:
         for line, owner in docstrings.items():
             yield Item(name, line, owner)
 
-    def remove(self, items: Collection[Item]) -> None:
+    def remove(self, items: Iterable[Item]) -> None:
         """Remove these things, and put everything else back."""
-        _LOG.debug("trying without %d of %d things", len(items), len(self.items))
         wanted = set(items)
+        _LOG.debug("trying without %d of %d things", len(wanted), len(self.items))
         for name in {item.path for item in wanted ^ self.removed}:
             here = self.by_path[name]
             path = self.site / name
@@ -180,7 +181,7 @@ class _Trial:
                 path.write_bytes(self._slim(name, needed))
         self.removed = wanted
 
-    def _slim(self, name: str, needed: set[int]) -> bytes:
+    def _slim(self, name: str, needed: Container[int]) -> bytes:
         source = self.sources[name]
         try:
             return slim_module(source, self.settings[name], self.paths[name], needed)
@@ -233,7 +234,7 @@ class _Checks:
         """Return the first problem with importing any module."""
         return self.import_these(tuple(self.before))
 
-    def import_these(self, modules: Sequence[str]) -> Problem | None:
+    def import_these(self, modules: Collection[str]) -> Problem | None:
         """Return the first problem with importing one of these modules."""
         outcomes = import_modules(self.trial.site, modules)
         for module in modules:
@@ -266,6 +267,9 @@ Check = Callable[[], Problem | None]
 
 def _search(trial: _Trial, checks: _Checks) -> Iterator[Need]:
     """Yield what has to stay, until the package works without all the rest."""
+    # Trying one thing at a time would import the package once for each of them. See
+    # also
+    # https://valentincalomme.github.io/slimify/contributing/decisions/#search-for-what-is-needed
     left = list(trial.items)
     while True:
         trial.remove(left)
@@ -297,7 +301,7 @@ def _search(trial: _Trial, checks: _Checks) -> Iterator[Need]:
             problem = check()
 
 
-def _narrow(trial: _Trial, checks: _Checks, left: list[Item], module: str) -> Check:
+def _narrow(trial: _Trial, checks: _Checks, left: Iterable[Item], module: str) -> Check:
     """Return a check that imports one module, if that shows the problem too."""
 
     def check() -> Problem | None:

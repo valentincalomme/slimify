@@ -8,6 +8,7 @@ import re
 import zipfile
 import zlib
 from collections.abc import Generator, Iterable, Iterator
+from collections.abc import Set as AbstractSet
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -20,6 +21,8 @@ __all__ = ["Category", "FlaggedFile", "InvalidWheelError", "Report", "inspect_wh
 
 _LOG = logging.getLogger(__name__)
 
+# A zip file describes each file in front of its data, and again at the end. This is
+# what that takes in bytes, besides the name.
 LOCAL_HEADER_SIZE = 30
 CENTRAL_HEADER_SIZE = 46
 
@@ -196,6 +199,8 @@ class WheelContents:
         if not self.candidates:
             return set()
 
+        # In doubt a file is in use, see
+        # https://valentincalomme.github.io/slimify/contributing/decisions/#follow-the-imports-dont-trust-names
         reached: set[str] = set()
         path_parts: set[str] = set()
         queue = self._resolve(
@@ -246,6 +251,8 @@ class WheelContents:
 
     def _references(self, name: str) -> References:
         tree = parse(self.archive.read(name))
+        # Code for another Python version, or a template. No tool can follow its
+        # imports.
         if tree is None:
             _LOG.debug("%s can't be parsed, so what it uses is not known", name)
             return References()
@@ -262,7 +269,10 @@ class WheelContents:
         return found
 
     def _is_likely_in_use(
-        self, name: str, packages: set[PurePosixPath], path_parts: set[str]
+        self,
+        name: str,
+        packages: AbstractSet[PurePosixPath],
+        path_parts: AbstractSet[str],
     ) -> bool:
         """Tell whether a candidate may be needed although no import leads to it.
 

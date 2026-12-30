@@ -1,5 +1,8 @@
 """Measure what else gets downloaded when a wheel is installed."""
 
+# Why pip does this, and not code of our own:
+# https://valentincalomme.github.io/slimify/contributing/decisions/#ask-pip-about-dependencies
+
 import ast
 import importlib.util
 import json
@@ -11,7 +14,7 @@ import sys
 import tempfile
 import urllib.parse
 import urllib.request
-from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -108,8 +111,8 @@ Node = tuple[str, str]
 def measure_dependencies(
     wheel: str | os.PathLike[str],
     extras: Iterable[str] = (),
-    include: Collection[str] = (),
-    exclude: Collection[str] = (),
+    include: Iterable[str] = (),
+    exclude: Iterable[str] = (),
     *,
     index_url: str | None = None,
 ) -> Dependencies:
@@ -223,7 +226,7 @@ class _Edges:
 
     def __init__(
         self,
-        requirements: Mapping[str, Sequence[str]],
+        requirements: Mapping[str, Collection[str]],
         environment: Mapping[str, str],
     ) -> None:
         self.requirements = requirements
@@ -264,6 +267,8 @@ class _Edges:
         return seen
 
 
+# The `packaging` library can do this too, but slimify has no dependencies:
+# https://valentincalomme.github.io/slimify/contributing/decisions/#pure-python-without-dependencies
 def _applies(marker: str, values: Mapping[str, str]) -> bool:
     """Tell whether a condition holds, such as `python_version < "3.12"`.
 
@@ -344,7 +349,7 @@ def _normalize(name: str) -> str:
 
 
 def _ask_pip(
-    wheel: Path, extras: Sequence[str], index_url: str | None
+    wheel: Path, extras: Collection[str], index_url: str | None
 ) -> dict[str, Any]:
     """Return the report of what pip would install."""
     name = wheel.name.split("-")[0]

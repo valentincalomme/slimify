@@ -50,7 +50,7 @@ repos:
         name: lint
         entry: just lint
         language: system
-        files: (\.py|^justfile|^pyproject\.toml|\.ruff\.toml)$
+        files: (\.py|^justfile|^pyproject\.toml|\.ruff\.toml|^ast-grep\.yml)$
         pass_filenames: false
 
       - id: typecheck

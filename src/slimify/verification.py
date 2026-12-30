@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
-from collections.abc import Sequence
+from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -21,7 +21,9 @@ _LOG = logging.getLogger(__name__)
 
 TIMEOUT = 300
 
-# Writes a line before and after each import, so that a crash can be told apart.
+# Writes a line before and after each import, so that a crash can be told apart. It
+# writes to a file, because the modules can print anything. It catches BaseException,
+# because a module can call sys.exit().
 IMPORTER = """
 import importlib, json, os, sys, traceback, warnings
 warnings.simplefilter("ignore")
@@ -110,6 +112,8 @@ def environment_for(site: Path) -> dict[str, str]:
     """Return an environment in which Python finds the unpacked wheel first."""
     roots = [site, *site.glob("*.data/purelib"), *site.glob("*.data/platlib")]
     paths = [*map(str, roots), os.environ.get("PYTHONPATH", "")]
+    # Python could take bytecode for a module that changed within the same second, and
+    # `diagnose` changes them that fast.
     return {
         **os.environ,
         "PYTHONPATH": os.pathsep.join(filter(None, paths)),
@@ -117,13 +121,14 @@ def environment_for(site: Path) -> dict[str, str]:
     }
 
 
-def import_modules(site: Path, modules: Sequence[str]) -> dict[str, Outcome]:
+def import_modules(site: Path, modules: Collection[str]) -> dict[str, Outcome]:
     """Import modules of an unpacked wheel, in a new Python process."""
     outcomes: dict[str, Outcome] = {}
     with tempfile.TemporaryDirectory(
         prefix="slimify-", ignore_cleanup_errors=True
     ) as directory:
         log, errors = Path(directory, "log"), Path(directory, "errors")
+        # After a crash, a new process goes on with the modules that are left.
         while remaining := [m for m in modules if m not in outcomes]:
             log.write_text("", encoding="utf-8")
             failure = "stopped the Python process"
@@ -170,7 +175,7 @@ def compare_outcomes(old: Outcome, new: Outcome) -> str | None:
 
 
 def _import_all(
-    wheel: str | os.PathLike[str], modules: Sequence[str]
+    wheel: str | os.PathLike[str], modules: Collection[str]
 ) -> dict[str, Outcome]:
     with tempfile.TemporaryDirectory(
         prefix="slimify-", ignore_cleanup_errors=True

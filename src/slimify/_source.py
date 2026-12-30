@@ -4,12 +4,23 @@ Code is never regenerated. The exact characters to remove are cut from the sourc
 and every line keeps its number, so tracebacks still match the repository.
 """
 
+# Why it works like this, and not with ast.unparse:
+# https://valentincalomme.github.io/slimify/contributing/decisions/#cut-characters-and-compare-the-program
+
 import ast
 import io
 import re
 import tokenize
 import warnings
-from collections.abc import Collection, Iterable, Iterator, Mapping
+from collections.abc import (
+    Collection,
+    Container,
+    Iterable,
+    Iterator,
+    Mapping,
+    MutableSequence,
+    Sequence,
+)
 from dataclasses import replace
 from fnmatch import fnmatchcase
 from pathlib import PurePosixPath
@@ -20,6 +31,8 @@ from slimify.settings import Comments, Docstrings, Settings
 
 CODING = re.compile(r"^[ \t\f]*#.*?coding[:=]")
 LAST_CODING_LINE = 2  # Python ignores an encoding below it
+# This also finds comments that only mention a licence. Those stay too, because a notice
+# that is gone by mistake is worse than a comment that is left.
 LICENCE = re.compile(r"copyright|licen[cs]e|spdx-|\(c\)\s*\d{4}|©", re.IGNORECASE)
 # Slimming leaves the whole line with one of these alone. Without it, a second run would
 # not know what to keep, and remove more than the first.
@@ -52,7 +65,7 @@ def slim_source(
     source: bytes,
     settings: Settings,
     path: PurePosixPath = PurePosixPath(),
-    needed: Collection[int] = (),
+    needed: Container[int] = (),
 ) -> bytes:
     """Return the source without the comments and docstrings that have to go.
 
@@ -71,6 +84,8 @@ def slim_source(
     try:
         encoding, _ = tokenize.detect_encoding(io.BytesIO(source).readline)
         text = source.decode(encoding)
+        # Python ends a line there, and the split below doesn't, so the numbers of lines
+        # would not match.
         if "\r" in text.replace("\r\n", "\n"):
             msg = "it has old Mac line endings"
             raise CannotSlimError(msg)
@@ -86,6 +101,7 @@ def slim_source(
             chosen = _choose_docstrings(tree, settings, path, directives)
             _edit_docstrings(lines, [c for c in chosen if c[1].lineno not in needed])
         result = "\n".join(lines).encode(encoding)
+        # This makes a mistake in the steps above harmless, so nothing may skip it.
         if not is_same_program(source, result, docstrings=bool(settings.docstrings)):
             msg = "the result would not be the same program"
             raise CannotSlimError(msg)
@@ -184,6 +200,8 @@ def split_source(source: bytes) -> tuple[bytes, bytes, bytes] | None:
             lines[number - 1] = lines[number - 1][:column].rstrip()
         without_comments = "\n".join(lines).encode(encoding)
         docstrings = filter(None, map(_get_docstring, _documented_nodes(tree)))
+        # The result is only measured, so nothing checks here that it is still a
+        # program.
         for node in sorted(docstrings, key=lambda node: -node.lineno):
             first, last = node.lineno - 1, (node.end_lineno or 0) - 1
             before = lines[first][: _column(lines[first], node.col_offset)]
@@ -216,6 +234,7 @@ def is_same_program(before: bytes, after: bytes, *, docstrings: bool) -> bool:
     for tree in (old, new):
         for node in _documented_nodes(tree):
             _drop_docstring(node)
+    # Columns may differ: in `"Doc."; x = 1`, the last part moves to the left.
     return ast.dump(old) == ast.dump(new) and _line_numbers(old) == _line_numbers(new)
 
 
@@ -227,7 +246,7 @@ def _find_comments(text: str) -> Iterator[tuple[int, int]]:
 
 
 def _find_directives(
-    lines: list[str], found: Iterable[tuple[int, int]]
+    lines: Sequence[str], found: Iterable[tuple[int, int]]
 ) -> dict[int, str]:
     """Return the lines with a comment for slimify, and what it asks for."""
     return {
@@ -247,12 +266,12 @@ def _follow_directives(settings: Settings, directives: Mapping[int, str]) -> Set
 
 
 def _remove_comments(
-    lines: list[str],
-    found: list[tuple[int, int]],
+    lines: MutableSequence[str],
+    found: Collection[tuple[int, int]],
     comments: Collection[str],
-    kept: set[int],
+    kept: Iterable[int],
 ) -> None:
-    kept_lines = kept | _licence_lines(lines, found)
+    kept_lines = _licence_lines(lines, found).union(kept)
     if Comments.ALL not in comments:
         found = _choose_comments(lines, found, comments)
     for number, column in found:
@@ -271,7 +290,7 @@ def _is_for_python(number: int, line: str) -> bool:
 
 
 def _choose_comments(
-    lines: list[str], found: list[tuple[int, int]], comments: Collection[str]
+    lines: Sequence[str], found: Iterable[tuple[int, int]], comments: Collection[str]
 ) -> list[tuple[int, int]]:
     """Return the line and column from which each of these comments has to go."""
     patterns = [pattern for pattern in comments if pattern.startswith("#")]
@@ -295,7 +314,9 @@ def _choose_comments(
     return chosen
 
 
-def _licence_lines(lines: list[str], found: list[tuple[int, int]]) -> set[int]:
+def _licence_lines(
+    lines: Sequence[str], found: Collection[tuple[int, int]]
+) -> set[int]:
     """Return the lines of comments that hold a licence or copyright notice.
 
     A notice at the top of a file often has several paragraphs, so everything up to
@@ -339,6 +360,7 @@ def _choose_docstrings(
     )
     for node in _documented_nodes(tree):
         docstring = _get_docstring(node)
+        # A program often prints its own docstring as its help.
         if docstring is None or (isinstance(node, ast.Module) and uses_own_docstring):
             continue
         if not isinstance(node, ast.Module):
@@ -352,7 +374,8 @@ def _choose_docstrings(
 
 
 def _edit_docstrings(
-    lines: list[str], chosen: list[tuple[Documented, ast.stmt, set[str]]]
+    lines: MutableSequence[str],
+    chosen: Iterable[tuple[Documented, ast.stmt, Container[str]]],
 ) -> None:
     # From the end, so that an edit doesn't move the ones that are still to come.
     for node, docstring, parts in sorted(chosen, key=lambda c: -c[1].lineno):
@@ -360,7 +383,11 @@ def _edit_docstrings(
 
 
 def _edit_docstring(
-    lines: list[str], docstring: ast.stmt, parts: Collection[str], *, can_be_cut: bool
+    lines: MutableSequence[str],
+    docstring: ast.stmt,
+    parts: Container[str],
+    *,
+    can_be_cut: bool,
 ) -> None:
     first, last = docstring.lineno - 1, (docstring.end_lineno or 0) - 1
     crlf = lines[first].endswith("\r")
@@ -381,6 +408,7 @@ def _edit_docstring(
     if replacement == literal:
         return
 
+    # Empty lines take the place of what is gone, so that the lines below don't move.
     new = f"{before}{replacement}{after}".rstrip().split("\n")
     new += [""] * (last - first + 1 - len(new))
     lines[first : last + 1] = [line + "\r" for line in new] if crlf else new
@@ -488,6 +516,7 @@ def _is_command(node: ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef) -> 
 def _drop_docstring(node: Documented) -> None:
     if _get_docstring(node):
         del node.body[0]
+    # In the slimmed source, `pass` can be where the docstring was.
     while node.body and isinstance(node.body[0], ast.Pass):
         del node.body[0]
 

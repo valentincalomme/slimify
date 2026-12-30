@@ -1,7 +1,14 @@
-"""Rules that decide which files look unnecessary, based on their path alone."""
+"""Rules that decide which files look unnecessary, based on their path alone.
+
+They may be wrong about a file that the package uses, because `inspection` checks that.
+"""
+
+# The reasons for rules that are absent on purpose are also in
+# https://valentincalomme.github.io/slimify/contributing/files/#step-1-look-at-the-path
 
 import enum
 import re
+from collections.abc import Container
 from fnmatch import fnmatchcase
 from pathlib import PurePosixPath
 
@@ -29,6 +36,8 @@ DOC_DIRECTORIES = frozenset(
         "examples",
     }
 )
+# Licences are absent on purpose: many ask that everyone who gets the code gets them
+# too.
 DOC_FILES = re.compile(
     r"(readme|changelog|changes|history|contributing|code_of_conduct)(\.(md|rst|txt))?",
     re.IGNORECASE,
@@ -107,7 +116,7 @@ LEFTOVER_FILES = (
 )
 
 
-def categorize(path: PurePosixPath, siblings: frozenset[str]) -> Category | None:
+def categorize(path: PurePosixPath, siblings: Container[str]) -> Category | None:
     """Return the category of a file that looks unnecessary, or None.
 
     `siblings` holds every path in the wheel. A `.pyc` file next to no `.py` file
@@ -119,6 +128,8 @@ def categorize(path: PurePosixPath, siblings: frozenset[str]) -> Category | None
     """
     directories = set(path.parts[:-1])
 
+    # The first match counts. Bytecode is first, because nothing can need it, and that
+    # is also true for the bytecode of tests.
     if "__pycache__" in directories or (
         path.suffix in {".pyc", ".pyo"} and str(path.with_suffix(".py")) in siblings
     ):

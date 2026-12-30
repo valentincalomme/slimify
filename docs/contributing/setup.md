@@ -31,7 +31,7 @@ uv downloads every version of Python that you don't have yet. [prek](https://pre
 | `just check-commits` | Check the messages of the commits that are not on `main` yet |
 | `just check-change` | Check that your branch has an entry for the changelog |
 | `just docs` | Build the documentation |
-| `just links` | Find dead links in the documentation and the README |
+| `just links` | Find dead links in the documentation, the README and the code |
 | `just record` | Record the terminal again, for the README and the documentation |
 | `just test-on 3.14` | Run the tests on one version of Python |
 | `just test-quick 3.14` | The same, without the slow tests that run other test suites |
@@ -54,3 +54,29 @@ uv downloads every version of Python that you don't have yet. [prek](https://pre
 4. If it doesn't fit anywhere, turn it off in `pyproject.toml`.
 
 A new version of Ruff can bring new rules, which are on from the start. `uv.lock` has the version, so they only show up in the pull request that upgrades it.
+
+## The types of parameters
+
+A parameter asks for no more than the function uses, and the more abstract its type, the better:
+
+| The function | Type from `collections.abc` |
+| --- | --- |
+| Loops over it once | `Iterable` |
+| Only uses `in` | `Container` |
+| Only uses `len()` | `Sized` |
+| Does several of these, or loops more than once | `Collection` |
+| Uses an index or a slice | `Sequence` |
+| Looks up keys | `Mapping` |
+| Changes it | `MutableSequence`, `MutableMapping` or `MutableSet` |
+
+There are three reasons for this:
+
+- **Callers have more choice.** They can pass a tuple, a set or a generator without making a list of it first.
+- **Subtypes fit.** A `list[bool]` is not a `list[int]`, because a function could add a number to it. `list` is invariant. The types above that can't change anything are covariant, so a `list[bool]` is an `Iterable[int]`.
+- **Functions fit in more places.** The parameters of a function are contravariant: one that takes an `Iterable[str]` can be used where a function that takes a `list[str]` is expected, and not the other way around.
+
+What a function returns is the opposite. There, a precise type such as `list[str]` gives the caller the most.
+
+Take care with `Iterable`. A generator is empty after the first loop, and the type checker doesn't notice a second one.
+
+[ast-grep](https://ast-grep.github.io) refuses `list`, `dict`, `set`, `frozenset`, `frozendict` and `tuple[str, ...]` as the type of a parameter in `src`, with the rule in `ast-grep.yml`. Ruff has no such rule. No tool can tell whether a more abstract type would do, so look at that in a review. If the rule is wrong about a line, put `# ast-grep-ignore: abstract-parameter` above it, with the reason.
