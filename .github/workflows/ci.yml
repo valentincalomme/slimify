@@ -118,11 +118,26 @@ jobs:
         uses: ./
         continue-on-error: true
         with:
+          output: refused
           max-size: 1kB
 
-      - name: Check that it was refused
-        if: ${{ steps.refused.outcome != 'failure' }}
-        run: exit 1
+      - name: Check that it was refused, and that nothing was written
+        shell: bash
+        env:
+          OUTCOME: ${{ steps.refused.outcome }}
+        run: test "$OUTCOME" = failure && test ! -e refused
+
+      - name: Slim the wheel
+        uses: ./
+        with:
+          output: dist
+          verify: true
+
+      # Slimify's settings remove all comments, so this fails for the original
+      - name: Check that the small wheel replaced it
+        uses: ./
+        with:
+          forbid-comments: all
 
   # The rules of main require this check, so that they don't have to list every job above.
   # Without `always`, it would be skipped after a failure, and GitHub accepts that.

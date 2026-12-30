@@ -25,7 +25,7 @@ Where you can't add an option, set the variable `SLIMIFY_VERBOSE=1`:
 
 | Where | How to see the log |
 | --- | --- |
-| [GitHub Action](limits.md) | Run the failed job again with "Enable debug logging", or set `SLIMIFY_VERBOSE: 1` under `env` |
+| [GitHub Action](action.md) | Run the failed job again with "Enable debug logging", or set `SLIMIFY_VERBOSE: 1` under `env` |
 | Git hook | `SLIMIFY_VERBOSE=1 git push` |
 
 Read the log before you share it. Slimify hides user names and passwords in web addresses, but the log also has the names of your files and whatever other programs printed.
@@ -91,7 +91,7 @@ A wheel with a signature inside can't be changed without breaking that signature
 
 ## Dependencies can't be found
 
-`--dependencies`, `--package` and `--max-total-size` ask pip to look up packages, and slimify shows what pip says. Add `--verbose` to see which index pip asked and what it found there. Check these:
+`--dependencies`, `--package`, `--max-total-size` and `slim --verify` ask pip to look up packages, and slimify shows what pip says. Add `--verbose` to see which index pip asked and what it found there. Check these:
 
 - pip or uv is installed.
 - pip can reach your package index. Slimify uses the index that pip is set up for, unless you [set another one](private-index.md).

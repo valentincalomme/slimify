@@ -8,6 +8,7 @@ from slimify.inspection import Category, FlaggedFile, Report
 from slimify.makeup import Kind, Makeup
 from slimify.settings import format_size
 from slimify.slimming import COMMENTS, Item, SlimReport
+from slimify.verification import Verification
 
 SHOWN_PER_CATEGORY = 10
 MESSAGE_LENGTH = 200
@@ -116,7 +117,9 @@ def inspection_as_markdown(
     return "\n".join(lines)
 
 
-def slimming_as_text(report: SlimReport, *, show_all: bool) -> str:
+def slimming_as_text(
+    report: SlimReport, verification: Verification | None, *, show_all: bool
+) -> str:
     """Return what `slimify slim` prints about one wheel."""
     size, new_size = format_size(report.size), format_size(report.new_size)
     lines = [f"{printable(report.wheel.name)} ({size})", ""]
@@ -150,10 +153,30 @@ def slimming_as_text(report: SlimReport, *, show_all: bool) -> str:
         difference = "smaller" if report.savings >= 0 else "larger"
         percent = f"{abs(report.savings_percent):.1f}%"
         lines.append(f"{verb} {new_size}, {percent} {difference}.")
-    if report.output is None:
+    if verification is not None:
+        lines.append(verification_as_text(verification))
+    if verification is not None and not verification.passed:
+        lines.append("Nothing was written, because the smaller wheel may be broken.")
+    elif report.output is None:
         lines.append("This was a dry run, so nothing was written.")
     else:
         lines.append(f"Written to {printable(str(report.output))}")
+    return "\n".join(lines)
+
+
+def verification_as_text(verification: Verification) -> str:
+    """Return what `slimify verify` prints."""
+    lines = [
+        f"{difference.module}: {printable(difference.problem)}"
+        for difference in verification.differences
+    ]
+    if verification.not_importable:
+        names = ", ".join(verification.not_importable)
+        lines += [f"Not compared, because the original can't be imported here: {names}"]
+    compared, different = len(verification.compared), len(verification.differences)
+    result = f"{different} changed" if different else "no differences"
+    modules = f"{compared} module{'' if compared == 1 else 's'}"
+    lines += [f"Compared {modules}: {result}."]
     return "\n".join(lines)
 
 

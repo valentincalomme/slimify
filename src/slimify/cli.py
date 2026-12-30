@@ -38,6 +38,7 @@ from slimify._as_text import (
     printable,
     shorten_list,
     slimming_as_text,
+    verification_as_text,
 )
 from slimify._build import BuildError, build_wheel
 from slimify._config import format_settings
@@ -48,6 +49,7 @@ from slimify.comments import find_comments
 from slimify.dependencies import (
     DependencyError,
     download_wheel,
+    install_dependencies,
     measure_dependencies,
 )
 from slimify.diagnosis import (
@@ -68,7 +70,7 @@ from slimify.settings import (
     load_settings,
 )
 from slimify.slimming import SlimReport, slim_wheel
-from slimify.verification import verify_wheel
+from slimify.verification import Verification, verify_wheel
 
 Result = TypeVar("Result")
 
@@ -207,24 +209,43 @@ def _find_wheels(
 
 
 def _slim(options: argparse.Namespace, settings: Settings) -> int:
-    def slim(wheel: str) -> SlimReport:
-        if options.dry_run:
-            return slim_wheel(wheel, None, settings)
-        directory = Path(wheel).parent
+    def slim(wheel: str) -> tuple[SlimReport, Verification | None]:
+        directory = None if options.dry_run else Path(wheel).parent
         if options.output is not None:
-            if Path(options.output).resolve() == directory.resolve():
+            if Path(options.output).resolve() == Path(wheel).parent.resolve():
                 msg = "the output would replace it, use --in-place if you want that"
                 raise SettingsError(msg)
             directory = Path(options.output)
-        return slim_wheel(wheel, directory, settings)
+        verification = _try_out(wheel, settings) if options.verify else None
+        if verification is not None and not verification.passed:
+            directory = None
+        return slim_wheel(wheel, directory, settings), verification
 
-    reports, code = _for_each_wheel(options.wheels, slim)
+    results, code = _for_each_wheel(options.wheels, slim)
     if options.json:
-        print(json.dumps([slimming_as_dict(report) for report in reports], indent=2))
-    elif reports:
-        texts = [slimming_as_text(report, show_all=options.all) for report in reports]
+        print(json.dumps(list(itertools.starmap(slimming_as_dict, results)), indent=2))
+    elif results:
+        texts = [slimming_as_text(*result, show_all=options.all) for result in results]
         print("\n\n".join(texts))
+    for report, verification in results:
+        if verification is not None and not verification.compared:
+            msg = f"{report.wheel}: nothing could be compared, so it was not written"
+            code = _fail(msg, needs_log=True)
+        elif verification is not None and not verification.passed:
+            code = code or 1
     return code
+
+
+def _try_out(wheel: str, settings: Settings) -> Verification:
+    """Compare a wheel with a smaller copy that only exists for a moment."""
+    with TemporaryDirectory(prefix="slimify-", ignore_cleanup_errors=True) as directory:
+        dependencies = Path(directory, "dependencies")
+        install_dependencies(wheel, dependencies, index_url=settings.index_url)
+        # Slimming the same wheel twice gives the same file, so what is written
+        # afterwards is what was compared here.
+        smaller = Path(directory, "slimmed")
+        slim_wheel(wheel, smaller, settings)
+        return verify_wheel(wheel, smaller / Path(wheel).name, dependencies)
 
 
 def _check(options: argparse.Namespace, settings: Settings) -> int:
@@ -308,20 +329,11 @@ def _check_comments(
 
 def _verify(options: argparse.Namespace, _: Settings) -> int:
     result = verify_wheel(options.before, options.after)
-    for difference in result.differences:
-        print(f"{difference.module}: {printable(difference.problem)}")
-    if result.not_importable:
-        print(
-            f"Not compared, because the original can't be imported here: "
-            f"{', '.join(result.not_importable)}"
-        )
-    compared, different = len(result.compared), len(result.differences)
-    print(f"Compared {compared} module{'' if compared == 1 else 's'}: ", end="")
-    print(f"{different} changed." if different else "no differences.")
-    if not compared:
+    print(verification_as_text(result))
+    if not result.compared:
         msg = "nothing could be compared, are the dependencies installed?"
         return _fail(msg, needs_log=True)
-    return 1 if different else 0
+    return 0 if result.passed else 1
 
 
 def _diagnose(options: argparse.Namespace, settings: Settings) -> int:

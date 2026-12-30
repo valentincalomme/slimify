@@ -1,0 +1,53 @@
+---
+render_macros: true
+---
+
+{# The inputs and their descriptions come from action.yml, so change them there. #}
+
+# Use the GitHub Action
+
+One step makes the wheels that you built smaller, checks them, and writes what they are made of to the summary of the run.
+
+```yaml
+- run: uv build
+- uses: valentincalomme/slimify@v0.1.0rc2
+  with:
+    output: dist
+    verify: true
+```
+
+Build them in any way you like. The action takes the wheels in `dist`, and here it also puts the smaller ones there, in place of the originals. A source distribution next to them stays as it is. With another directory, you keep both.
+
+If something is wrong, the step fails and `output` gets nothing. Then a later step can't publish a wheel that is broken or too large.
+
+## Only check
+
+Without `output`, no wheel changes. The step fails when a wheel holds unnecessary files, or is over [the limit in your settings](limits.md):
+
+```yaml
+- run: uv build
+- uses: valentincalomme/slimify@v0.1.0rc2
+```
+
+## Inputs
+
+All of them are optional.
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+{% for name, input in action_inputs.items() -%}
+| `{{ name }}` | {{ "`" ~ input.default ~ "`" if input.default else "" }} | {{ input.description }} |
+{% endfor %}
+
+An input wins over [the settings of your project](../reference/configuration.md), which the action reads too. So what your computer and GitHub should have in common, such as the comments to remove, is best kept there. For a setting without an input, set its variable under `env`, such as `SLIMIFY_KEEP`.
+
+## Verify
+
+With `verify`, the action imports every module of both wheels, as [`slimify slim --verify`](verify.md#while-you-slim) does. This runs the code of your package.
+
+If you build a wheel for each system, use the action in the job that built it. A wheel for another system, or for another version of Python than `python-version`, can't be imported there, so the step fails.
+
+## Next
+
+- [Slim every release](../start/every-release.md) has complete workflows, up to publishing on PyPI.
+- [Use a private index](private-index.md#in-github-actions) when your dependencies are not on PyPI.

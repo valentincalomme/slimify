@@ -10,7 +10,7 @@ render_macros: true
 - `--in-place` replaces the wheel.
 - `--dry-run` writes nothing, and reports what would change.
 
-You can pass several wheels. A wheel with nothing to remove is copied as it is. You always [get the same result](safety.md#the-same-result-every-time), also when you slim a wheel again.
+Add `--verify` to write a wheel only if [it still works](verify.md#while-you-slim). You can pass several wheels. A wheel with nothing to remove is copied as it is. You always [get the same result](safety.md#the-same-result-every-time), also when you slim a wheel again.
 
 ## Try it first
 
@@ -187,7 +187,7 @@ Some docstrings always stay, because people see them:
 - those of functions with a `command`, `group` or `callback` decorator, which Click and Typer show as help
 - the docstring of a module that uses its own `__doc__`, for example as the description of a command
 
-If other code reads docstrings while running, slimify says so. Compare the wheels in that case:
+If other code reads docstrings while running, slimify says so. Compare the wheels in that case, or slim with `--verify`:
 
 ```console
 --8<-- "tests/usage/verify.console"

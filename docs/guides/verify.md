@@ -10,6 +10,16 @@ render_macros: true
 --8<-- "tests/usage/verify.console"
 ```
 
+## While you slim
+
+`slimify slim --verify` compares each wheel with its smaller copy, and only writes that copy if nothing is different:
+
+```console
+--8<-- "tests/usage/slim_verify.console"
+```
+
+Here you don't have to install anything first. Slimify asks pip for the dependencies of the package, and puts them in a temporary directory. It uses wheels only, because building a package would run its code. [The GitHub Action](action.md) does the same with `verify: true`.
+
 ## On slimify itself
 
 Slimify's own wheel, without its comments and docstrings, against the original:
@@ -18,7 +28,7 @@ Slimify's own wheel, without its comments and docstrings, against the original:
 
 ## What it needs
 
-This runs the code of the package, so its dependencies have to be installed in the same environment as slimify. Modules that can't be imported from the first wheel either are listed, and don't count.
+`slimify verify` runs the code of the package, so its dependencies have to be installed in the same environment as slimify. Modules that can't be imported from the first wheel either are listed, and don't count.
 
 To find out which docstrings or files cause a difference, use [`slimify diagnose`](diagnose.md).
 

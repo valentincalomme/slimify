@@ -14,7 +14,8 @@ def build_parser() -> argparse.ArgumentParser:
         description="Keep Python wheels tidy and small.",
         epilog="A pattern such as `dist/*.whl` works for wheels, also on Windows. The "
         "exit code is 0 when a command succeeds, and 2 when something is wrong, such "
-        "as a file that can't be read. `check` and `verify` use 1 when a wheel fails.",
+        "as a file that can't be read. `check`, `verify` and `slim --verify` use 1 "
+        "when a wheel fails.",
     )
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -115,7 +116,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     slim = commands.add_parser(
         "slim",
-        parents=[code],
+        parents=[code, lookup],
         help="write smaller wheels",
         description="Write smaller copies of wheels, under the same names.",
     )
@@ -210,6 +211,13 @@ def _set_up_slim(parser: argparse.ArgumentParser) -> None:
         "--dry-run",
         action="store_true",
         help="show what would change, without writing anything",
+    )
+    parser.add_argument(
+        "--verify",
+        action="store_true",
+        help="import every module of both wheels first, and only write the smaller one "
+        "if nothing is different; runs the code of the package, with its dependencies "
+        "in a temporary directory",
     )
     _add_output_options(parser)
 

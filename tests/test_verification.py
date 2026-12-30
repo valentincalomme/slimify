@@ -107,6 +107,10 @@ class TestRunningModules:
             assert environment.keys() >= os.environ.keys()
         with subtests.test("no bytecode is written"):
             assert environment["PYTHONDONTWRITEBYTECODE"] == "1"
+        with subtests.test("dependencies come between them"):
+            needed = environment_for(tmp_path, tmp_path / "needed")["PYTHONPATH"]
+            places = [*ours, str(tmp_path / "needed"), "theirs"]
+            assert needed.split(os.pathsep) == places
         monkeypatch.delenv("PYTHONPATH")
         with subtests.test("without packages of the user"):
             environment = environment_for(tmp_path)

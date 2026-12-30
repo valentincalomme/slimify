@@ -54,21 +54,14 @@ The exit code is 0 when all is well, 1 when a wheel fails, and 2 when something 
 
 ## In GitHub Actions
 
-The action checks the wheels that you built. It also writes what they are made of to the summary of the run.
+[The action](action.md) fails when a wheel that you built is over the limit in your settings. It can slim the wheel first.
 
 ```yaml
 - run: uv build
 - uses: valentincalomme/slimify@v0.1.0rc2
 ```
 
-It reads the settings of your project. These inputs are optional:
-
-| Input | Meaning |
-| --- | --- |
-| `wheels` | The wheels to check, `dist/*.whl` by default |
-| `max-size` | The largest size allowed, instead of the one in your settings |
-| `max-total-size` | The same for the wheel and its dependencies together, counted for Python 3.13 on the system of the job |
-| `forbid-comments` | Comments that the wheels may not hold, see [Keep internal notes private](privacy.md#let-slimify-guard-it) |
+It counts dependencies for one version of Python, which you can choose, on the system of the job.
 
 ## Before you push
 

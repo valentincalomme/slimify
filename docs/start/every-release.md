@@ -17,22 +17,21 @@ By default, slimify removes unnecessary files and leaves your code alone. [Choos
 
 ## Check each pull request
 
-This workflow builds the wheel, writes a smaller copy, and tells you if that copy is broken or too large:
+This workflow builds the wheel, and one step with slimify does the rest. It writes a smaller copy, and fails if that copy is broken or too large:
 
 ```yaml title=".github/workflows/ci.yml"
 --8<-- "tests/usage/automate/ci.yml"
 ```
 
-- The original goes to `built` and the small one to `dist`, so they never get mixed up.
-- `uvx` runs slimify without installing it in your project.
-- `slimify verify` imports your package, which needs its dependencies. So here `uv run` adds slimify to the environment of your project.
-- The last step reads `dist`. It also adds a table to the summary of the run, which shows what the wheel is made of.
+- `output` is where the small wheel goes. Here it replaces the original, so `dist` has what you will publish.
+- `verify` [imports every module](../guides/verify.md) of both wheels, and compares them. Your package needs its dependencies for that, so the action installs those in a temporary directory.
+- The limit comes from your settings. The action also adds a table to the summary of the run, which shows what the wheel is made of.
 
 Open a pull request with this file, and look at the summary of its run.
 
 ## Publish the small wheel
 
-The workflow for a release does the same, and then uploads `dist`:
+The workflow for a release has the same step, and then uploads `dist`:
 
 ```yaml title=".github/workflows/release.yml"
 --8<-- "tests/usage/automate/release.yml"
@@ -40,7 +39,7 @@ The workflow for a release does the same, and then uploads `dist`:
 
 It starts when you push a tag such as `v1.2.0`. No password is needed if you tell PyPI once that it can [trust this workflow](https://docs.pypi.org/trusted-publishers/), with the environment `pypi`.
 
-- The source distribution goes to `dist` unchanged. Slimify only changes wheels, and the source should have your tests. If your repository is private, read [what the source distribution gives away](../guides/privacy.md#the-other-ways-out) first.
+- The source distribution stays in `dist` unchanged. Slimify only changes wheels, and the source should have your tests. If your repository is private, read [what the source distribution gives away](../guides/privacy.md#the-other-ways-out) first.
 - Slimming is the last change to the wheel. Tools such as `auditwheel` come before it. Signing comes after it.
 - If a step fails, nothing is published.
 
@@ -61,5 +60,6 @@ If a test fails, [`slimify diagnose`](../guides/diagnose.md) finds out which doc
 
 ## Where to go from here
 
-- [Limit the size](../guides/limits.md) has all inputs of the action, a limit that includes dependencies, and a hook that checks before you push.
+- [Use the GitHub Action](../guides/action.md) has all inputs of the action.
+- [Limit the size](../guides/limits.md) explains a limit that includes dependencies, and a hook that checks before you push.
 - [Make a badge](../guides/badge.md) shows in your README how large your wheel is, and how much smaller slimify made it.

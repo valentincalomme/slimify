@@ -13,7 +13,7 @@ from slimify.settings import load_settings
 from slimify.slimming import slim_wheel
 from slimify.verification import verify_wheel
 from tests.usage.files import prepare
-from tests.usage.test_examples import DOCS, check, run
+from tests.usage.test_examples import DOCS, check
 
 HERE = Path(__file__).parent
 TUTORIAL = HERE / "tutorial"
@@ -62,34 +62,6 @@ def test_first_tutorial(
             actual = check(text, capsys)
         if actual and "UPDATE_EXAMPLES" in os.environ:
             example.write_text(actual, encoding="utf-8", newline="\n")
-
-
-@pytest.mark.parametrize("name", ["ci", "release"])
-def test_workflow_uses_the_small_wheel(
-    name: str,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    """The later steps upload what is in `dist`, so that has to be the small one."""
-    prepare(tmp_path)
-    monkeypatch.chdir(tmp_path)
-    (tmp_path / "dist").rename("built")
-    text = (HERE / "automate" / f"{name}.yml").read_text(encoding="utf-8")
-    slimify = r"run: uv.* slimify(?:==\S+)? ((?:slim|verify) .+)"
-    commands = re.findall(slimify, text)
-    assert len(commands) == 2, "the workflow should slim the wheel and verify it"
-    for command in commands:
-        # The shell fills in the patterns.
-        words = [
-            str(next(tmp_path.glob(word)).relative_to(tmp_path))
-            if "*" in word
-            else word
-            for word in command.split()
-        ]
-        output = run(" ".join(["slimify", *words]).replace("\\", "/"), capsys)
-    assert "no differences" in output, "the last step should be verify"
-    assert "ok" in run("slimify check dist/*.whl", capsys), "`dist` has the large wheel"
 
 
 @pytest.mark.parametrize("name", ["tool", "library", "testing"])

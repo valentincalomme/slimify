@@ -142,7 +142,11 @@ def build_wheel(
 
 
 def build_package(
-    directory: Path, name: str, size: int, requires: Sequence[str] = ()
+    directory: Path,
+    name: str,
+    size: int,
+    requires: Sequence[str] = (),
+    code: str = "",
 ) -> Path:
     """Build a wheel that needs others, with about this many bytes of data."""
     directory.mkdir(parents=True, exist_ok=True)
@@ -155,7 +159,7 @@ def build_package(
         for extra in sorted(set(re.findall(r"extra == '(\w+)'", "\n".join(lines))))
     ]
     with zipfile.ZipFile(wheel, "w") as archive:
-        archive.writestr(f"{name}.py", f"# {'x' * size}")
+        archive.writestr(f"{name}.py", f"{code}\n# {'x' * size}")
         archive.writestr(f"{info}/METADATA", "\n".join(lines))
         archive.writestr(f"{info}/WHEEL", FILES["greetings-1.0.dist-info/WHEEL"])
         archive.writestr(f"{info}/RECORD", "")

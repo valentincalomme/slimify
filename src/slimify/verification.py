@@ -74,20 +74,29 @@ class Verification:
     """Modules that could not be imported from the first wheel either."""
     differences: tuple[Difference, ...]
 
+    @property
+    def passed(self) -> bool:
+        """Whether something was compared, and all of it is the same."""
+        return bool(self.compared) and not self.differences
+
 
 def verify_wheel(
-    before: str | os.PathLike[str], after: str | os.PathLike[str]
+    before: str | os.PathLike[str],
+    after: str | os.PathLike[str],
+    dependencies: str | os.PathLike[str] | None = None,
 ) -> Verification:
     """Import every module that both wheels have, and compare the results.
 
     This runs the code of the package, in the Python environment that slimify runs
-    in. The dependencies of the package have to be installed there.
+    in. The dependencies of the package have to be installed there, or in the
+    directory `dependencies`, see `install_dependencies`.
 
     Raises `InvalidWheelError` if a file is not a wheel, and `OSError` if it can't be
     opened.
     """
     modules = sorted(_modules(before) & _modules(after))
-    old, new = _import_all(before, modules), _import_all(after, modules)
+    old = _import_all(before, modules, dependencies)
+    new = _import_all(after, modules, dependencies)
 
     compared = tuple(m for m in modules if old[m].problem is None)
     problems = {m: compare_outcomes(old[m], new[m]) for m in compared}
@@ -108,10 +117,13 @@ def importable_names(contents: WheelContents) -> set[str]:
     }
 
 
-def environment_for(site: Path) -> dict[str, str]:
+def environment_for(
+    site: Path, dependencies: str | os.PathLike[str] | None = None
+) -> dict[str, str]:
     """Return an environment in which Python finds the unpacked wheel first."""
     roots = [site, *site.glob("*.data/purelib"), *site.glob("*.data/platlib")]
-    paths = [*map(str, roots), os.environ.get("PYTHONPATH", "")]
+    installed = "" if dependencies is None else os.fspath(dependencies)
+    paths = [*map(str, roots), installed, os.environ.get("PYTHONPATH", "")]
     # Python could take bytecode for a module that changed within the same second, and
     # `diagnose` changes them that fast.
     return {
@@ -121,7 +133,11 @@ def environment_for(site: Path) -> dict[str, str]:
     }
 
 
-def import_modules(site: Path, modules: Collection[str]) -> dict[str, Outcome]:
+def import_modules(
+    site: Path,
+    modules: Collection[str],
+    dependencies: str | os.PathLike[str] | None = None,
+) -> dict[str, Outcome]:
     """Import modules of an unpacked wheel, in a new Python process."""
     outcomes: dict[str, Outcome] = {}
     with tempfile.TemporaryDirectory(
@@ -142,7 +158,7 @@ def import_modules(site: Path, modules: Collection[str]) -> dict[str, Outcome]:
                         stdout=subprocess.DEVNULL,
                         stderr=stderr,
                         cwd=site,
-                        env=environment_for(site),
+                        env=environment_for(site, dependencies),
                         timeout=TIMEOUT,
                         check=False,
                     )
@@ -175,14 +191,16 @@ def compare_outcomes(old: Outcome, new: Outcome) -> str | None:
 
 
 def _import_all(
-    wheel: str | os.PathLike[str], modules: Collection[str]
+    wheel: str | os.PathLike[str],
+    modules: Collection[str],
+    dependencies: str | os.PathLike[str] | None,
 ) -> dict[str, Outcome]:
     with tempfile.TemporaryDirectory(
         prefix="slimify-", ignore_cleanup_errors=True
     ) as directory:
         with zipfile.ZipFile(wheel) as archive:
             archive.extractall(directory)
-        return import_modules(Path(directory), modules)
+        return import_modules(Path(directory), modules, dependencies)
 
 
 def _modules(wheel: str | os.PathLike[str]) -> set[str]:

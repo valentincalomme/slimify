@@ -20,6 +20,7 @@ from functools import partial
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
+import yaml
 from pymdownx.superfences import SuperFencesException
 
 from slimify._options import build_parser
@@ -61,6 +62,8 @@ def define_env(env: "MacroEnv") -> None:
     ]
     env.variables["comments"] = tuple(Comments)
     env.variables["docstrings"] = tuple(Docstrings)
+    action = yaml.safe_load((ROOT / "action.yml").read_text(encoding="utf-8"))
+    env.variables["action_inputs"] = action["inputs"]
     env.variables["recipes"] = _find_recipes()
     env.macro(tables)
     env.macro(run_on_itself)

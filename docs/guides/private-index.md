@@ -1,6 +1,6 @@
 # Use a private index
 
-Some commands look up packages: `--package`, `--dependencies` and `--max-total-size`. They ask pip, so if pip already finds your private packages, slimify does too and you can skip this page.
+Some options look up packages: `--package`, `--dependencies`, `--max-total-size` and `slim --verify`. They ask pip, so if pip already finds your private packages, slimify does too and you can skip this page.
 
 ## Set the address
 
@@ -33,7 +33,7 @@ Avoid `--index-url` for an address with a password. Your shell remembers what yo
 
 ## In GitHub Actions
 
-Store the password as a [secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets), and set the variable for the job. [The action](limits.md#in-github-actions) uses it too.
+Store the password as a [secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets), and set the variable for the job. [The action](action.md) uses it too.
 
 ```yaml
 jobs:

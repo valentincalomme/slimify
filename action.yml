@@ -1,21 +1,37 @@
 name: slimify
-description: Show what your Python wheels are made of, and fail when they are untidy or too large.
+description: Make your Python wheels smaller, and fail when they are broken, untidy or too large.
 branding:
   icon: package
   color: green
 
+# Without a value, the last five use the settings of the project
 inputs:
   wheels:
-    description: The wheels to check, as a path or a pattern.
+    description: The wheels, as a path or a pattern.
     default: dist/*.whl
+  output:
+    description: The directory for the smaller wheels. It may be the one that the wheels are in, which replaces them. Without it, the wheels are only checked.
+    default: ""
+  verify:
+    description: Whether to compare the smaller wheels with the originals, by importing every module. This installs what they need in a temporary directory.
+    default: "false"
+  python-version:
+    description: The version of Python that runs slimify, and that imports the modules.
+    default: "3.13"
+  comments:
+    description: Comments to remove, such as directives or all.
+    default: ""
+  docstrings:
+    description: Parts of docstrings to remove, such as sections or private:all.
+    default: ""
   max-size:
-    description: The largest size allowed, such as 500kB or 2MB. Without it, the settings of the project are used.
+    description: The largest size allowed, such as 500kB or 2MB.
     default: ""
   max-total-size:
-    description: The largest size allowed for a wheel and its dependencies together, such as 5MB. Without it, the settings of the project are used.
+    description: The largest size allowed for a wheel and its dependencies together, such as 5MB.
     default: ""
   forbid-comments:
-    description: Comments that the wheels may not hold, such as todos or all. Without it, the settings of the project are used.
+    description: Comments that the wheels may not hold, such as todos or all.
     default: ""
 
 runs:
@@ -24,7 +40,7 @@ runs:
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       id: python
       with:
-        python-version: "3.13"
+        python-version: ${{ inputs.python-version }}
         # Leave the Python of the job as it is.
         update-environment: false
 
@@ -32,6 +48,10 @@ runs:
       env:
         PYTHON: ${{ steps.python.outputs.python-path }}
         WHEELS: ${{ inputs.wheels }}
+        OUTPUT: ${{ inputs.output }}
+        VERIFY: ${{ inputs.verify }}
+        SLIMIFY_COMMENTS: ${{ inputs.comments || env.SLIMIFY_COMMENTS }}
+        SLIMIFY_DOCSTRINGS: ${{ inputs.docstrings || env.SLIMIFY_DOCSTRINGS }}
         SLIMIFY_MAX_SIZE: ${{ inputs.max-size || env.SLIMIFY_MAX_SIZE }}
         SLIMIFY_MAX_TOTAL_SIZE: ${{ inputs.max-total-size || env.SLIMIFY_MAX_TOTAL_SIZE }}
         # Someone who runs a failed job again can ask GitHub for debug logging.
@@ -41,5 +61,22 @@ runs:
       # Slimify has no dependencies, so it runs without being installed.
       run: |
         export PYTHONPATH="$SLIMIFY_ACTION/src" PYTHONUTF8=1
+        case "$VERIFY:$OUTPUT" in
+          false:* | true:?*) ;;
+          true:) echo "::error::verify compares the smaller wheels with the originals, so it needs output too."; exit 2 ;;
+          *) echo "::error::verify has to be true or false."; exit 2 ;;
+        esac
+        if [ -n "$OUTPUT" ]; then
+          # The output gets the wheels at the end, so nothing is there after a failure.
+          slimmed="$(mktemp -d "$RUNNER_TEMP/slimify.XXXXXX")"
+          options=(-o "$slimmed")
+          if [ "$VERIFY" = true ]; then options+=(--verify); fi
+          "$PYTHON" -P -m slimify slim "$WHEELS" "${options[@]}"
+          WHEELS="$slimmed/*.whl"
+        fi
         "$PYTHON" -P -m slimify inspect --markdown "$WHEELS" >> "$GITHUB_STEP_SUMMARY"
         "$PYTHON" -P -m slimify check "$WHEELS"
+        if [ -n "$OUTPUT" ]; then
+          mkdir -p "$OUTPUT"
+          cp -v "$slimmed"/*.whl "$OUTPUT"
+        fi

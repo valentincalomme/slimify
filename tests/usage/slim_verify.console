@@ -1,0 +1,29 @@
+$ slimify slim dist/*.whl -o slimmed --verify
+greetings-1.0-py3-none-any.whl (4.9 kB)
+
+Removed 3 files:
+  greetings/tests/names.csv
+  greetings/tests/test_core.py
+  greetings/tests/__init__.py
+
+Now 2.6 kB, 46.3% smaller.
+Compared 3 modules: no differences.
+Written to slimmed/greetings-1.0-py3-none-any.whl
+
+$ slimify slim shell/*.whl -o slimmed --docstrings all --verify
+greetings-1.0-py3-none-any.whl (5.2 kB)
+
+Removed 3 files:
+  greetings/tests/names.csv
+  greetings/tests/test_core.py
+  greetings/tests/__init__.py
+
+Shortened 3 files by 441 B before compression.
+
+These files read docstrings, so compare the wheels with verify:
+  greetings/shell.py
+
+Would be 2.7 kB, 47.6% smaller.
+greetings.shell: AttributeError: 'NoneType' object has no attribute 'splitlines'
+Compared 4 modules: 1 changed.
+Nothing was written, because the smaller wheel may be broken.

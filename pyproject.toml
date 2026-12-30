@@ -43,6 +43,7 @@ dev = [
 ]
 docs = [
     "lychee-bin >= 0.24.2", # Finds dead links
+    "pyyaml >= 6.0.2", # Reads the inputs of the action
     "zensical >= 0.1.8",
 ]
 lint = [
@@ -141,7 +142,12 @@ optional_value = "none" # A version without rc
 [[tool.bumpversion.files]]
 filename = "src/slimify/__init__.py"
 
-# The version in the examples for the action, the hook and uvx
+# The version in the examples for the action and the hook
+[[tool.bumpversion.files]]
+filename = "docs/guides/action.md"
+search = "v{current_version}"
+replace = "v{new_version}"
+
 [[tool.bumpversion.files]]
 filename = "docs/guides/limits.md"
 search = "v{current_version}"

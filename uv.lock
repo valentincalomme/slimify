@@ -1703,6 +1703,7 @@ dev = [
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "pytest-xdist" },
+    { name = "pyyaml" },
     { name = "ruff" },
     { name = "towncrier" },
     { name = "ty" },
@@ -1710,6 +1711,7 @@ dev = [
 ]
 docs = [
     { name = "lychee-bin" },
+    { name = "pyyaml" },
     { name = "zensical" },
 ]
 lint = [
@@ -1747,6 +1749,7 @@ dev = [
     { name = "pytest", specifier = ">=9.0.0" },
     { name = "pytest-cov", specifier = ">=7.0.0" },
     { name = "pytest-xdist", specifier = ">=3.6.1" },
+    { name = "pyyaml", specifier = ">=6.0.2" },
     { name = "ruff", specifier = ">=0.17.0" },
     { name = "towncrier", specifier = ">=25.8.0" },
     { name = "ty", specifier = ">=1.5.0" },
@@ -1754,6 +1757,7 @@ dev = [
 ]
 docs = [
     { name = "lychee-bin", specifier = ">=0.24.2" },
+    { name = "pyyaml", specifier = ">=6.0.2" },
     { name = "zensical", specifier = ">=0.1.8" },
 ]
 lint = [

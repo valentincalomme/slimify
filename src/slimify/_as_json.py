@@ -16,6 +16,7 @@ from slimify.diagnosis import Diagnosis, Need
 from slimify.inspection import Report
 from slimify.makeup import Makeup
 from slimify.slimming import COMMENTS, Item, SlimReport
+from slimify.verification import Verification
 
 
 class _Dataclass(Protocol):
@@ -45,9 +46,14 @@ def inspection_as_dict(
     return result
 
 
-def slimming_as_dict(report: SlimReport) -> dict[str, object]:
+def slimming_as_dict(
+    report: SlimReport, verification: Verification | None
+) -> dict[str, object]:
     """Return what `slimify slim` did with one wheel."""
-    return _as_dict(report)
+    result = _as_dict(report)
+    if verification is not None:
+        result["verification"] = _as_dict(verification)
+    return result
 
 
 def diagnosis_as_dict(diagnosis: Diagnosis) -> dict[str, object]:

@@ -7,7 +7,7 @@ import pytest
 
 from slimify.cli import main
 from tests.cli.conftest import Slimify
-from tests.demo import build_wheel
+from tests.demo import build_package, build_wheel
 
 
 class TestSlim:
@@ -77,3 +77,61 @@ class TestSlim:
         with subtests.test("a module that reads docstrings"):
             message = "compare the wheels with verify:\n  greetings/odd.py"
             assert message in result.out
+
+
+@pytest.mark.usefixtures("index")
+class TestSlimVerify:
+    """`slimify slim --verify` only writes a wheel that still works."""
+
+    def test_writes_a_wheel_that_works(self, wheel: Path, slimify: Slimify) -> None:
+        """The report says that both wheels were compared."""
+        result = slimify("slim", wheel, "-o", "out", "--verify")
+        assert result.code == 0
+        assert "Compared 3 modules: no differences.\nWritten to" in result.out
+        assert Path("out", wheel.name).exists(), "no wheel was written"
+
+    def test_finds_the_dependencies(
+        self, tmp_path: Path, index: Path, slimify: Slimify
+    ) -> None:
+        """Without them, the module could not be imported from either wheel."""
+        build_package(index, "needed", 10)
+        app = build_package(
+            tmp_path, "app", 10, ["needed"], code="import needed  # noqa"
+        )
+        out = tmp_path / "out"
+        result = slimify("slim", app, "-o", out, "--verify", "--comments", "all")
+        assert result.code == 0, result.err
+        assert "Compared 1 module: no differences." in result.out
+
+    def test_leaves_a_wheel_alone_that_would_break(
+        self, tmp_path: Path, slimify: Slimify, subtests: pytest.Subtests
+    ) -> None:
+        """Replacing the original would lose the only one that works."""
+        code = "def f():\n    'Help.'\n\n\nHELP = f.__doc__.upper()\n"
+        wheel = build_wheel(tmp_path, {"greetings/shell.py": code})
+        before = wheel.read_bytes()
+        command = ("slim", wheel, "--in-place", "--verify", "--docstrings", "all")
+        with subtests.test("report"):
+            result = slimify(*command)
+            assert result.code == 1
+            assert "greetings.shell: AttributeError" in result.out
+            assert "Nothing was written" in result.out
+        with subtests.test("JSON"):
+            result = slimify(*command, "--json")
+            [report] = json.loads(result.out)
+            assert result.code == 1
+            assert report["output"] is None
+            [difference] = report["verification"]["differences"]
+            assert difference["module"] == "greetings.shell"
+        with subtests.test("the original"):
+            assert wheel.read_bytes() == before, "the wheel was replaced"
+
+    def test_does_not_trust_what_it_could_not_compare(
+        self, tmp_path: Path, slimify: Slimify
+    ) -> None:
+        """No differences would sound as if the wheel works."""
+        app = build_package(tmp_path, "app", 10, code="import not_there")
+        result = slimify("slim", app, "-o", tmp_path / "out", "--verify")
+        assert result.code == 2
+        assert "nothing could be compared, so it was not written" in result.err
+        assert not (tmp_path / "out").exists()

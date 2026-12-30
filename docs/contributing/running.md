@@ -10,6 +10,8 @@ A module can end the whole process, for example with `os._exit` or a crash in co
 
 Modules that can't be imported from the first wheel either don't count. Often they need something that isn't installed.
 
+`slimify slim --verify` installs what is needed first. pip says what that is, and installs it in a temporary directory with `--target`, which comes after the unpacked wheel in `PYTHONPATH`. The package itself is left out. Otherwise Python could find a file there that is missing in the smaller wheel. The comparison uses a smaller copy that is thrown away. What gets written is made again, and it is the same because [slimming always gives the same result](../guides/safety.md#the-same-result-every-time).
+
 ## Find what is needed
 
 `diagnose_wheel` removes everything that the settings ask for. If the package still works, it is done. If not, something has to stay, and trying all docstrings one by one would take far too long.

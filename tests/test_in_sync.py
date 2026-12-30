@@ -100,13 +100,23 @@ def test_the_readme_shows_the_example(name: str) -> None:
     )
 
 
-def test_the_inputs_of_the_action_are_explained() -> None:
-    """The page about limits has a table with them."""
-    inputs, _, steps = read("action.yml").partition("\nruns:")
+@pytest.mark.parametrize(
+    "path",
+    [
+        "docs/guides/action.md",
+        "tests/usage/automate/ci.yml",
+        "tests/usage/automate/release.yml",
+    ],
+)
+def test_the_examples_use_inputs_of_the_action(path: str) -> None:
+    """GitHub only warns about an input that doesn't exist, and goes on without it."""
+    inputs, _, _ = read("action.yml").partition("\nruns:")
     names = re.findall(r"^  ([\w-]+):$", inputs, flags=re.MULTILINE)
-    assert table("docs/guides/limits.md", "Input") == names
-    [version] = re.findall(r'python-version: "([^"]+)"', steps)
-    assert f"counted for Python {version} " in read("docs/guides/limits.md")
+    step = r"uses: valentincalomme/slimify@.+\n +with:\n((?: +[\w-]+: .+\n)+)"
+    steps = re.findall(step, read(path))
+    assert steps, f"{path} has no step with inputs"
+    used = {name for text in steps for name in re.findall(r"([\w-]+): ", text)}
+    assert used - set(names) == set()
 
 
 def test_every_category_of_files_is_explained() -> None:

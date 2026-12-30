@@ -71,7 +71,7 @@ A dry run does the same, and leaves out the move. That is why its numbers are ex
 
 **A failure leaves nothing behind.** The original is replaced in one step or not at all.
 
-**Reading never runs the package.** `inspect`, `slim`, `check` and `badge` only parse code. `verify` and `diagnose` do run it, and their pages say so. `--build` runs the build of your own project.
+**Reading never runs the package.** `inspect`, `slim`, `check` and `badge` only parse code. `verify`, `diagnose` and `slim --verify` do run it, and their pages say so. `--build` runs the build of your own project.
 
 **Paths in a wheel always use slashes.** They are a `PurePosixPath` or text, also on Windows. Only files on the disk are a `Path`.
 

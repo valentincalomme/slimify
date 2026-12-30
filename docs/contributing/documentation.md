@@ -17,7 +17,7 @@ What slimify prints or writes is never copied into a page, because a copy gets o
 | `.console` | Run each command that starts with `$`, and compare the output |
 | `.toml` | Load it as settings, or build with it |
 | `.txt` in `code/` | Compare it with what slimify makes of `original.txt` |
-| `.yml` | Run the commands for slimify in it |
+| `.yml` | Check that the action has the inputs in it |
 | Python between `[start:name]` and `[end:name]` | Run it as part of a test |
 
 Sizes may differ by 5% or a few bytes, because the library that compresses differs between systems.
@@ -69,6 +69,8 @@ The texts are Markdown in the reference and plain text in the terminal. Put valu
 Both pages are templates for the layout, and `docs/commands.py` hands them the parser. Zensical fills them in with [macros](https://zensical.org/docs/compatibility/mkdocs/plugins/), which are only on for pages that ask for them. On GitHub you only see the templates. `just serve-docs` shows a change in `_options.py` after a restart.
 
 The table of commands in [Set up the project](setup.md#commands) comes from the comments in the `justfile` in the same way.
+
+The table with inputs of [the GitHub Action](../guides/action.md#inputs) comes from `action.yml`, also in this way.
 
 ## Tests that guard the documentation
 

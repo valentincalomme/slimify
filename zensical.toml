@@ -21,6 +21,7 @@ nav = [
       { "Slim a wheel" = "guides/slimming.md" },
       { "Choose your settings" = "guides/profiles.md" },
       { "Keep internal notes private" = "guides/privacy.md" },
+      { "Use the GitHub Action" = "guides/action.md" },
       { "Use any build backend" = "guides/backends.md" },
     ] },
     { "Keep an eye on the size" = [

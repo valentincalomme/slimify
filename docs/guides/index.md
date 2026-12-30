@@ -18,6 +18,10 @@ Each guide answers one question. If slimify is new to you, [get started](../star
 
     What a wheel can give away about you, and what slimify can and can't do about it.
 
+- **[Use the GitHub Action](action.md)**
+
+    Slim, compare and check your wheels in one step.
+
 - **[Use any build backend](backends.md)**
 
     How backends differ, and how to leave tests out from the start.
