@@ -3,7 +3,6 @@
 import ast
 import errno
 import zipfile
-from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -21,296 +20,357 @@ def flagged(wheel: Path) -> dict[str, Category]:
     return {file.path: file.category for file in inspect_wheel(wheel).flagged}
 
 
-@pytest.mark.parametrize(
-    ("path", "category"),
-    [
-        ("tests/test_core.py", Category.TESTS),
-        ("demo/tests/__init__.py", Category.TESTS),
-        ("demo/tests/data/input.json", Category.TESTS),
-        ("demo/tests/setup.py", Category.TESTS),
-        ("demo/test_core.py", Category.TESTS),
-        ("demo/core_test.py", Category.TESTS),
-        ("demo/conftest.py", Category.TESTS),
-        ("demo-1.0.data/purelib/demo/tests/test_core.py", Category.TESTS),
-        ("docs/index.md", Category.DOCS),
-        ("demo/examples/first.py", Category.DOCS),
-        ("demo/README.md", Category.DOCS),
-        ("demo/_fast.pyx", Category.SOURCES),
-        ("demo/__pycache__/core.cpython-312.pyc", Category.BYTECODE),
-        ("demo/core.pyc", Category.BYTECODE),
-        ("demo/.DS_Store", Category.LEFTOVERS),
-        (".github/workflows/ci.yml", Category.LEFTOVERS),
-        ("setup.py", Category.LEFTOVERS),
-        ("demo/Cargo.toml", Category.LEFTOVERS),
-        ("demo/hatch_build.py", Category.LEFTOVERS),
-        ("demo/uv.lock", Category.LEFTOVERS),
-    ],
-)
-def test_flags_unnecessary_files(
-    make_wheel: MakeWheel, path: str, category: Category
-) -> None:
-    """Each kind of unnecessary file is recognised, and nothing else is flagged."""
-    assert flagged(make_wheel({**CORE, path: TEST})) == {path: category}
+class TestUnnecessaryFiles:
+    """Files that nobody needs after installing are flagged by their path."""
 
-
-@pytest.mark.parametrize(
-    "path",
-    [
-        "demo/py.typed",
-        "demo/core.pyi",
-        "demo/cmake/CMakeLists.txt",
-        "demo/data.json",
-        "demo/testing.py",
-        "demo/test_data.py",
-        "demo/_fast.pxd",
-        "demo/include/demo.h",
-        "demo/include/demo_api.c",
-        "demo/sourceless.pyc",
-        "demo/LICENSE",
-        "demo-1.0.dist-info/licenses/docs/README.md",
-        "demo-1.0.data/scripts/setup.py",
-        "demo-1.0.data/data/share/doc/README.md",
-    ],
-)
-def test_leaves_other_files_alone(make_wheel: MakeWheel, path: str) -> None:
-    """Files that may be needed are not flagged."""
-    assert flagged(make_wheel({**CORE, path: "x = 1"})) == {}
-
-
-@pytest.mark.parametrize(
-    "statement",
-    [
-        "import demo.tests.helper",
-        "from demo.tests import helper",
-        "from demo.tests.helper import x",
-        "from .tests.helper import x",
-        "from .tests import helper",
-        "def run():\n    from . import tests\n    from .tests import helper",
-        "RUNNER = 'demo.tests.helper.Runner'",
-    ],
-)
-def test_keeps_tests_that_the_package_uses(
-    make_wheel: MakeWheel, statement: str
-) -> None:
-    """Imports are followed, with what is imported from there and its data."""
-    wheel = make_wheel(
-        {
-            **CORE,
-            "demo/core.py": statement,
-            "demo/tests/__init__.py": "",
-            "demo/tests/helper.py": "from . import deeper",
-            "demo/tests/deeper.py": "",
-            "demo/tests/data.json": "",
-            "demo/tests/test_core.py": TEST,
-        }
+    @pytest.mark.parametrize(
+        ("path", "category"),
+        [
+            ("tests/test_core.py", Category.TESTS),
+            ("demo/tests/__init__.py", Category.TESTS),
+            ("demo/tests/data/input.json", Category.TESTS),
+            ("demo/tests/setup.py", Category.TESTS),
+            ("demo/test_core.py", Category.TESTS),
+            ("demo/core_test.py", Category.TESTS),
+            ("demo/conftest.py", Category.TESTS),
+            ("demo-1.0.data/purelib/demo/tests/test_core.py", Category.TESTS),
+            ("docs/index.md", Category.DOCS),
+            ("demo/examples/first.py", Category.DOCS),
+            ("demo/README.md", Category.DOCS),
+            ("demo/_fast.pyx", Category.SOURCES),
+            ("demo/__pycache__/core.cpython-312.pyc", Category.BYTECODE),
+            ("demo/core.pyc", Category.BYTECODE),
+            ("demo/.DS_Store", Category.LEFTOVERS),
+            (".github/workflows/ci.yml", Category.LEFTOVERS),
+            ("setup.py", Category.LEFTOVERS),
+            ("demo/Cargo.toml", Category.LEFTOVERS),
+            ("demo/hatch_build.py", Category.LEFTOVERS),
+            ("demo/uv.lock", Category.LEFTOVERS),
+        ],
     )
-    report = inspect_wheel(wheel)
-    assert [file.path for file in report.flagged] == ["demo/tests/test_core.py"]
-    assert report.in_use == (
-        "demo/tests/__init__.py",
-        "demo/tests/data.json",
-        "demo/tests/deeper.py",
-        "demo/tests/helper.py",
+    def test_are_flagged_with_their_category(
+        self, make_wheel: MakeWheel, path: str, category: Category
+    ) -> None:
+        """The category tells the user why, and nothing else is flagged."""
+        assert flagged(make_wheel({**CORE, path: TEST})) == {path: category}
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "demo/py.typed",
+            "demo/core.pyi",
+            "demo/cmake/CMakeLists.txt",
+            "demo/data.json",
+            "demo/testing.py",
+            "demo/test_data.py",
+            "demo/_fast.pxd",
+            "demo/include/demo.h",
+            "demo/include/demo_api.c",
+            "demo/sourceless.pyc",
+            "demo/LICENSE",
+            "demo-1.0.dist-info/licenses/docs/README.md",
+            "demo-1.0.data/scripts/setup.py",
+            "demo-1.0.data/data/share/doc/README.md",
+        ],
     )
+    def test_do_not_include_files_that_may_be_needed(
+        self, make_wheel: MakeWheel, path: str
+    ) -> None:
+        """When in doubt, a file stays."""
+        assert flagged(make_wheel({**CORE, path: "x = 1"})) == {}
 
-
-def test_data_of_unused_tests_is_flagged(make_wheel: MakeWheel) -> None:
-    """That the package around the tests is in use does not matter."""
-    wheel = make_wheel(
-        {
-            **CORE,
-            "demo/core.py": "import demo\nWORD = 'tests'",
-            "demo/tests/__init__.py": "",
-            "demo/tests/data.json": "",
-        }
-    )
-    assert len(flagged(wheel)) == 2
-
-
-def test_keeps_modules_of_entry_points(make_wheel: MakeWheel) -> None:
-    """Commands and plugins are loaded by name, from outside the package."""
-    wheel = make_wheel(
-        {
-            **CORE,
-            "demo/examples/first.py": "",
-            "demo-1.0.dist-info/entry_points.txt": (
-                "[console_scripts]\ndemo = demo.examples.first:main [extra]\n"
+    @pytest.mark.parametrize(
+        ("code", "is_test"),
+        [
+            pytest.param("async def test_run(): ...", True, id="function"),
+            pytest.param("class TestRun: ...", True, id="Test in front"),
+            pytest.param("class RunTest: ...", True, id="Test at the end"),
+            pytest.param("class RunTests: ...", True, id="Tests at the end"),
+            pytest.param("def run_test(): ...", False, id="test at the end"),
+            pytest.param(
+                "class Run:\n    def test_run(self): ...", False, id="method elsewhere"
             ),
+            pytest.param("test_run = 1", False, id="variable"),
+        ],
+    )
+    def test_need_tests_inside_if_only_the_name_says_so(
+        self, make_wheel: MakeWheel, code: str, *, is_test: bool
+    ) -> None:
+        """Only what pytest or unittest would run counts, since names can mislead."""
+        was_flagged = bool(flagged(make_wheel({**CORE, "demo/test_run.py": code})))
+        assert was_flagged == is_test, (
+            f"it was {'flagged' if was_flagged else 'not flagged'} with {code!r} in it"
+        )
+
+
+class TestFilesInUse:
+    """A file stays if the package refers to it, whatever its name is."""
+
+    @pytest.mark.parametrize(
+        "statement",
+        [
+            "import demo.tests.helper",
+            "from demo.tests import helper",
+            "from demo.tests.helper import x",
+            "from .tests.helper import x",
+            "from .tests import helper",
+            pytest.param(
+                "def run():\n    from . import tests\n    from .tests import helper",
+                id="inside a function",
+            ),
+            "RUNNER = 'demo.tests.helper.Runner'",
+        ],
+    )
+    def test_imported_tests_stay_with_what_they_need(
+        self, make_wheel: MakeWheel, statement: str, subtests: pytest.Subtests
+    ) -> None:
+        """Imports are followed, with what is imported from there and its data."""
+        wheel = make_wheel(
+            {
+                **CORE,
+                "demo/core.py": statement,
+                "demo/tests/__init__.py": "",
+                "demo/tests/helper.py": "from . import deeper",
+                "demo/tests/deeper.py": "",
+                "demo/tests/data.json": "",
+                "demo/tests/test_core.py": TEST,
+            }
+        )
+        report = inspect_wheel(wheel)
+        with subtests.test("the other tests are flagged"):
+            assert [file.path for file in report.flagged] == ["demo/tests/test_core.py"]
+        with subtests.test("the report names what is in use"):
+            assert report.in_use == (
+                "demo/tests/__init__.py",
+                "demo/tests/data.json",
+                "demo/tests/deeper.py",
+                "demo/tests/helper.py",
+            )
+
+    def test_data_of_unused_tests_is_flagged(self, make_wheel: MakeWheel) -> None:
+        """That the package around the tests is in use does not matter."""
+        wheel = make_wheel(
+            {
+                **CORE,
+                "demo/core.py": "import demo\nWORD = 'tests'",
+                "demo/tests/__init__.py": "",
+                "demo/tests/data.json": "",
+            }
+        )
+        assert flagged(wheel).keys() == {
+            "demo/tests/__init__.py",
+            "demo/tests/data.json",
         }
+
+    def test_imported_docs_package_stays_whole(self, make_wheel: MakeWheel) -> None:
+        """A package that happens to be called docs can be part of the public API."""
+        wheel = make_wheel(
+            {
+                **CORE,
+                "demo/core.py": "import demo.docs",
+                "demo/docs/__init__.py": "",
+                "demo/docs/public.py": "",
+            }
+        )
+        assert flagged(wheel) == {}
+
+    @pytest.mark.parametrize(
+        ("code", "path"),
+        [
+            ("OPEN = root / 'examples' / name", "demo/examples/first.rst"),
+            ("OPEN = 'examples/first.rst'", "demo/examples/first.rst"),
+            ("OPEN = 'template.c'", "demo/template.c"),
+            ("OPEN = 'setup.cfg'", "demo/setup.cfg"),
+        ],
     )
-    assert flagged(wheel) == {}
+    def test_files_that_are_opened_by_name_stay(
+        self, make_wheel: MakeWheel, code: str, path: str, subtests: pytest.Subtests
+    ) -> None:
+        """A file whose name is in a string may be opened at runtime."""
+        report = inspect_wheel(make_wheel({**CORE, "demo/core.py": code, path: ""}))
+        with subtests.test("it is not flagged"):
+            assert report.flagged == ()
+        with subtests.test("the report names it"):
+            assert report.in_use == (path,)
+
+    def test_one_opened_source_keeps_the_others(self, make_wheel: MakeWheel) -> None:
+        """A package that opens one of its sources likely opens the others too."""
+        wheel = make_wheel(
+            {
+                **CORE,
+                "demo/core.py": "OPEN = 'one.c'",
+                "demo/one.c": "",
+                "demo/two.c": "",
+            }
+        )
+        assert flagged(wheel) == {}
+
+    def test_survives_code_that_does_not_parse(self, make_wheel: MakeWheel) -> None:
+        """Python 2 code and templates are common in wheels."""
+        wheel = make_wheel(
+            {
+                **CORE,
+                "demo/old.py": "print 'hello'",
+                "demo/test_old.py": "print 'hello'",
+                "demo/tests/test_core.py": TEST,
+            }
+        )
+        assert flagged(wheel) == {"demo/tests/test_core.py": Category.TESTS}
 
 
-def test_reads_all_entry_points(make_wheel: MakeWheel) -> None:
-    """Odd ones count too: signs, names that come back, and a second file."""
-    first = (
-        "[one]\nx = tests.a:main\nx = tests.a:other\npercent = %(b)s\n"
-        "y:z = tests.b\n[two]\n\xff = tests.c:x\n"
+class TestEntryPoints:
+    """Commands and plugins are loaded by name, from outside the package."""
+
+    def test_their_modules_stay(self, make_wheel: MakeWheel) -> None:
+        """Commands and plugins are loaded by name, from outside the package."""
+        wheel = make_wheel(
+            {
+                **CORE,
+                "demo/examples/first.py": "",
+                "demo-1.0.dist-info/entry_points.txt": (
+                    "[console_scripts]\ndemo = demo.examples.first:main [extra]\n"
+                ),
+            }
+        )
+        assert flagged(wheel) == {}
+
+    def test_odd_ones_count_too(self, make_wheel: MakeWheel) -> None:
+        """Odd ones count too: signs, names that come back, and a second file."""
+        first = (
+            "[one]\nx = tests.a:main\nx = tests.a:other\npercent = %(b)s\n"
+            "y:z = tests.b\n[two]\n\xff = tests.c:x\n"
+        )
+        wheel = make_wheel(
+            {
+                **{f"tests/{letter}.py": "" for letter in "abcde"},
+                "a-1.0.dist-info/entry_points.txt": "broken",
+                "b-1.0.dist-info/entry_points.txt": first,
+                "c-1.0.dist-info/entry_points.txt": "[three]\nx = tests.d",
+            }
+        )
+        assert flagged(wheel) == {"tests/e.py": Category.TESTS}
+
+    def test_a_broken_file_names_no_modules(self, make_wheel: MakeWheel) -> None:
+        """A file that can't be read names no modules."""
+        wheel = make_wheel(
+            {
+                **CORE,
+                "demo/examples/first.py": "",
+                "demo-1.0.dist-info/entry_points.txt": "a = demo.examples.first:run",
+            }
+        )
+        assert flagged(wheel) == {"demo/examples/first.py": Category.DOCS}
+
+
+class TestReferences:
+    """Modules are found in imports, and in strings that look like one."""
+
+    @pytest.mark.parametrize(
+        ("statement", "package", "expected"),
+        [
+            pytest.param(
+                "from . import x",
+                "a.b.c",
+                {"a.b.c", "a.b.c.x"},
+                id="from the same package",
+            ),
+            pytest.param(
+                "from .. import x",
+                "a.b.c",
+                {"a.b", "a.b.x"},
+                id="from the package above",
+            ),
+            pytest.param(
+                "from ...d import x",
+                "a.b.c",
+                {"a.d", "a.d.x"},
+                id="from another package",
+            ),
+            pytest.param("import x.y", "a", {"x.y"}, id="absolute"),
+            pytest.param(f"x = 'a.{'b' * 198}'", "a", {f"a.{'b' * 198}"}, id="string"),
+            pytest.param(f"x = 'a.{'b' * 199}'", "a", set(), id="string is too long"),
+        ],
     )
-    wheel = make_wheel(
-        {
-            **{f"tests/{letter}.py": "" for letter in "abcde"},
-            "a-1.0.dist-info/entry_points.txt": "broken",
-            "b-1.0.dist-info/entry_points.txt": first,
-            "c-1.0.dist-info/entry_points.txt": "[three]\nx = tests.d",
-        }
+    def test_name_the_modules_that_code_refers_to(
+        self, statement: str, package: str, expected: set[str]
+    ) -> None:
+        """Relative imports start from the package, and long strings are no names."""
+        assert find_references(ast.parse(statement), package).modules == expected
+
+
+class TestSavings:
+    """The report says what removing the files is worth."""
+
+    def test_match_a_wheel_without_the_files(
+        self, make_wheel: MakeWheel, subtests: pytest.Subtests
+    ) -> None:
+        """The estimate equals the difference with a wheel that never had the files."""
+        extra = {"demo/tests/__init__.py": "", "demo/tests/test_core.py": TEST * 100}
+        small = make_wheel(CORE).stat().st_size
+        report = inspect_wheel(make_wheel({**CORE, **extra}))
+        with subtests.test("bytes"):
+            assert report.savings == report.size - small
+        with subtests.test("percentage"):
+            percent = 100 * report.savings / report.size
+            assert report.savings_percent == pytest.approx(percent)
+
+
+class TestUnreadableWheels:
+    """A file that can't be read as a wheel gives a clear error."""
+
+    def test_rejects_a_file_that_is_not_a_zip(self, tmp_path: Path) -> None:
+        """A wheel is a zip file with another name."""
+        path = tmp_path / "demo.whl"
+        path.write_text("not a zip")
+        with pytest.raises(InvalidWheelError, match="not a zip file"):
+            inspect_wheel(path)
+
+    def test_rejects_a_zip_without_metadata(self, tmp_path: Path) -> None:
+        """Another zip file could be anything, so its files are not judged."""
+        path = tmp_path / "demo.whl"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("demo/__init__.py", "")
+        with pytest.raises(InvalidWheelError, match=r"no \.dist-info directory"):
+            inspect_wheel(path)
+
+    def test_rejects_files_without_a_name(self, make_wheel: MakeWheel) -> None:
+        """There is no place where such a file could be installed."""
+        with pytest.raises(InvalidWheelError, match="a file without a name"):
+            inspect_wheel(make_wheel({".": ""}))
+
+    @pytest.mark.parametrize(
+        ("code", "error", "message"),
+        [
+            pytest.param(
+                errno.EINVAL,
+                InvalidWheelError,
+                r"not a readable wheel: .*reason",
+                id="the wheel points before its start",
+            ),
+            pytest.param(errno.EIO, OSError, "reason", id="the disk fails"),
+        ],
     )
-    assert flagged(wheel) == {"tests/e.py": Category.TESTS}
+    def test_blames_the_wheel_only_if_it_is_to_blame(
+        self,
+        make_wheel: MakeWheel,
+        monkeypatch: pytest.MonkeyPatch,
+        code: int,
+        error: type[Exception],
+        message: str,
+    ) -> None:
+        """The system gives the same type of error for both, with another number."""
+        wheel = make_wheel({**CORE, "demo/tests/test_core.py": TEST})
 
-
-@pytest.mark.parametrize(
-    ("statement", "package", "expected"),
-    [
-        ("from . import x", "a.b.c", {"a.b.c", "a.b.c.x"}),
-        ("from .. import x", "a.b.c", {"a.b", "a.b.x"}),
-        ("from ...d import x", "a.b.c", {"a.d", "a.d.x"}),
-        ("import x.y", "a", {"x.y"}),
-        (f"x = 'a.{'b' * 198}'", "a", {f"a.{'b' * 198}"}),
-        (f"x = 'a.{'b' * 199}'", "a", set()),
-    ],
-)
-def test_references(statement: str, package: str, expected: set[str]) -> None:
-    """Relative imports start from the package, and long strings are no names."""
-    assert find_references(ast.parse(statement), package).modules == expected
-
-
-def test_ignores_broken_entry_points(make_wheel: MakeWheel) -> None:
-    """A file that can't be read names no modules."""
-    wheel = make_wheel(
-        {
-            **CORE,
-            "demo/examples/first.py": "",
-            "demo-1.0.dist-info/entry_points.txt": "demo = demo.examples.first:main",
-        }
-    )
-    assert flagged(wheel) == {"demo/examples/first.py": Category.DOCS}
-
-
-@pytest.mark.parametrize(
-    ("code", "path"),
-    [
-        ("OPEN = root / 'examples' / name", "demo/examples/first.rst"),
-        ("OPEN = 'examples/first.rst'", "demo/examples/first.rst"),
-        ("OPEN = 'template.c'", "demo/template.c"),
-        ("OPEN = 'setup.cfg'", "demo/setup.cfg"),
-    ],
-)
-def test_keeps_files_that_are_opened_by_name(
-    make_wheel: MakeWheel, code: str, path: str
-) -> None:
-    """A file whose name is in a string may be opened at runtime."""
-    report = inspect_wheel(make_wheel({**CORE, "demo/core.py": code, path: ""}))
-    assert report.flagged == ()
-    assert report.in_use == (path,)
-
-
-def test_keeps_docs_package_whole_when_in_use(make_wheel: MakeWheel) -> None:
-    """A package that happens to be called docs can be part of the public API."""
-    wheel = make_wheel(
-        {
-            **CORE,
-            "demo/core.py": "import demo.docs",
-            "demo/docs/__init__.py": "",
-            "demo/docs/public.py": "",
-        }
-    )
-    assert flagged(wheel) == {}
-
-
-def test_keeps_all_sources_of_a_compiler(make_wheel: MakeWheel) -> None:
-    """A package that opens one of its sources likely opens the others too."""
-    wheel = make_wheel(
-        {
-            **CORE,
-            "demo/core.py": "OPEN = 'one.c'",
-            "demo/one.c": "",
-            "demo/two.c": "",
-        }
-    )
-    assert flagged(wheel) == {}
-
-
-@pytest.mark.parametrize(
-    ("code", "is_test"),
-    [
-        ("async def test_run(): ...", True),
-        ("class TestRun: ...", True),
-        ("class RunTest: ...", True),
-        ("class RunTests: ...", True),
-        ("def run_test(): ...", False),
-        ("class Run:\n    def test_run(self): ...", False),
-        ("test_run = 1", False),
-    ],
-)
-def test_needs_tests_in_a_file_with_such_a_name(
-    make_wheel: MakeWheel, code: str, *, is_test: bool
-) -> None:
-    """Only what pytest or unittest would run counts, since the name can be a chance."""
-    assert bool(flagged(make_wheel({**CORE, "demo/test_run.py": code}))) == is_test
-
-
-def test_survives_code_that_does_not_parse(make_wheel: MakeWheel) -> None:
-    """Python 2 code and templates are common in wheels."""
-    wheel = make_wheel(
-        {
-            **CORE,
-            "demo/old.py": "print 'hello'",
-            "demo/test_old.py": "print 'hello'",
-            "demo/tests/test_core.py": TEST,
-        }
-    )
-    assert flagged(wheel) == {"demo/tests/test_core.py": Category.TESTS}
-
-
-def test_savings_match_a_wheel_without_the_files(make_wheel: MakeWheel) -> None:
-    """The estimate equals the difference with a wheel that never had the files."""
-    extra = {"demo/tests/__init__.py": "", "demo/tests/test_core.py": TEST * 100}
-    small = make_wheel(CORE).stat().st_size
-    report = inspect_wheel(make_wheel({**CORE, **extra}))
-    assert report.savings == report.size - small
-    assert report.savings_percent == pytest.approx(100 * report.savings / report.size)
-
-
-def test_rejects_other_files(tmp_path: Path) -> None:
-    """Files that are not wheels give a clear error."""
-    path = tmp_path / "demo.whl"
-    path.write_text("not a zip")
-    with pytest.raises(InvalidWheelError, match="not a zip file"):
-        inspect_wheel(path)
-
-    with zipfile.ZipFile(path, "w") as archive:
-        archive.writestr("demo/__init__.py", "")
-    with pytest.raises(InvalidWheelError, match=r"no \.dist-info directory"):
-        inspect_wheel(path)
-
-
-def test_rejects_files_without_a_name(make_wheel: MakeWheel) -> None:
-    """There is no place where such a file could be installed."""
-    with pytest.raises(InvalidWheelError, match="a file without a name"):
-        inspect_wheel(make_wheel({".": ""}))
-
-
-@pytest.mark.parametrize("path", ["demo-1.0.data", "demo-1.0.data/purelib"])
-def test_data_directory_can_be_a_file(make_wheel: MakeWheel, path: str) -> None:
-    """It is odd, but it is not a reason to stop."""
-    assert flagged(make_wheel({path: ""})) == {}
-
-
-def test_rejects_wheels_that_point_nowhere(
-    make_wheel: MakeWheel, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The system refuses to read before the start of a file, but blame the wheel."""
-    wheel = make_wheel({**CORE, "demo/tests/test_core.py": TEST})
-
-    def fail(code: int) -> Callable[..., bytes]:
         def read(*_: object) -> bytes:
             raise OSError(code, "reason")
 
-        return read
+        monkeypatch.setattr(zipfile.ZipFile, "read", read)
+        with pytest.raises(error, match=message):
+            inspect_wheel(wheel)
 
-    monkeypatch.setattr(zipfile.ZipFile, "read", fail(errno.EINVAL))
-    with pytest.raises(InvalidWheelError, match=r"not a readable wheel: .*reason"):
-        inspect_wheel(wheel)
-    monkeypatch.setattr(zipfile.ZipFile, "read", fail(errno.EIO))
-    with pytest.raises(OSError, match="reason"):
-        inspect_wheel(wheel)
+    @pytest.mark.parametrize("path", ["demo-1.0.data", "demo-1.0.data/purelib"])
+    def test_data_directory_can_be_a_file(
+        self, make_wheel: MakeWheel, path: str
+    ) -> None:
+        """It is odd, but it is not a reason to stop."""
+        assert flagged(make_wheel({path: ""})) == {}

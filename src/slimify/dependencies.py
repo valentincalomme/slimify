@@ -1,22 +1,26 @@
 """Measure what else gets downloaded when a wheel is installed."""
 
+# Why pip does this, and not code of our own:
+# https://valentincalomme.github.io/slimify/contributing/decisions/#ask-pip-about-dependencies
+
 import ast
 import importlib.util
 import json
+import logging
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import urllib.parse
 import urllib.request
-from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, TypeVar
 
+from slimify._log import redact, run
 from slimify.inspection import open_wheel
 from slimify.settings import Settings
 
@@ -28,6 +32,8 @@ __all__ = [
     "download_wheel",
     "measure_dependencies",
 ]
+
+_LOG = logging.getLogger(__name__)
 
 TIMEOUT = 60
 REQUIREMENT = re.compile(
@@ -105,14 +111,17 @@ Node = tuple[str, str]
 def measure_dependencies(
     wheel: str | os.PathLike[str],
     extras: Iterable[str] = (),
-    include: Collection[str] = (),
-    exclude: Collection[str] = (),
+    include: Iterable[str] = (),
+    exclude: Iterable[str] = (),
+    *,
+    index_url: str | None = None,
 ) -> Dependencies:
     """Find out what gets installed along with a wheel, and how large that is.
 
     This asks pip what it would install in an empty environment, for the Python and
     system that slimify runs on. Nothing is installed, and no code of the packages is
-    run. It uses the package index that pip is set up for.
+    run. It uses the package index at `index_url`, or else the one that pip is set up
+    for. Files are only downloaded if the index doesn't tell how large they are.
 
     With `include`, only those packages count, with everything that they need. What
     is in `exclude` doesn't count, and neither does what only those need.
@@ -125,7 +134,7 @@ def measure_dependencies(
     with open_wheel(wheel, Settings()):
         pass
     extras = tuple(extras)
-    report = _ask_pip(wheel, extras)
+    report = _ask_pip(wheel, extras, index_url)
     environment: dict[str, str] = report["environment"]
     installed = {
         _normalize(item["metadata"]["name"]): item for item in report["install"]
@@ -141,9 +150,7 @@ def measure_dependencies(
     start = [(root, ""), *((root, _normalize(extra)) for extra in extras)]
 
     others = [name for name in installed if name != root]
-    with ThreadPoolExecutor() as pool:
-        urls = [installed[n]["download_info"]["url"] for n in others]
-        sizes = dict(zip(others, pool.map(_download_size, urls), strict=True))
+    sizes = _measure_sizes({name: installed[name] for name in others}, index_url)
 
     needed_by: dict[str, set[str]] = {name: set() for name in others}
     for node in edges.reach(start):
@@ -219,7 +226,7 @@ class _Edges:
 
     def __init__(
         self,
-        requirements: Mapping[str, Sequence[str]],
+        requirements: Mapping[str, Collection[str]],
         environment: Mapping[str, str],
     ) -> None:
         self.requirements = requirements
@@ -260,6 +267,8 @@ class _Edges:
         return seen
 
 
+# The `packaging` library can do this too, but slimify has no dependencies:
+# https://valentincalomme.github.io/slimify/contributing/decisions/#pure-python-without-dependencies
 def _applies(marker: str, values: Mapping[str, str]) -> bool:
     """Tell whether a condition holds, such as `python_version < "3.12"`.
 
@@ -339,7 +348,9 @@ def _normalize(name: str) -> str:
     return re.sub(r"[-_.]+", "-", name.strip()).lower()
 
 
-def _ask_pip(wheel: Path, extras: Sequence[str]) -> dict[str, Any]:
+def _ask_pip(
+    wheel: Path, extras: Collection[str], index_url: str | None
+) -> dict[str, Any]:
     """Return the report of what pip would install."""
     name = wheel.name.split("-")[0]
     chosen = f"[{','.join(extras)}]" if extras else ""
@@ -351,30 +362,45 @@ def _ask_pip(wheel: Path, extras: Sequence[str]) -> dict[str, Any]:
             "--ignore-installed",
             f"--report={report}",
             f"{name}{chosen} @ {wheel.as_uri()}",
+            index_url=index_url,
         )
         if missing := re.search(r"does not provide the extra '([^']*)'", output):
             msg = f"the wheel has no extra called {missing[1]!r}"
             raise DependencyError(msg)
         content: dict[str, Any] = json.loads(report.read_text(encoding="utf-8"))
+    for item in content["install"]:
+        name, version = item["metadata"]["name"], item["metadata"]["version"]
+        url = redact(item["download_info"]["url"])
+        _LOG.debug("pip chose %s %s from %s", name, version, url)
     return content
 
 
-def download_wheel(requirement: str, directory: Path) -> Path:
+def download_wheel(
+    requirement: str, directory: Path, *, index_url: str | None = None
+) -> Path:
     """Download the wheel of a package, such as `rich` or `rich==15.0.0`.
 
-    It is the one that pip would install here. `directory` has to be empty.
+    It is the one that pip would install here, from the package index at `index_url` or
+    else the one that pip is set up for. `directory` has to be empty.
 
     Raises `DependencyError` if there is none.
     """
     if not re.fullmatch(r"\w[\w.-]*\s*([<>=!~]=?=?[\w.*+!<>=~, -]+)?", requirement):
         msg = f"{requirement!r} is not the name of a package, use for example rich"
         raise DependencyError(msg)
-    _run_pip("download", "--no-deps", f"--dest={directory}", requirement)
+    _download(directory, [requirement], index_url)
     [wheel] = directory.glob("*.whl")
     return wheel
 
 
-def _run_pip(command: str, *arguments: str) -> str:
+def _download(
+    directory: Path, requirements: Iterable[str], index_url: str | None
+) -> None:
+    options = ("--no-deps", f"--dest={directory}")
+    _run_pip("download", *options, *requirements, index_url=index_url)
+
+
+def _run_pip(command: str, *arguments: str, index_url: str | None) -> str:
     """Run pip or raise an error, and return what it printed."""
     if importlib.util.find_spec("pip") is not None:
         pip = [sys.executable, "-m", "pip"]
@@ -384,29 +410,61 @@ def _run_pip(command: str, *arguments: str) -> str:
         msg = "looking up packages needs pip or uv, install one of them"
         raise DependencyError(msg)
 
-    result = subprocess.run(
+    environment = dict(os.environ)
+    if index_url is not None:
+        # Everyone on the computer can see the arguments of a program, but not its
+        # environment. So an address that holds a password doesn't become an option.
+        environment["PIP_INDEX_URL"] = index_url
+    code, output = run(
         [
             *pip,
             command,
             # Building a package would run its code.
             "--only-binary=:all:",
             "--disable-pip-version-check",
-            "--quiet",
+            # The rest is about where pip looked, which only the log is for.
+            *([] if _LOG.isEnabledFor(logging.DEBUG) else ["--quiet"]),
             *arguments,
         ],
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        check=False,
+        environment,
     )
-    output = result.stdout.decode(errors="replace").strip()
-    if result.returncode:
-        msg = f"pip can't find what is needed:\n{output}"
+    if code:
+        msg = f"pip can't find what is needed:\n{redact(output)}"
         raise DependencyError(msg)
     return output
 
 
-def _download_size(url: str) -> int:
+def _measure_sizes(
+    installed: Mapping[str, Mapping[str, Any]], index_url: str | None
+) -> dict[str, int]:
+    """Return the size of each download, from the report of pip about them."""
+    with ThreadPoolExecutor() as pool:
+        urls = [item["download_info"]["url"] for item in installed.values()]
+        found = dict(zip(installed, pool.map(_download_size, urls), strict=True))
+    sizes = {name: size for name, size in found.items() if size is not None}
+
+    # A private index often wants a password, which pip can get from many places: the
+    # address, a netrc file, a keyring. Slimify leaves passwords to pip, so that it
+    # never has to find or keep one. The price is a download of these files.
+    if unknown := installed.keys() - sizes.keys():
+        with tempfile.TemporaryDirectory(prefix="slimify-") as directory:
+            requirements = [_pinned(installed[name]) for name in sorted(unknown)]
+            _download(Path(directory), requirements, index_url)
+            for path in Path(directory).iterdir():
+                sizes[_normalize(path.name.split("-")[0])] = path.stat().st_size
+    return sizes
+
+
+def _pinned(item: Mapping[str, Any]) -> str:
+    """Return a requirement for exactly the file that pip chose."""
+    metadata = item["metadata"]
+    if item.get("is_direct"):
+        return f"{metadata['name']} @ {item['download_info']['url']}"
+    return f"{metadata['name']}=={metadata['version']}"
+
+
+def _download_size(url: str) -> int | None:
+    """Return the size of a file without downloading it, or None if that fails."""
     parts = urllib.parse.urlsplit(url)
     try:
         if parts.scheme == "file":
@@ -416,8 +474,11 @@ def _download_size(url: str) -> int:
         request = urllib.request.Request(url, method="HEAD")
         # ruff: ignore[suspicious-url-open-usage]
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            # Some servers answer with a page to sign in, instead of an error.
+            if response.headers.get_content_type() == "text/html":
+                _LOG.debug("no size for %s: got a web page", redact(url))
+                return None
             return int(response.headers["Content-Length"])
     except (OSError, TypeError, ValueError) as error:
-        # Without the query, which can hold a password.
-        msg = f"the size of {parts.path.rpartition('/')[2]} can't be found: {error}"
-        raise DependencyError(msg) from error
+        _LOG.debug("no size for %s: %r", redact(url), error)
+        return None

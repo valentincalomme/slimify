@@ -99,6 +99,18 @@ def test_diagnose() -> None:
     assert [need.item.name for need in diagnosis.needs] == ["greet"]
 
 
+def test_logging() -> None:
+    """Show what slimify does."""
+    # --8<-- [start:logging]
+    import logging
+
+    logging.basicConfig()
+    logging.getLogger("slimify").setLevel(logging.DEBUG)
+    # --8<-- [end:logging]
+    assert logging.getLogger("slimify.slimming").isEnabledFor(logging.DEBUG)
+    logging.getLogger("slimify").setLevel(logging.NOTSET)
+
+
 def test_load_settings() -> None:
     """Read the settings of the project."""
     # --8<-- [start:settings]

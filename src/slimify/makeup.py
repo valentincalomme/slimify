@@ -94,6 +94,8 @@ def _measure(contents: WheelContents) -> Makeup:
             ):
                 if before == after:
                     continue
+                # Files are compressed as a whole, so what a part takes is an estimate:
+                # how much smaller the file gets without it.
                 saved = max(0, _compressed_size(before) - _compressed_size(after))
                 sizes[part] += saved
                 installed[part] += len(before) - len(after)

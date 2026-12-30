@@ -2,11 +2,13 @@
 
 import configparser
 import errno
+import logging
 import os
 import re
 import zipfile
 import zlib
 from collections.abc import Generator, Iterable, Iterator
+from collections.abc import Set as AbstractSet
 from contextlib import contextmanager
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
@@ -18,6 +20,10 @@ from slimify.settings import Settings
 
 __all__ = ["Category", "FlaggedFile", "InvalidWheelError", "Report", "inspect_wheel"]
 
+_LOG = logging.getLogger(__name__)
+
+# A zip file describes each file in front of its data, and again at the end. This is
+# what that takes in bytes, besides the name.
 LOCAL_HEADER_SIZE = 30
 CENTRAL_HEADER_SIZE = 46
 
@@ -81,6 +87,7 @@ def open_wheel(
 ) -> Generator["WheelContents"]:
     """Open a wheel, and turn every way in which it can be broken into one error."""
     path = Path(wheel)
+    _LOG.debug("opening %s", path)
     try:
         with zipfile.ZipFile(path) as archive:
             yield WheelContents(path, archive, settings)
@@ -193,6 +200,8 @@ class WheelContents:
         if not self.candidates:
             return set()
 
+        # In doubt a file is in use, see
+        # https://valentincalomme.github.io/slimify/contributing/decisions/#follow-the-imports-dont-trust-names
         reached: set[str] = set()
         path_parts: set[str] = set()
         queue = self._resolve(
@@ -210,7 +219,10 @@ class WheelContents:
                 if name.endswith(".py"):
                     references = self._references(name)
                     path_parts |= references.path_parts
-                    queue += self._resolve(references.modules)
+                    imported = self._resolve(references.modules)
+                    for other in self.candidates.keys() & set(imported) - reached:
+                        _LOG.debug("%s stays, because %s imports it", other, name)
+                    queue += imported
             packages = {
                 self.installed[name].parent
                 for name in reached & self.candidates.keys()
@@ -234,11 +246,16 @@ class WheelContents:
                     )
                 )
             ]
+            for name in queue:
+                _LOG.debug("%s stays, because the package seems to open it", name)
         return (reached & self.candidates.keys()) - self.chosen
 
     def _references(self, name: str) -> References:
         tree = parse(self.archive.read(name))
+        # Code for another Python version, or a template. No tool can follow its
+        # imports.
         if tree is None:
+            _LOG.debug("%s can't be parsed, so what it uses is not known", name)
             return References()
         path = self.installed[name]
         return find_references(tree, ".".join(path.parts[:-1]))
@@ -253,7 +270,10 @@ class WheelContents:
         return found
 
     def _is_likely_in_use(
-        self, name: str, packages: set[PurePosixPath], path_parts: set[str]
+        self,
+        name: str,
+        packages: AbstractSet[PurePosixPath],
+        path_parts: AbstractSet[str],
     ) -> bool:
         """Tell whether a candidate may be needed although no import leads to it.
 

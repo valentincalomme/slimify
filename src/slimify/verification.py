@@ -1,23 +1,29 @@
 """Compare two wheels by importing every module of both."""
 
 import json
+import logging
 import os
 import subprocess
 import sys
 import tempfile
 import zipfile
-from collections.abc import Sequence
+from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 
+from slimify._log import redact
 from slimify.inspection import WheelContents, open_wheel
 from slimify.settings import Settings
 
 __all__ = ["Difference", "Verification", "verify_wheel"]
 
+_LOG = logging.getLogger(__name__)
+
 TIMEOUT = 300
 
-# Writes a line before and after each import, so that a crash can be told apart.
+# Writes a line before and after each import, so that a crash can be told apart. It
+# writes to a file, because the modules can print anything. It catches BaseException,
+# because a module can call sys.exit().
 IMPORTER = """
 import importlib, json, os, sys, traceback, warnings
 warnings.simplefilter("ignore")
@@ -31,6 +37,7 @@ with open(sys.argv[1], "a", encoding="utf-8") as log:
             names = sorted(vars(importlib.import_module(module)))
         except BaseException as error:
             problem = f"{type(error).__name__}: {error}"
+            traceback.print_exc()
             for frame in traceback.extract_tb(error.__traceback__):
                 if frame.filename.startswith(site):
                     path = os.path.relpath(frame.filename, site)
@@ -105,6 +112,8 @@ def environment_for(site: Path) -> dict[str, str]:
     """Return an environment in which Python finds the unpacked wheel first."""
     roots = [site, *site.glob("*.data/purelib"), *site.glob("*.data/platlib")]
     paths = [*map(str, roots), os.environ.get("PYTHONPATH", "")]
+    # Python could take bytecode for a module that changed within the same second, and
+    # `diagnose` changes them that fast.
     return {
         **os.environ,
         "PYTHONPATH": os.pathsep.join(filter(None, paths)),
@@ -112,29 +121,37 @@ def environment_for(site: Path) -> dict[str, str]:
     }
 
 
-def import_modules(site: Path, modules: Sequence[str]) -> dict[str, Outcome]:
+def import_modules(site: Path, modules: Collection[str]) -> dict[str, Outcome]:
     """Import modules of an unpacked wheel, in a new Python process."""
     outcomes: dict[str, Outcome] = {}
     with tempfile.TemporaryDirectory(
         prefix="slimify-", ignore_cleanup_errors=True
     ) as directory:
-        log = Path(directory, "log")
+        log, errors = Path(directory, "log"), Path(directory, "errors")
+        # After a crash, a new process goes on with the modules that are left.
         while remaining := [m for m in modules if m not in outcomes]:
             log.write_text("", encoding="utf-8")
             failure = "stopped the Python process"
+            _LOG.debug("importing %d modules from %s", len(remaining), site)
             try:
-                subprocess.run(
-                    [sys.executable, "-c", IMPORTER, str(log), str(site)],
-                    input=json.dumps(remaining).encode(),
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    cwd=site,
-                    env=environment_for(site),
-                    timeout=TIMEOUT,
-                    check=False,
-                )
+                # Not a pipe, which a program that the package starts can keep open.
+                with errors.open("wb") as stderr:
+                    result = subprocess.run(
+                        [sys.executable, "-c", IMPORTER, str(log), str(site)],
+                        input=json.dumps(remaining).encode(),
+                        stdout=subprocess.DEVNULL,
+                        stderr=stderr,
+                        cwd=site,
+                        env=environment_for(site),
+                        timeout=TIMEOUT,
+                        check=False,
+                    )
+                _LOG.debug("the imports ended with exit code %d", result.returncode)
             except subprocess.TimeoutExpired:
                 failure = "did not finish"
+                _LOG.debug("the imports did not finish in %d seconds", TIMEOUT)
+            if printed := errors.read_text(encoding="utf-8", errors="replace").strip():
+                _LOG.debug("the imports printed these errors:\n%s", redact(printed))
             for line in log.read_text(encoding="utf-8").splitlines():
                 module, problem, names, place = json.loads(line)
                 if problem == "started":
@@ -158,7 +175,7 @@ def compare_outcomes(old: Outcome, new: Outcome) -> str | None:
 
 
 def _import_all(
-    wheel: str | os.PathLike[str], modules: Sequence[str]
+    wheel: str | os.PathLike[str], modules: Collection[str]
 ) -> dict[str, Outcome]:
     with tempfile.TemporaryDirectory(
         prefix="slimify-", ignore_cleanup_errors=True

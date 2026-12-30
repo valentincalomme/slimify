@@ -5,13 +5,14 @@ import base64
 import csv
 import hashlib
 import io
+import logging
 import os
 import re
 import shutil
 import tempfile
 import zipfile
 import zlib
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Container, Iterable, Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 
@@ -28,6 +29,9 @@ from slimify.settings import Settings
 __all__ = ["ChangedFile", "Item", "SkippedFile", "SlimReport", "slim_wheel"]
 
 
+_LOG = logging.getLogger(__name__)
+
+
 @dataclass(frozen=True)
 class Item:
     """One thing to remove: a file, or a docstring or the comments of a module."""
@@ -39,7 +43,7 @@ class Item:
     """What a docstring belongs to, such as `Greeter.greet`."""
 
 
-COMMENTS = 0
+COMMENTS = 0  # Not the number of any line, since those start at 1
 
 
 @dataclass(frozen=True)
@@ -112,7 +116,9 @@ def slim_wheel(
     if directory is not None:
         directory.mkdir(parents=True, exist_ok=True)
 
-    # The new wheel appears in one step, so a failure never leaves half a file.
+    # The new wheel appears in one step, so a failure never leaves half a file. That
+    # only works within one disk, so the temporary directory is in the one for the
+    # output.
     with tempfile.TemporaryDirectory(prefix=".slimify-", dir=directory) as temporary:
         new = Path(temporary, wheel.name)
         with open_wheel(wheel, settings) as contents:
@@ -125,16 +131,20 @@ def slim_wheel(
             if removed or edits.contents:
                 _write(new, contents, record, {f.path for f in removed}, edits.contents)
 
+        # Compressing again can make a file larger, so less in a wheel is not always
+        # smaller.
         if new.exists() and new.stat().st_size < size:
             new_size = new.stat().st_size
             changed = tuple(edits.changed)
         else:
+            _LOG.debug("not smaller, so this is a copy of the original")
             shutil.copyfile(wheel, new)
             new_size, removed, changed = size, (), ()
         output = None
         if directory is not None:
             output = directory / wheel.name
             new.replace(output)
+            _LOG.debug("wrote %s, %d bytes instead of %d", output, new_size, size)
 
     return SlimReport(
         wheel=wheel,
@@ -158,9 +168,9 @@ class _Edits:
 
 def _edit_modules(
     contents: WheelContents,
-    removed: set[str],
+    removed: Container[str],
     settings: Settings,
-    needed: Collection[Item],
+    needed: Iterable[Item],
 ) -> _Edits:
     edits = _Edits()
     needed_lines: dict[str, set[int]] = {}
@@ -179,6 +189,7 @@ def _edit_modules(
             path, lines = contents.installed[name], needed_lines.get(name, set())
             new = slim_module(source, settings, path, lines)
         except CannotSlimError as error:
+            _LOG.debug("%s stays as it is: %s", name, error)
             edits.skipped.append(SkippedFile(name, str(error)))
             continue
         if new != source:
@@ -188,7 +199,7 @@ def _edit_modules(
 
 
 def slim_module(
-    source: bytes, settings: Settings, path: PurePosixPath, needed: Collection[int]
+    source: bytes, settings: Settings, path: PurePosixPath, needed: Container[int]
 ) -> bytes:
     """Do the same as `slim_source`, where `needed` can hold `COMMENTS` too."""
     if COMMENTS in needed:
@@ -221,7 +232,7 @@ def _write(
     path: Path,
     contents: WheelContents,
     record: str,
-    removed: set[str],
+    removed: Container[str],
     changed: Mapping[str, bytes],
 ) -> None:
     with zipfile.ZipFile(path, "w") as archive:
@@ -236,6 +247,7 @@ def _write(
                     data = contents.archive.read(name)
             # The same input has to give the same output, so nothing here is random.
             entry = zipfile.ZipInfo(name, info.date_time)
+            # Newer ways to compress are smaller, but not every installer can read them.
             entry.compress_type = zipfile.ZIP_DEFLATED if data else zipfile.ZIP_STORED
             entry.external_attr = info.external_attr
             entry.create_system = info.create_system
@@ -257,7 +269,7 @@ def _best_level(data: bytes) -> int:
 
 
 def _update_record(
-    record: bytes, removed: set[str], changed: Mapping[str, bytes]
+    record: bytes, removed: Container[str], changed: Mapping[str, bytes]
 ) -> bytes:
     output = io.StringIO()
     writer = csv.writer(output, lineterminator="\n")

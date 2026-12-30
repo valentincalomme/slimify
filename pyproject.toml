@@ -50,6 +50,7 @@ docs = [
     "zensical >= 0.1.8",
 ]
 lint = [
+    "ast-grep-cli >= 0.51.4", # Checks what Ruff has no rule for, see ast-grep.yml
     "commitizen >= 4.21.3",
     "deptry >= 0.25.1", # Finds imports in the package that users don't have, such as tests
     "ruff >= 0.17.0",

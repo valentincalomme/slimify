@@ -136,6 +136,13 @@ def test_configuration_examples(tmp_path: Path) -> None:
     assert re.findall(r"^[\w-]+", text, flags=re.MULTILINE) == list(KEYS)
 
 
+def test_private_index_example() -> None:
+    """The file is one to commit, so it is accepted and holds no password."""
+    path = HERE / "private" / "slimify.toml"
+    settings = load_settings(config=path, environ={})
+    assert settings.index_url == "https://packages.example.org/simple"
+
+
 CODE = {
     "comments-directives": Settings(comments=("directives",)),
     "comments-todos": Settings(comments=("todos",)),

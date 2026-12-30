@@ -47,6 +47,7 @@ ci: check changes docs build
 # Run the linters, and all git hooks that check files
 [group("check")]
 lint:
+    uv run ast-grep scan --rule ast-grep.yml src
     just --fmt --check
     uv run deptry src
     uv run ruff check --no-fix pyproject.toml {{ code }}
@@ -98,7 +99,7 @@ coverage:
 # Run the property tests with thousands of new examples
 [group("test")]
 explore:
-    uv run {{ pytest }} --hypothesis-profile=explore tests/test_properties.py tests/test_source.py::test_any_program_stays_the_same
+    uv run {{ pytest }} --hypothesis-profile=explore tests/test_properties.py
 
 # Run the tests on one Python version, such as 3.14
 [group("test")]
@@ -136,10 +137,10 @@ docs:
     uv build --wheel --clear
     uv run slimify badge dist/*.whl --format json -o site/badge.json
 
-# Find dead links in the documentation and the README, on the internet too
+# Find dead links in the documentation, the README and the code, on the internet too
 [group("docs")]
 links: docs
-    uv run lychee --remap "^https://valentincalomme.github.io/slimify file://{{ justfile_directory() }}/site" site README.md CONTRIBUTING.md
+    uv run lychee --remap "^https://valentincalomme.github.io/slimify file://{{ justfile_directory() }}/site" site README.md CONTRIBUTING.md 'src/slimify/*.py'
 
 # Show the documentation while you work on it
 [group("docs")]
