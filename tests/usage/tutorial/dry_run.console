@@ -1,0 +1,10 @@
+$ slimify slim dist/*.whl --dry-run --comments directives --docstrings sections
+recipes-1.0.0-py3-none-any.whl (1.8 kB)
+
+Removed 1 file:
+  recipes/tests/test_scaling.py
+
+Shortened 1 file by 240 B before compression.
+
+Would be 1.4 kB, 23.6% smaller.
+This was a dry run, so nothing was written.

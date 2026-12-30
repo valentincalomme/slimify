@@ -1,0 +1,2 @@
+$ slimify verify dist/recipes-1.0.0-py3-none-any.whl slimmed/recipes-1.0.0-py3-none-any.whl
+Compared 2 modules: no differences.

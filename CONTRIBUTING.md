@@ -1,4 +1,8 @@
-# Contributing
+# Workflow and rules
+
+This page has the commands and rules for working on slimify. The [documentation for contributors](https://valentincalomme.github.io/slimify/contributing/) also takes you through [a first change](https://valentincalomme.github.io/slimify/contributing/first-change/), and explains [how slimify is built](https://valentincalomme.github.io/slimify/contributing/architecture/) and [why](https://valentincalomme.github.io/slimify/contributing/decisions/).
+
+## Setup
 
 You need [uv](https://docs.astral.sh/uv/) and [just](https://just.systems). [mise](https://mise.jdx.dev) installs both, in the same versions as CI:
 
@@ -109,9 +113,10 @@ Ask who needs to know it, and when.
 | Commit | Why this step was made, for someone who traces a line of code later |
 | Pull request description | The whole change, the alternatives you rejected, and how you tested it |
 | Changelog entry | What users will notice, in their words. Internal work stays out |
-| Documentation | How it works now, for users |
+| Documentation, first part | How to use slimify now |
+| Documentation, part for contributors | How slimify works inside now |
 | This guide | A rule that the next contributor has to follow. If a tool can check it, make it a check instead |
-| Spec or decision record | A choice that shapes later work and is costly to reverse, such as "slimify only removes unnecessary files by default". Write it before you build |
+| [Design decisions](https://valentincalomme.github.io/slimify/contributing/decisions/) | A choice that shapes later work and is costly to reverse, such as "slimify only removes unnecessary files by default". Write it before you build |
 | Code comment | A surprise that only matters at that line |
 
 Commits and pull requests describe a moment. Documentation, this guide and specs have to stay true. When someone needs to know something without searching the history, move it to one of those.
@@ -123,11 +128,11 @@ Commits and pull requests describe a moment. Documentation, this guide and specs
 
 ## Changelog
 
-If people who use slimify will notice your change, describe it in the same pull request, with `just change added 12`. That makes a small file in [changes](changes/README.md), so two pull requests never change the same lines. [towncrier](https://towncrier.readthedocs.io) puts them together at a release.
+If people who use slimify will notice your change, describe it in the same pull request, with `just change added 12`. That makes a small file in [changes](https://github.com/valentincalomme/slimify/tree/main/changes), so two pull requests never change the same lines. [towncrier](https://towncrier.readthedocs.io) puts them together at a release.
 
 You can also write the file by hand, without installing anything: `changes/12.added.md`, with one line in [this format](#changelog-entries).
 
-`just changes` shows what the changelog will say. That text becomes the release notes on GitHub, and the [changelog page](docs/changelog.md) of the documentation.
+`just changes` shows what the changelog will say. That text becomes the release notes on GitHub, and the [changelog page](https://valentincalomme.github.io/slimify/changelog/) of the documentation.
 
 ## Releasing
 

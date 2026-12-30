@@ -1,0 +1,2 @@
+$ slimify inspect dist/greetings-1.0.tar.gz
+slimify: dist/greetings-1.0.tar.gz: not a readable wheel: File is not a zip file

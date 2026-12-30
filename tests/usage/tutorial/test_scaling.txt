@@ -1,0 +1,9 @@
+from recipes import scale
+
+
+def test_doubles_every_amount():
+    assert scale({"flour": 250, "eggs": 2}, people=8) == {"flour": 500, "eggs": 4}
+
+
+def test_rounds_to_two_decimals():
+    assert scale({"flour": 100}, people=1, serves=3) == {"flour": 33.33}

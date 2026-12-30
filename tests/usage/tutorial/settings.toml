@@ -1,0 +1,4 @@
+[tool.slimify]
+comments = ["directives"]
+docstrings = ["sections"]
+max-size = "5kB"

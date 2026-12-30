@@ -1,0 +1,48 @@
+# How it changes code
+
+`slim_source` in `_source` gets the source of one module, and returns it without the comments and docstrings that have to go.
+
+## Cut, never rewrite
+
+Python can turn a syntax tree back into code with `ast.unparse`. Slimify doesn't do that, because it would change every line. It only uses the tree to find out where something is, and cuts those characters from the original text:
+
+```python
+--8<-- "tests/usage/test_internals.py:source"
+```
+
+Lines that become empty stay. Tracebacks from users then show the same line numbers as the repository. Empty lines cost almost nothing after compression.
+
+## The steps
+
+1. **Parse.** If this Python can't parse the module, it stays as it is.
+2. **Find comments** with `tokenize`. Unlike a search for `#`, this can't mistake a part of a string for a comment.
+3. **Look for `# slimify: skip-file`**, which ends the work, and `# slimify: keep`, which protects a line.
+4. **Remove comments** of the chosen kinds. Licence notices, the `#!` line and the encoding stay.
+5. **Choose docstrings.** Each one gets a set of scopes, such as `methods`, `private` and `private-methods`. The settings say what has to go for each scope.
+6. **Edit docstrings**, starting with the last one, so that the positions of the others stay right.
+7. **Compare.** The result has to be the same program.
+
+## The comparison
+
+`is_same_program` is what makes the rest safe. It parses the source before and after, and compares the two trees:
+
+- If only comments were removed, everything has to be the same, with the position of every piece of code.
+- If docstrings changed, those are left out of both trees. What remains has to be the same, with every statement on the same line. The result also has to compile.
+
+If there is a difference, `slim_source` raises `CannotSlimError`, and the module stays as it was. So a mistake in one of the other steps costs some savings, but it can't break a package. Never go around this check for a new feature. If the feature changes the tree on purpose, make the comparison more precise instead.
+
+## Details about docstrings
+
+- **A body can't be empty.** If the docstring is all there is in a function or class, `pass` takes its place.
+- **A second string would become the docstring.** `pass` prevents that too.
+- **Commands keep theirs.** Click and Typer show the docstring of functions with a `command`, `group` or `callback` decorator.
+- **A module that uses its own `__doc__` keeps it**, because it often is the description of a command.
+
+`_trim` removes parts of a docstring. It trims the text as it is written in the file, and also the string that this text stands for. The results have to match, so escapes such as `\n` can't lead to a wrong cut. The first line always stays.
+
+## If you add something to remove
+
+- Think about who would miss it, and choose a name for the setting that says what goes.
+- It can never be on by default. See [Design decisions](decisions.md#only-unnecessary-files-go-by-default).
+- Add a test with code before and after to `tests/test_source.py`, and an example for the page [Slim a wheel](../slimming.md). A test fails if that example is missing.
+- Run `just explore`, which tries thousands of made-up programs.

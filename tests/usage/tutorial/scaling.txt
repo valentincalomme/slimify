@@ -1,0 +1,19 @@
+"""Calculate with amounts."""
+
+
+def scale(amounts: dict[str, float], people: int, serves: int = 4) -> dict[str, float]:
+    """Return the amounts for another number of people.
+
+    Args:
+        amounts: How much of each ingredient the recipe needs.
+        people: How many people will eat.
+        serves: How many people the recipe is for.
+
+    Returns:
+        The new amounts, rounded to two decimals.
+    """
+    # Nobody wants to weigh 33.333 grams of flour.
+    return {
+        name: round(amount * people / serves, 2)  # fmt: skip
+        for name, amount in amounts.items()
+    }

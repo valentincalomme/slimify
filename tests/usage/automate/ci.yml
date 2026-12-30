@@ -1,0 +1,21 @@
+name: ci
+on: pull_request
+
+jobs:
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Build the wheel
+        run: uv build --wheel --out-dir built
+
+      - name: Write a smaller copy
+        run: uvx slimify==0.1.0rc1 slim built/*.whl -o dist
+
+      - name: Compare the two
+        run: uv run --with slimify==0.1.0rc1 slimify verify built/*.whl dist/*.whl
+
+      # Fails when the wheel is over the limit in your settings
+      - uses: valentincalomme/slimify@v0.1.0rc1

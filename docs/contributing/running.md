@@ -1,0 +1,44 @@
+# How it runs and measures packages
+
+Most of slimify only reads. This page is about the parts that start other programs: Python for `verify` and `diagnose`, and pip for the dependencies.
+
+## Compare two wheels
+
+`verify_wheel` unpacks both wheels, each into a temporary directory. It then imports every module that both have, in a new Python process, with that directory first in `PYTHONPATH`. It compares two things for each module: whether the import works, and which names the module has afterwards.
+
+A module can end the whole process, for example with `os._exit` or a crash in compiled code. So the process writes a line to a log before and after each import. If a line is missing at the end, slimify knows which module did it, and starts a new process for the ones that are left.
+
+Modules that can't be imported from the first wheel either don't count. Often they need something that isn't installed.
+
+## Find what is needed
+
+`diagnose_wheel` removes everything that the settings ask for. If the package still works, it is done. If not, something has to stay, and trying all docstrings one by one would take far too long.
+
+So it searches by halves. It lists everything that can go, and looks for the shortest start of that list that breaks the package. The last item of that start is needed. It puts this item back, and searches again until nothing breaks.
+
+With 1,634 docstrings, as in NumPy, one search takes about 11 tries instead of 1,634. This is why the command that you pass runs many times.
+
+An item is a file, the comments of a module, or one docstring. `slim_wheel` also accepts a list of what has to stay, so that `diagnose` can write the final wheel with it:
+
+```python
+--8<-- "tests/usage/test_internals.py:needed"
+```
+
+Two things to know before you change this:
+
+- **It can keep slightly too much** when things that are needed depend on each other. What it leaves out is always tested together, so the result works.
+- **It first checks the command itself.** The command has to succeed with the original wheel, and fail when every module is emptied. Otherwise it tests the source directory instead of the wheel, and the answer would mean nothing.
+
+## Measure dependencies
+
+`measure_dependencies` asks pip what it would install in an empty environment, with `pip install --dry-run --report`. This has a few advantages over working it out ourselves:
+
+- pip knows the rules for versions, extras and systems.
+- It uses the index that the user has set up, also a private one.
+- Nothing is installed, and `--only-binary=:all:` makes sure that no package is built. Building would run its code.
+
+The answer lists what gets installed, but not how large it is. Slimify asks the index for the size of each file with a `HEAD` request, which downloads nothing.
+
+The rest is a graph, with a package and one of its extras in each node. "Brings in" is everything that can be reached from a dependency. "Saves if dropped" is what can't be reached any more without it.
+
+pip answers for the Python and system that it runs on. That is why slimify can't count for another system, and why the documentation tells users to run it in each environment that they care about.

@@ -1,0 +1,64 @@
+# Solve problems
+
+## A file that should go is still there
+
+`slimify inspect` says "Not counted" when a file has the name of a test or an example, but your package seems to use it. There are two common reasons:
+
+- Your code imports it, or something that is imported does.
+- Your code has a string with its name, such as `open("README.md")`.
+
+Run `slimify inspect --json` to see which files these are, under `in_use`. If you are sure that a file can go, name it with `--remove`. That wins over what slimify finds.
+
+## A file that has to stay is gone
+
+Name it with `--keep`, or with [`keep` in your settings](configuration.md). This happens when only other packages use the file, or when your code puts its name together while running.
+
+If slimify removed a file that a package clearly uses, that is a bug. Please [report it](https://github.com/valentincalomme/slimify/issues) with the name of the package.
+
+## The package breaks after slimming
+
+This almost always comes from docstrings. [`slimify diagnose`](diagnose.md) finds the ones that are needed, and shows the line that needs them. If the package also breaks without `--docstrings`, please [report it](https://github.com/valentincalomme/slimify/issues).
+
+## A module is left unchanged
+
+The report then says "Left 1 file unchanged, to be safe", with a reason. The most common one is that the module uses newer syntax than the Python that runs slimify can read. Run slimify with the newest Python that you support.
+
+## A setting is not understood
+
+The message names the option, variable or key, and what you can use instead:
+
+```console
+--8<-- "tests/usage/problem_setting.console"
+```
+
+Sizes are in units of 1000, as on PyPI:
+
+```console
+--8<-- "tests/usage/problem_size.console"
+```
+
+## It is not a readable wheel
+
+Slimify only reads wheels. A source distribution ends in `.tar.gz` and has a different purpose, so leave it as it is:
+
+```console
+--8<-- "tests/usage/problem_wheel.console"
+```
+
+If the file does end in `.whl`, it is damaged. Build or download it again.
+
+## The wheel is signed
+
+A wheel with a signature inside can't be changed without breaking that signature. Slim the wheel first, and sign it after that.
+
+## Dependencies can't be found
+
+`--dependencies`, `--package` and `--max-total-size` ask pip to look up packages, and slimify shows what pip says. Check these:
+
+- pip or uv is installed.
+- pip can reach your package index. Slimify uses the index that pip is set up for.
+- Every dependency has a wheel for your system. Slimify doesn't build packages, because that would run their code.
+
+## Something else
+
+Look for your question in the [issues](https://github.com/valentincalomme/slimify/issues), or open a new one. The command, everything that it printed and the name of the wheel help the most.

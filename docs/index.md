@@ -32,16 +32,32 @@ The new wheel installs like the old one.
 
 ## Where to go next
 
+New to slimify? Follow the tutorials:
+
+- [Your first small wheel](tutorial.md) takes ten minutes, and shows every step from building to checking.
+- [Slim every release](automate.md) lets GitHub Actions do the work.
+
+Do something specific:
+
+- [Choose your settings](profiles.md) helps you to decide what your users can do without.
 - [See what a wheel is made of](makeup.md) explains the report of `slimify inspect`.
 - [Slim a wheel](slimming.md) explains what is removed, and how to go further than files.
-- [Configuration](configuration.md) shows how to keep settings in your project.
 - [Limit the size](limits.md) stops wheels that are too large, with a GitHub Action or a hook.
 - [Compare two wheels](verify.md) finds out whether the smaller one still works.
 - [Find what a package needs](diagnose.md) shows which docstrings it breaks without, and what to change.
 - [Make a badge](badge.md) shows the world how much you saved.
+- [Solve problems](problems.md) explains messages, and what to do about them.
+
+Look something up:
+
+- [Configuration](configuration.md) lists every setting, and where it can be.
+- [Command reference](reference.md) lists every option.
 - [Use it from Python](python.md) is for your own build scripts.
+
+Read more:
+
+- [How it stays safe](safety.md) describes the checks, and what slimify can't know.
 - [Write less code](concise.md) has tips and tools for the code itself.
 - [Ship type stubs separately](stubs.md) shows when types can be a development dependency, and how to make stubs.
-- [How it stays safe](safety.md) describes the checks, and what slimify can't know.
-- [Command reference](reference.md) lists every option.
-- [Ideas](ideas.md) is what may come later.
+
+Do you want to change slimify itself? [Contribute](contributing/index.md) shows how to start, how it is built, and why.

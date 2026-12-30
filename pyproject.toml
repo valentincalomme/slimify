@@ -104,11 +104,17 @@ optional_value = "none" # A version without rc
 [[tool.bumpversion.files]]
 filename = "src/slimify/__init__.py"
 
-# The tag in the examples for the action and the hook
+# The version in the examples for the action, the hook and uvx
 [[tool.bumpversion.files]]
 filename = "docs/limits.md"
 search = "v{current_version}"
 replace = "v{new_version}"
+
+[[tool.bumpversion.files]]
+filename = "tests/usage/automate/ci.yml"
+
+[[tool.bumpversion.files]]
+filename = "tests/usage/automate/release.yml"
 
 [tool.towncrier]
 directory = "changes"

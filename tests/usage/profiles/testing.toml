@@ -1,0 +1,2 @@
+[tool.slimify]
+keep = ["greetings/tests/*"]

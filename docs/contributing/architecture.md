@@ -1,0 +1,74 @@
+# How slimify is built
+
+Slimify reads a finished wheel, decides what can go, and writes a new wheel. A wheel is a zip file, so it never needs to install or build a package for that. It is written in Python, and has no dependencies.
+
+## The modules
+
+Everything is in `src/slimify`. Modules without an underscore in front can be [used from Python](../python.md). The others are only for slimify itself, and can change at any time.
+
+| Module | What it does |
+| --- | --- |
+| `cli` | Reads options, calls the other modules, and prints their reports |
+| `settings` | Combines options, environment variables and files into one `Settings` object |
+| `inspection` | Opens a wheel, and finds the unnecessary files in it |
+| `slimming` | Writes the smaller wheel |
+| `makeup` | Measures what a wheel is made of |
+| `verification` | Imports every module of two wheels, and compares what happens |
+| `diagnosis` | Searches for what a package can't do without |
+| `dependencies` | Finds out what else gets downloaded, and how large that is |
+| `badge` | Makes a badge from two sizes |
+| `_rules` | Decides from a path alone whether a file looks unnecessary |
+| `_references` | Finds what a module mentions, with `ast` |
+| `_source` | Removes comments and docstrings from the source of a module |
+| `_trim` | Shortens the text of one docstring |
+| `_build` | Builds the wheel of a project, for `--build` |
+
+`__main__` makes `python -m slimify` work, and `__init__` only holds the version.
+
+## Which module uses which
+
+```mermaid
+flowchart TD
+    cli --> slimming & diagnosis & makeup & dependencies & badge & _build
+    diagnosis --> slimming & verification
+    slimming --> inspection & _source
+    makeup --> inspection & _source
+    verification --> inspection
+    dependencies --> inspection
+    inspection --> _rules & _references
+    _source --> _references & _trim
+```
+
+An arrow means "uses". To keep the picture readable, it leaves out `settings`, which almost every module uses, and arrows that only skip a step. Arrows only go down: nothing below `cli` prints anything or knows about options.
+
+## What happens during `slimify slim`
+
+1. `cli` reads the options, and `load_settings` combines them with the environment and the first configuration file that exists.
+2. `slim_wheel` opens the wheel as `WheelContents`. This works out where each file will be installed, and which files look unnecessary.
+3. `WheelContents.report` follows the imports of the package, and takes the files that it does use off that list. See [How it finds unnecessary files](files.md).
+4. If the settings ask for changes in code, `slim_source` shortens each module that stays. It checks that the result is still the same program. See [How it changes code](code.md).
+5. The new wheel is written to a temporary directory, with an updated `RECORD`. This is the list of files and hashes that installers use.
+6. If it is smaller, it moves to its place in one step. If not, the original is copied.
+7. The function returns a `SlimReport`, and `cli` turns that into text or JSON.
+
+A dry run does the same, and leaves out the move. That is why its numbers are exact.
+
+## Rules that hold everywhere
+
+**Functions return reports.** Each command has a function that returns a frozen dataclass, such as `Report` or `SlimReport`. All text is made in `cli`. So the text, the JSON and the use from Python can't tell different stories.
+
+**Unsure means unchanged.** `slim_source` raises `CannotSlimError` when it can't change a module safely. The module then stays as it was, and the report gives the reason. An unknown setting is an error, because ignoring it would hide a typing mistake.
+
+**The same input gives the same wheel.** Order, dates and permissions are copied from the original, and nothing is random. Only the compression differs a little between versions of Python.
+
+**A failure leaves nothing behind.** The original is replaced in one step or not at all.
+
+**Reading never runs the package.** `inspect`, `slim`, `check` and `badge` only parse code. `verify` and `diagnose` do run it, and their pages say so. `--build` runs the build of your own project.
+
+**Paths in a wheel always use slashes.** They are a `PurePosixPath` or text, also on Windows. Only files on the disk are a `Path`.
+
+## Broken and unusual wheels
+
+`open_wheel` turns every way in which a zip file can be damaged into one `InvalidWheelError`. Open wheels with it in each new command, so that users get a short message instead of a traceback.
+
+Files under `.dist-info` are never flagged, because installers need them. In a `.data` directory, only `purelib` and `platlib` are looked at, because scripts, headers and data are there on purpose.

@@ -1,0 +1,5 @@
+"""Change recipes for more or fewer people."""
+
+from recipes.scaling import scale
+
+__all__ = ["scale"]

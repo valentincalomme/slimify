@@ -23,6 +23,8 @@ HELP = {"greet": summary(greet)}
 def prepare(directory: Path, *settings: str) -> None:
     """Fill a directory."""
     build_wheel(directory / "dist")
+    # The start of a source distribution, for the page about problems.
+    (directory / "dist" / "greetings-1.0.tar.gz").write_bytes(b"\x1f\x8b")
     build_wheel(directory / "shell", {"greetings/shell.py": SHELL})
     # A web shop, with the packages that it needs.
     build_package(

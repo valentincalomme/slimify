@@ -1,0 +1,9 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "recipes"
+version = "1.0.0"
+description = "Change recipes for more or fewer people"
+requires-python = ">=3.11"

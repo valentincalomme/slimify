@@ -1,0 +1,2 @@
+$ slimify slim dist/*.whl --dry-run --docstrings section
+slimify: --docstrings: 'section' is not one of all, details, sections, doctests

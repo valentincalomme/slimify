@@ -1,0 +1,21 @@
+$ slimify inspect dist/*.whl
+recipes-1.0.0-py3-none-any.whl (1.8 kB, 1.6 kB installed)
+
+Made of:
+      922 B   50.3%  Metadata
+      411 B   22.4%  Code
+      286 B   15.6%  Tests (unnecessary)
+      173 B    9.4%  Docstrings
+       41 B    2.2%  Comments
+
+Largest files:
+      432 B  recipes-1.0.0.dist-info/RECORD
+      425 B  recipes/scaling.py
+      286 B  recipes/tests/test_scaling.py
+      249 B  recipes-1.0.0.dist-info/METADATA
+      219 B  recipes-1.0.0.dist-info/WHEEL
+
+Tests: 1 file, 286 B
+      286 B  recipes/tests/test_scaling.py
+
+Without 1 file, the wheel would be about 286 B (15.6%) smaller.

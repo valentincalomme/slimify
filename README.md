@@ -103,20 +103,32 @@ Changing docstrings is not safe for every package. For example, `import numpy.ma
 
 ## Documentation
 
+Start with the tutorials:
+
+- [Your first small wheel](https://valentincalomme.github.io/slimify/tutorial/)
+- [Slim every release](https://valentincalomme.github.io/slimify/automate/)
+
+Look up how to do something:
+
+- [Choose your settings](https://valentincalomme.github.io/slimify/profiles/)
 - [See what a wheel is made of](https://valentincalomme.github.io/slimify/makeup/)
 - [Slim a wheel](https://valentincalomme.github.io/slimify/slimming/)
-- [Configuration](https://valentincalomme.github.io/slimify/configuration/)
 - [Limit the size](https://valentincalomme.github.io/slimify/limits/)
 - [Compare two wheels](https://valentincalomme.github.io/slimify/verify/)
 - [Find what a package needs](https://valentincalomme.github.io/slimify/diagnose/)
 - [Make a badge](https://valentincalomme.github.io/slimify/badge/)
+- [Solve problems](https://valentincalomme.github.io/slimify/problems/)
+
+Look up the details:
+
+- [Configuration](https://valentincalomme.github.io/slimify/configuration/)
+- [Command reference](https://valentincalomme.github.io/slimify/reference/)
 - [Use it from Python](https://valentincalomme.github.io/slimify/python/)
 - [How it stays safe](https://valentincalomme.github.io/slimify/safety/)
-- [Command reference](https://valentincalomme.github.io/slimify/reference/)
 
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/valentincalomme/slimify/blob/main/CONTRIBUTING.md) for the commands that run the tests and linters.
+The [documentation for contributors](https://valentincalomme.github.io/slimify/contributing/) takes you through a first change, and explains how slimify is built and why. [CONTRIBUTING.md](https://github.com/valentincalomme/slimify/blob/main/CONTRIBUTING.md) has the commands and rules.
 
 ## License
 

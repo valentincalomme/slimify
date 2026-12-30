@@ -2,6 +2,7 @@
 #
 # .console  Commands with their output
 # .toml     Settings
+# .yml      Workflows for GitHub Actions
 # .txt      Python code. It isn't .py, so that linters and pytest leave it alone.
 #
 # After a change in what slimify prints or writes, run the tests with UPDATE_EXAMPLES=1 to
@@ -9,3 +10,4 @@
 !*.console
 !*.toml
 !*.txt
+!*.yml

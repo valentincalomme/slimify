@@ -1,0 +1,2 @@
+$ slimify check dist/*.whl --max-size 500KiB
+slimify: --max-size: '500KiB' is not a size, use for example 500kB or 2MB

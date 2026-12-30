@@ -1,0 +1,8 @@
+$ slimify slim dist/*.whl -o slimmed
+recipes-1.0.0-py3-none-any.whl (1.8 kB)
+
+Removed 1 file:
+  recipes/tests/test_scaling.py
+
+Now 1.5 kB, 18.1% smaller.
+Written to slimmed/recipes-1.0.0-py3-none-any.whl

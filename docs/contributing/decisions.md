@@ -1,0 +1,102 @@
+# Design decisions
+
+These are the choices that shape slimify, with the reasons behind them. Read the one that touches your change before you start. If you disagree with one, open an issue and say what has changed since.
+
+Each decision has a status:
+
+- **Decided** by the maintainer. Changing it needs their agreement first.
+- **Working choice**, made while building. It has reasons too, but a better idea is welcome.
+
+## What slimify is
+
+### Only unnecessary files go by default
+
+*Decided.* Without settings, slimify removes files such as tests, and leaves the code alone. Everything else has to be asked for.
+
+Removing docstrings breaks some packages. `import numpy.ma` fails without them, for example. Someone who tries slimify for the first time should get a wheel that works.
+
+### It works on finished wheels
+
+*Decided.* Slimify starts after the build, and doesn't depend on the build backend. All backends make the same kind of file, so one implementation covers all of them. Advice that is specific to one backend belongs in the documentation.
+
+A [plugin for hatch](../ideas.md) is an idea for later. It would call the same functions on the finished wheel.
+
+### Showing sizes is half of the goal
+
+*Decided.* Slimify does not only make wheels smaller. It also shows what takes the space, including dependencies, and lets maintainers set a limit. Many wheels are large for a reason that no tool can remove, and only a person who sees it can act on it.
+
+### Pure Python, without dependencies
+
+*Decided* that it is pure Python, and a *working choice* that it has no dependencies. A tool against needless downloads should not cause many itself. It can also run from a checkout without being installed, and the GitHub Action does that.
+
+The price is that slimify reads the conditions in requirements, such as `python_version < "3.12"`, with a small piece of code of its own.
+
+### Python 3.11 and later
+
+*Decided.* Every version that is supported is tested, and the next one is tried early.
+
+## What it removes
+
+### Small choices instead of levels
+
+*Decided.* An earlier design had levels from careful to aggressive. Users want to combine things in ways that no level fits, such as "remove `noqa`, but keep my explanations" or "only the docstrings of private code". So `comments` and `docstrings` take kinds, parts and scopes.
+
+### Every comment may go, except for licences
+
+*Decided* that all comments may go for those who ask, including the ones for tools. A *working choice* that licence and copyright notices always stay, without a setting. Many licences ask you to keep the notice, and a mistake with that isn't visible in any test.
+
+### Scopes only add up
+
+*Working choice.* `sections,private:all` means both, and nothing can be excluded. Then the order of the list doesn't matter, and it is always clear why something was removed. `# slimify: keep` protects a single docstring.
+
+### Type stubs are advice, not a feature
+
+*Decided.* Moving types to a package of their own changes how a project is maintained. [Ship type stubs separately](../stubs.md) explains how to do it, and slimify doesn't do it for you.
+
+## How it stays safe
+
+### Follow the imports, don't trust names
+
+*Working choice.* The first version only had rules for paths. On real wheels, these flagged `django.test`, the files that `boto3` and `botocore` read, and the C sources that Cython and Numba use for compiling. Now imports and names in strings can clear a file. See [How it finds unnecessary files](files.md).
+
+The price is that some files stay that could go. That is the right side to be wrong on.
+
+### Cut characters, and compare the program
+
+*Working choice.* Writing code back from a syntax tree would be simpler, but it changes every line, and mistakes would be hard to see. Slimify cuts exact pieces out, keeps the line numbers, and compares the programs. See [How it changes code](code.md).
+
+### Ask pip about dependencies
+
+*Working choice.* Working out versions is hard, and users would notice each difference with what they really get. pip can answer without installing anything. The price is that it only answers for the system it runs on.
+
+### Search for what is needed
+
+*Decided* that slimify helps maintainers to find the few docstrings that a package can't do without. A *working choice* that it does so by halves, and with imports or a command of the user. Reading the code can't tell this reliably, since a docstring can be used far away from where it is written.
+
+## How the project is run
+
+### Examples are tests
+
+*Decided.* Each example in the documentation is run by the tests. See [Tests and documentation](testing.md).
+
+### Full coverage, with property tests
+
+*Decided.* The fast tests cover every line and branch. Hypothesis helps where a rule holds for every input. Mutation testing is useful now and then, but developers run it by hand and it isn't part of the repository.
+
+### Existing tools over our own scripts
+
+*Decided.* Each script has to be maintained. For example, a script for releases was replaced with bump-my-version, towncrier and a few lines in the `justfile`.
+
+## What we left out, for now
+
+These were considered and measured. They may still come, see [Ideas](../ideas.md).
+
+| Idea | Why it isn't there |
+| --- | --- |
+| Joining lines, as tools for JavaScript do | Saves about 4%, and the line numbers in tracebacks would no longer match the repository |
+| Removing type hints | Code such as Pydantic models reads them while running |
+| Removing code for other Python versions or systems | Saves at most 0.3% in wheels that are made for one system. It saves more in a few others, but those are for every version and system, and need that code |
+
+## Add a decision
+
+Write one when a choice shapes later work and is costly to reverse. Do it before you build, in the same pull request or an earlier one. Give it a short title that states the choice, a status, the reason, and what it costs. If a decision changes, change the text here. The history of the file has the old one.
