@@ -5,6 +5,7 @@
 | Place | What it tests | Speed |
 | --- | --- | --- |
 | `tests/test_*.py` | One module each, with small wheels and sources that the test makes itself | Fast |
+| `tests/test_in_sync.py` | Facts that are written in more than one file, such as the supported versions of Python | Fast |
 | `tests/test_properties.py` | Rules that hold for every input, with examples that Hypothesis makes up | Fast |
 | Examples in docstrings | That the example is right | Fast |
 | `tests/usage` | Everything that the documentation shows | Fast, except for a few that build packages |
