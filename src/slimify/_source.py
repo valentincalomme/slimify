@@ -21,7 +21,7 @@ from collections.abc import (
     MutableSequence,
     Sequence,
 )
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from fnmatch import fnmatchcase
 from pathlib import PurePosixPath
 
@@ -61,6 +61,39 @@ class CannotSlimError(Exception):
     """The source can't be changed safely, so it has to stay as it is."""
 
 
+@dataclass(frozen=True)
+class _Module:
+    """What the functions below need to know of a module."""
+
+    tree: ast.Module
+    encoding: str
+    lines: list[str]
+    """Not a tuple, because this is what slimming edits."""
+    comments: Sequence[tuple[int, int]]
+    """The line, counted from 1, and column where each comment starts."""
+
+
+def _read(source: bytes) -> _Module:
+    """Read a module, or raise `CannotSlimError` with the reason why that fails."""
+    tree = parse(source)
+    if tree is None:
+        msg = "this Python version can't parse it"
+        raise CannotSlimError(msg)
+    try:
+        encoding, _ = tokenize.detect_encoding(io.BytesIO(source).readline)
+        text = source.decode(encoding)
+        comments = tuple(_find_comments(text))
+    except (SyntaxError, tokenize.TokenError, UnicodeError, RecursionError) as error:
+        msg = f"it can't be read: {error}"
+        raise CannotSlimError(msg) from error
+    # Python ends a line there, and the split below doesn't, so the numbers of lines
+    # would not match.
+    if "\r" in text.replace("\r\n", "\n"):
+        msg = "it has old Mac line endings"
+        raise CannotSlimError(msg)
+    return _Module(tree, encoding, text.split("\n"), comments)
+
+
 def slim_source(
     source: bytes,
     settings: Settings,
@@ -77,35 +110,25 @@ def slim_source(
     >>> slim_source(b"x = 1  # one", Settings(comments=("all",)))
     b'x = 1'
     """
-    tree = parse(source)
-    if tree is None:
-        msg = "this Python version can't parse it"
-        raise CannotSlimError(msg)
-    try:
-        encoding, _ = tokenize.detect_encoding(io.BytesIO(source).readline)
-        text = source.decode(encoding)
-        # Python ends a line there, and the split below doesn't, so the numbers of lines
-        # would not match.
-        if "\r" in text.replace("\r\n", "\n"):
-            msg = "it has old Mac line endings"
-            raise CannotSlimError(msg)
-        lines = text.split("\n")
-        found = list(_find_comments(text))
-        directives = _find_directives(lines, found)
-        if "skip-file" in directives.values():
-            return source
+    module = _read(source)
+    lines, found = module.lines, module.comments
+    directives = _find_directives(lines, found)
+    if "skip-file" in directives.values():
+        return source
 
-        settings = _follow_directives(settings, directives)
+    settings = _follow_directives(settings, directives)
+    try:
         _remove_comments(lines, found, settings.comments, kept=set(directives))
         if settings.docstrings:
-            chosen = _choose_docstrings(tree, settings, path, directives)
+            chosen = _choose_docstrings(module.tree, settings, path, directives)
             _edit_docstrings(lines, [c for c in chosen if c[1].lineno not in needed])
-        result = "\n".join(lines).encode(encoding)
+        result = "\n".join(lines).encode(module.encoding)
         # This makes a mistake in the steps above harmless, so nothing may skip it.
         if not is_same_program(source, result, docstrings=bool(settings.docstrings)):
             msg = "the result would not be the same program"
             raise CannotSlimError(msg)
-    except (SyntaxError, tokenize.TokenError, UnicodeError, RecursionError) as error:
+    except RecursionError as error:
+        # Python can parse more nested code than it can walk through afterwards.
         msg = f"it can't be read: {error}"
         raise CannotSlimError(msg) from error
     return result
@@ -122,20 +145,8 @@ def find_comments(source: bytes, kinds: Collection[str]) -> dict[int, str]:
     >>> find_comments(b"# Copyright Ada\n# TODO: ask Bob\nx = 1  # one", ["all"])
     {2: '# TODO: ask Bob', 3: '# one'}
     """
-    if parse(source) is None:
-        msg = "this Python version can't parse it"
-        raise CannotSlimError(msg)
-    try:
-        encoding, _ = tokenize.detect_encoding(io.BytesIO(source).readline)
-        text = source.decode(encoding)
-        if "\r" in text.replace("\r\n", "\n"):
-            msg = "it has old Mac line endings"
-            raise CannotSlimError(msg)
-        lines = text.split("\n")
-        found = list(_find_comments(text))
-    except (SyntaxError, tokenize.TokenError, UnicodeError) as error:
-        msg = f"it can't be read: {error}"
-        raise CannotSlimError(msg) from error
+    module = _read(source)
+    lines, found = module.lines, module.comments
     directives = _find_directives(lines, found)
     if not {"skip-file", "keep-comments"}.isdisjoint(directives.values()):
         return {}
@@ -163,15 +174,16 @@ def find_docstrings(
     >>> find_docstrings(source, Settings(docstrings=("all",)), PurePosixPath("a.py"))
     {3: 'A.f'}
     """
-    tree = parse(source)
-    if tree is None or not settings.docstrings:
+    if not settings.docstrings:
         return {}
-    encoding, _ = tokenize.detect_encoding(io.BytesIO(source).readline)
-    text = source.decode(encoding)
-    directives = _find_directives(text.split("\n"), _find_comments(text))
+    try:
+        module = _read(source)
+    except CannotSlimError:
+        return {}
+    directives = _find_directives(module.lines, module.comments)
     settings = _follow_directives(settings, directives)
-    names = _qualified_names(tree)
-    chosen = _choose_docstrings(tree, settings, path, directives)
+    names = _qualified_names(module.tree)
+    chosen = _choose_docstrings(module.tree, settings, path, directives)
     return {
         docstring.lineno: names[node]
         for node, docstring, _ in sorted(chosen, key=lambda c: c[1].lineno)
@@ -187,29 +199,22 @@ def split_source(source: bytes) -> tuple[bytes, bytes, bytes] | None:
     >>> split_source(b"'Doc.'; x = 1  # one")
     (b"'Doc.'; x = 1  # one", b"'Doc.'; x = 1", b'; x = 1')
     """
-    tree = parse(source)
-    if tree is None:
-        return None
     try:
-        encoding, _ = tokenize.detect_encoding(io.BytesIO(source).readline)
-        text = source.decode(encoding)
-        if "\r" in text.replace("\r\n", "\n"):
-            return None
-        lines = text.split("\n")
-        for number, column in _find_comments(text):
-            lines[number - 1] = lines[number - 1][:column].rstrip()
-        without_comments = "\n".join(lines).encode(encoding)
-        docstrings = filter(None, map(_get_docstring, _documented_nodes(tree)))
-        # The result is only measured, so nothing checks here that it is still a
-        # program.
-        for node in sorted(docstrings, key=lambda node: -node.lineno):
-            first, last = node.lineno - 1, (node.end_lineno or 0) - 1
-            before = lines[first][: _column(lines[first], node.col_offset)]
-            after = lines[last][_column(lines[last], node.end_col_offset or 0) :]
-            lines[first : last + 1] = [before + after]
-        return source, without_comments, "\n".join(lines).encode(encoding)
-    except (SyntaxError, tokenize.TokenError, UnicodeError, RecursionError):
+        module = _read(source)
+    except CannotSlimError:
         return None
+    lines = module.lines
+    for number, column in module.comments:
+        lines[number - 1] = lines[number - 1][:column].rstrip()
+    without_comments = "\n".join(lines).encode(module.encoding)
+    docstrings = filter(None, map(_get_docstring, _documented_nodes(module.tree)))
+    # The result is only measured, so nothing checks here that it is still a program.
+    for node in sorted(docstrings, key=lambda node: -node.lineno):
+        first, last = node.lineno - 1, (node.end_lineno or 0) - 1
+        before = lines[first][: _column(lines[first], node.col_offset)]
+        after = lines[last][_column(lines[last], node.end_col_offset or 0) :]
+        lines[first : last + 1] = [before + after]
+    return source, without_comments, "\n".join(lines).encode(module.encoding)
 
 
 def is_same_program(before: bytes, after: bytes, *, docstrings: bool) -> bool:
