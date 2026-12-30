@@ -8,7 +8,7 @@ They may be wrong about a file that the package uses, because `inspection` check
 
 import enum
 import re
-from collections.abc import Collection
+from collections.abc import Container
 from fnmatch import fnmatchcase
 from pathlib import PurePosixPath
 
@@ -116,7 +116,7 @@ LEFTOVER_FILES = (
 )
 
 
-def categorize(path: PurePosixPath, siblings: Collection[str]) -> Category | None:
+def categorize(path: PurePosixPath, siblings: Container[str]) -> Category | None:
     """Return the category of a file that looks unnecessary, or None.
 
     `siblings` holds every path in the wheel. A `.pyc` file next to no `.py` file

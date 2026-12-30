@@ -12,7 +12,14 @@ import io
 import re
 import tokenize
 import warnings
-from collections.abc import Collection, Iterable, Iterator, MutableSequence, Sequence
+from collections.abc import (
+    Collection,
+    Container,
+    Iterable,
+    Iterator,
+    MutableSequence,
+    Sequence,
+)
 from collections.abc import Set as AbstractSet
 from fnmatch import fnmatchcase
 from pathlib import PurePosixPath
@@ -53,7 +60,7 @@ def slim_source(
     source: bytes,
     settings: Settings,
     path: PurePosixPath = PurePosixPath(),
-    needed: Collection[int] = (),
+    needed: Container[int] = (),
 ) -> bytes:
     """Return the source without the comments and docstrings that have to go.
 
@@ -246,7 +253,7 @@ def _remove_comments(
     lines: MutableSequence[str],
     found: Collection[tuple[int, int]],
     comments: Collection[str],
-    kept: Collection[int],
+    kept: Iterable[int],
 ) -> None:
     kept_lines = _licence_lines(lines, found).union(kept)
     if Comments.ALL not in comments:
@@ -351,7 +358,7 @@ def _choose_docstrings(
 
 def _edit_docstrings(
     lines: MutableSequence[str],
-    chosen: Iterable[tuple[Documented, ast.stmt, AbstractSet[str]]],
+    chosen: Iterable[tuple[Documented, ast.stmt, Container[str]]],
 ) -> None:
     # From the end, so that an edit doesn't move the ones that are still to come.
     for node, docstring, parts in sorted(chosen, key=lambda c: -c[1].lineno):
@@ -361,7 +368,7 @@ def _edit_docstrings(
 def _edit_docstring(
     lines: MutableSequence[str],
     docstring: ast.stmt,
-    parts: Collection[str],
+    parts: Container[str],
     *,
     can_be_cut: bool,
 ) -> None:

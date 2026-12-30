@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
-from collections.abc import Sequence
+from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -116,7 +116,7 @@ def environment_for(site: Path) -> dict[str, str]:
     }
 
 
-def import_modules(site: Path, modules: Sequence[str]) -> dict[str, Outcome]:
+def import_modules(site: Path, modules: Collection[str]) -> dict[str, Outcome]:
     """Import modules of an unpacked wheel, in a new Python process."""
     outcomes: dict[str, Outcome] = {}
     with tempfile.TemporaryDirectory(
@@ -163,7 +163,7 @@ def compare_outcomes(old: Outcome, new: Outcome) -> str | None:
 
 
 def _import_all(
-    wheel: str | os.PathLike[str], modules: Sequence[str]
+    wheel: str | os.PathLike[str], modules: Collection[str]
 ) -> dict[str, Outcome]:
     with tempfile.TemporaryDirectory(
         prefix="slimify-", ignore_cleanup_errors=True

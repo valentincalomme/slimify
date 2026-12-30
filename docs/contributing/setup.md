@@ -55,4 +55,28 @@ uv downloads every version of Python that you don't have yet. [prek](https://pre
 
 A new version of Ruff can bring new rules, which are on from the start. `uv.lock` has the version, so they only show up in the pull request that upgrades it.
 
-[ast-grep](https://ast-grep.github.io) checks what Ruff has no rule for. There is one such rule, in `ast-grep.yml`: parameters in `src` take abstract collections, such as `Sequence[str]` instead of `list[str]`. Then a caller can pass a tuple too, and the type shows whether the function changes what it gets. If the rule is wrong about a line, put `# ast-grep-ignore: abstract-parameter` above it, with the reason.
+## The types of parameters
+
+A parameter asks for no more than the function uses, and the more abstract its type, the better:
+
+| The function | Type from `collections.abc` |
+| --- | --- |
+| Loops over it once | `Iterable` |
+| Only uses `in` | `Container` |
+| Only uses `len()` | `Sized` |
+| Does several of these, or loops more than once | `Collection` |
+| Uses an index or a slice | `Sequence` |
+| Looks up keys | `Mapping` |
+| Changes it | `MutableSequence`, `MutableMapping` or `MutableSet` |
+
+There are three reasons for this:
+
+- **Callers have more choice.** They can pass a tuple, a set or a generator without making a list of it first.
+- **Subtypes fit.** A `list[bool]` is not a `list[int]`, because a function could add a number to it. `list` is invariant. The types above that can't change anything are covariant, so a `list[bool]` is an `Iterable[int]`.
+- **Functions fit in more places.** The parameters of a function are contravariant: one that takes an `Iterable[str]` can be used where a function that takes a `list[str]` is expected, and not the other way around.
+
+What a function returns is the opposite. There, a precise type such as `list[str]` gives the caller the most.
+
+Take care with `Iterable`. A generator is empty after the first loop, and the type checker doesn't notice a second one.
+
+[ast-grep](https://ast-grep.github.io) refuses `list`, `dict`, `set`, `frozenset` and `tuple[str, ...]` as the type of a parameter in `src`, with the rule in `ast-grep.yml`. Ruff has no such rule. No tool can tell whether a more abstract type would do, so look at that in a review. If the rule is wrong about a line, put `# ast-grep-ignore: abstract-parameter` above it, with the reason.

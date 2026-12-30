@@ -6,7 +6,14 @@ import itertools
 import json
 import sys
 import textwrap
-from collections.abc import Callable, Generator, Iterable, Sequence
+from collections.abc import (
+    Callable,
+    Collection,
+    Generator,
+    Iterable,
+    Sequence,
+    Sized,
+)
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -74,7 +81,7 @@ TITLES = {
 }
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def main(argv: Iterable[str] | None = None) -> int:
     """Run the command line interface and return the exit code."""
     options = build_parser().parse_args(argv)
     given = {
@@ -421,7 +428,7 @@ def _check(options: argparse.Namespace, settings: Settings) -> int:
 
 
 def _check_wheel(
-    wheel: str, settings: Settings, extras: Sequence[str], *, show_all: bool
+    wheel: str, settings: Settings, extras: Iterable[str], *, show_all: bool
 ) -> tuple[str, bool]:
     report = inspect_wheel(wheel, settings)
     problems: list[str] = []
@@ -609,7 +616,7 @@ def _tip(item: Item, problem: Problem) -> str:
     )
 
 
-def _count_items(items: Sequence[Item]) -> str:
+def _count_items(items: Collection[Item]) -> str:
     counts = [
         (sum(i.line is None for i in items), "file"),
         (sum(bool(i.line) for i in items), "docstring"),
@@ -1006,7 +1013,7 @@ def _section(title: str, files: Sequence[FlaggedFile], *, show_all: bool) -> lis
     return lines
 
 
-def _count(files: Sequence[object]) -> str:
+def _count(files: Sized) -> str:
     return f"{len(files)} file{'' if len(files) == 1 else 's'}"
 
 

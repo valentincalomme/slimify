@@ -11,7 +11,7 @@ import shutil
 import tempfile
 import zipfile
 import zlib
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Container, Iterable, Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 
@@ -162,9 +162,9 @@ class _Edits:
 
 def _edit_modules(
     contents: WheelContents,
-    removed: Collection[str],
+    removed: Container[str],
     settings: Settings,
-    needed: Collection[Item],
+    needed: Iterable[Item],
 ) -> _Edits:
     edits = _Edits()
     needed_lines: dict[str, set[int]] = {}
@@ -192,7 +192,7 @@ def _edit_modules(
 
 
 def slim_module(
-    source: bytes, settings: Settings, path: PurePosixPath, needed: Collection[int]
+    source: bytes, settings: Settings, path: PurePosixPath, needed: Container[int]
 ) -> bytes:
     """Do the same as `slim_source`, where `needed` can hold `COMMENTS` too."""
     if COMMENTS in needed:
@@ -225,7 +225,7 @@ def _write(
     path: Path,
     contents: WheelContents,
     record: str,
-    removed: Collection[str],
+    removed: Container[str],
     changed: Mapping[str, bytes],
 ) -> None:
     with zipfile.ZipFile(path, "w") as archive:
@@ -262,7 +262,7 @@ def _best_level(data: bytes) -> int:
 
 
 def _update_record(
-    record: bytes, removed: Collection[str], changed: Mapping[str, bytes]
+    record: bytes, removed: Container[str], changed: Mapping[str, bytes]
 ) -> bytes:
     output = io.StringIO()
     writer = csv.writer(output, lineterminator="\n")

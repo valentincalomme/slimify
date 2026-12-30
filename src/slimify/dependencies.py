@@ -14,7 +14,7 @@ import sys
 import tempfile
 import urllib.parse
 import urllib.request
-from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -108,8 +108,8 @@ Node = tuple[str, str]
 def measure_dependencies(
     wheel: str | os.PathLike[str],
     extras: Iterable[str] = (),
-    include: Collection[str] = (),
-    exclude: Collection[str] = (),
+    include: Iterable[str] = (),
+    exclude: Iterable[str] = (),
 ) -> Dependencies:
     """Find out what gets installed along with a wheel, and how large that is.
 
@@ -222,7 +222,7 @@ class _Edges:
 
     def __init__(
         self,
-        requirements: Mapping[str, Sequence[str]],
+        requirements: Mapping[str, Collection[str]],
         environment: Mapping[str, str],
     ) -> None:
         self.requirements = requirements
@@ -344,7 +344,7 @@ def _normalize(name: str) -> str:
     return re.sub(r"[-_.]+", "-", name.strip()).lower()
 
 
-def _ask_pip(wheel: Path, extras: Sequence[str]) -> dict[str, Any]:
+def _ask_pip(wheel: Path, extras: Collection[str]) -> dict[str, Any]:
     """Return the report of what pip would install."""
     name = wheel.name.split("-")[0]
     chosen = f"[{','.join(extras)}]" if extras else ""

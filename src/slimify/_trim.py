@@ -3,7 +3,7 @@
 import ast
 import re
 import warnings
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Container, Sequence
 
 from slimify.settings import Docstrings
 
@@ -24,7 +24,7 @@ FENCE = re.compile(r"\s*(```|~~~).*")
 FindEnd = Callable[[Sequence[str], int], int | None]
 
 
-def trim_docstring(literal: str, parts: Collection[str]) -> str:
+def trim_docstring(literal: str, parts: Container[str]) -> str:
     """Trim a docstring that is written as a string literal, quotes included.
 
     The literal is returned as it is when there is nothing to trim, or when trimming
@@ -51,7 +51,7 @@ def trim_docstring(literal: str, parts: Collection[str]) -> str:
     return result
 
 
-def trim_text(text: str, parts: Collection[str]) -> str:
+def trim_text(text: str, parts: Container[str]) -> str:
     r"""Remove parts from the text of a docstring.
 
     >>> trim_text("Add numbers.\n\nArgs:\n    a: One.\n\nFast.", ["sections"])

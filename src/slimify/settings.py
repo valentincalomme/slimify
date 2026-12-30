@@ -4,7 +4,7 @@ import enum
 import os
 import re
 import tomllib
-from collections.abc import Collection, Iterable, Mapping
+from collections.abc import Container, Iterable, Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -104,7 +104,7 @@ class Settings:
                 msg = f"{scope!r} is not one of {_choices(SCOPES)}"
                 raise SettingsError(msg)
 
-    def docstring_parts(self, scopes: Collection[str]) -> set[str]:
+    def docstring_parts(self, scopes: Container[str]) -> set[str]:
         """Return what has to go from a docstring that is in all of these scopes.
 
         >>> settings = Settings(docstrings=("sections", "private:doctests"))
