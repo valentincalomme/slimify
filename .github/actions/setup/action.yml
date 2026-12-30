@@ -1,0 +1,27 @@
+# The first step of almost every job. Workflows use it as `$/.github/actions/setup`. The `$`
+# stands for this repository at the commit that runs, so nothing has to be checked out before.
+name: setup
+description: Check out the repository, install uv and just, and make uv keep to uv.lock.
+
+inputs:
+  fetch-depth:
+    description: How many commits to check out. 0 is the whole history.
+    default: "1"
+  locked:
+    description: Fail when uv.lock doesn't match pyproject.toml, instead of updating it.
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: ${{ inputs.fetch-depth }}
+        persist-credentials: false
+
+    # Installs uv and just, with the versions in mise.toml
+    - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+
+    - if: inputs.locked == 'true'
+      shell: bash
+      run: echo "UV_LOCKED=1" >> "$GITHUB_ENV"

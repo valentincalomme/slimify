@@ -1,0 +1,94 @@
+# Use any build backend
+
+Slimify works with every build backend. It reads the finished wheel, and all wheels have the same format. It never looks at the settings of your backend, and nothing in it is made for one in particular.
+
+In December 2026, we built the same small package with Hatchling, setuptools, uv, Poetry, PDM, Flit, maturin, scikit-build-core and meson-python. Slimify removed the same kinds of files from each wheel, and the slimmed wheels installed and worked. The tests of slimify repeat this for the first six. The other three need a compiler, so we tried those by hand on Linux.
+
+What does differ is what each backend puts in a wheel, and how you change that.
+
+## What ends up in the wheel
+
+All nine put a `tests` directory in the wheel when it is inside the package. They differ in the other files they find there:
+
+| Backend | Other files inside the package |
+| --- | --- |
+| Hatchling, Poetry, maturin, scikit-build-core | All, except what `.gitignore` lists |
+| uv, PDM, Flit | All, also what `.gitignore` lists |
+| setuptools | Python files and type information, and data that you declare or that is in `MANIFEST.in` |
+| meson-python | What `meson.build` installs |
+
+So with uv, PDM and Flit, look out for files that only exist on your computer, such as `.DS_Store` or a log. Slimify removes the ones that it knows. For others, use [`remove`](slimming.md#choose-files-yourself).
+
+## Leave tests out from the start
+
+You can let slimify remove the tests after each build, or tell your backend to leave them out. The second also makes the build itself tidy, and `slimify check` tells you when something slips through. These examples are for a package in `src/greetings`:
+
+=== "Hatchling"
+
+    ```toml title="pyproject.toml"
+    --8<-- "tests/usage/backends/hatchling.toml"
+    ```
+
+=== "setuptools"
+
+    ```toml title="pyproject.toml"
+    --8<-- "tests/usage/backends/setuptools.toml"
+    ```
+
+=== "uv"
+
+    ```toml title="pyproject.toml"
+    --8<-- "tests/usage/backends/uv_build.toml"
+    ```
+
+=== "Poetry"
+
+    ```toml title="pyproject.toml"
+    --8<-- "tests/usage/backends/poetry.toml"
+    ```
+
+=== "PDM"
+
+    ```toml title="pyproject.toml"
+    --8<-- "tests/usage/backends/pdm.toml"
+    ```
+
+=== "Flit"
+
+    ```toml title="pyproject.toml"
+    --8<-- "tests/usage/backends/flit.toml"
+    ```
+
+The settings for Poetry, PDM and Flit also leave the tests out of the source distribution (sdist).
+
+For the others:
+
+- maturin has [`exclude`](https://www.maturin.rs/config), as in `exclude = ["**/tests/**"]`.
+- scikit-build-core has [`wheel.exclude`](https://scikit-build-core.readthedocs.io/en/stable/reference/configs.html), as in `wheel.exclude = ["greetings/tests/**"]`.
+- meson-python installs what `meson.build` says. If that uses `install_subdir`, add `exclude_directories: ['tests']` there.
+
+## Flit, and other settings for the sdist
+
+Flit can't leave files out of a wheel, only out of the sdist. That still works if you build the wheel from the sdist, which `uv build` and `python -m build` do when you run them without `--wheel`.
+
+`--build` and the [hook](limits.md#before-you-push) build the wheel straight from your project. So they still see files that only your settings for the sdist leave out, with any backend. In that case, build first and check the result:
+
+```bash
+uv build
+slimify check dist/*.whl
+```
+
+## setuptools, and files from an earlier build
+
+setuptools keeps files in `build` and in a directory that ends in `.egg-info`, and uses them again. After you exclude or delete something, it can still end up in the next wheel. Remove both directories after such a change. A fresh checkout, as in CI, doesn't have this problem.
+
+## When to run slimify
+
+Slimify is a step after the build, not a plugin for a backend. That is why it works with all of them:
+
+```bash
+uv build
+slimify slim dist/*.whl --in-place
+```
+
+The sdist stays as it is. When someone installs from the sdist, their computer builds the wheel, and slimify isn't part of that.

@@ -41,6 +41,9 @@ def flagged(wheel: Path) -> dict[str, Category]:
         ("demo/.DS_Store", Category.LEFTOVERS),
         (".github/workflows/ci.yml", Category.LEFTOVERS),
         ("setup.py", Category.LEFTOVERS),
+        ("demo/Cargo.toml", Category.LEFTOVERS),
+        ("demo/hatch_build.py", Category.LEFTOVERS),
+        ("demo/uv.lock", Category.LEFTOVERS),
     ],
 )
 def test_flags_unnecessary_files(
@@ -55,6 +58,7 @@ def test_flags_unnecessary_files(
     [
         "demo/py.typed",
         "demo/core.pyi",
+        "demo/cmake/CMakeLists.txt",
         "demo/data.json",
         "demo/testing.py",
         "demo/test_data.py",

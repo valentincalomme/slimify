@@ -26,7 +26,7 @@ By default slimify only removes files, and leaves your code as it is. `slimify i
 | `docs` | `docs/`, `examples/`, `benchmarks/`, `README.md` |
 | `sources` | `.c`, `.cpp`, `.pyx` and similar, but not headers or `.pxd` files |
 | `bytecode` | `__pycache__/`, and `.pyc` files next to their `.py` file |
-| `leftovers` | `.gitignore`, `setup.py`, `pyproject.toml`, `.DS_Store` |
+| `leftovers` | `.gitignore`, `.DS_Store`, and files for the build such as `pyproject.toml`, `setup.py` and `Cargo.toml` |
 | `chosen` | files that you asked to remove with `--remove` |
 
 A name alone can mislead: `django.test` is part of Django's public API. So slimify reads the code with `ast`, follows the imports from the rest of the package and from its entry points, and leaves the files it reaches alone. It also leaves most files alone whose name appears in a string in the code, because the package may open them.
