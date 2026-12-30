@@ -5,6 +5,7 @@ import base64
 import csv
 import hashlib
 import io
+import logging
 import os
 import re
 import shutil
@@ -26,6 +27,9 @@ from slimify.inspection import (
 from slimify.settings import Settings
 
 __all__ = ["ChangedFile", "Item", "SkippedFile", "SlimReport", "slim_wheel"]
+
+
+_LOG = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -129,12 +133,14 @@ def slim_wheel(
             new_size = new.stat().st_size
             changed = tuple(edits.changed)
         else:
+            _LOG.debug("not smaller, so this is a copy of the original")
             shutil.copyfile(wheel, new)
             new_size, removed, changed = size, (), ()
         output = None
         if directory is not None:
             output = directory / wheel.name
             new.replace(output)
+            _LOG.debug("wrote %s, %d bytes instead of %d", output, new_size, size)
 
     return SlimReport(
         wheel=wheel,
@@ -183,6 +189,7 @@ def _edit_modules(
         try:
             new = slim_module(source, file_settings, path, lines)
         except CannotSlimError as error:
+            _LOG.debug("%s stays as it is: %s", name, error)
             edits.skipped.append(SkippedFile(name, str(error)))
             continue
         if new != source:

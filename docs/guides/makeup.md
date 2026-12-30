@@ -32,7 +32,7 @@ A small wheel can still mean a large download, because of the packages that it n
 
 Dependencies differ between systems and versions of Python. Slimify counts them for the ones that it runs on, so run it in each environment that you care about, for example in CI. Add `--extras NAMES` to count the dependencies of extras.
 
-This needs pip or uv, which looks up the packages in the index that it is set up for. Nothing is installed. A dependency that has no wheel is an error, since building one would run its code.
+This needs pip or uv, which looks up the packages in the index that it is set up for, or in [a private index](private-index.md) that you choose. Nothing is installed. A dependency that has no wheel is an error, since building one would run its code.
 
 ### Why is a dependency so large?
 

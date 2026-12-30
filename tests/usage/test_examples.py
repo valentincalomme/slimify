@@ -155,6 +155,13 @@ def test_overrides_example(tmp_path: Path) -> None:
     assert "# a code, not a name" not in cli_module, "the comment is still there"
 
 
+def test_private_index_example() -> None:
+    """The file is one to commit, so it is accepted and holds no password."""
+    path = HERE / "private" / "slimify.toml"
+    settings = load_settings(config=path, environ={})
+    assert settings.index_url == "https://packages.example.org/simple"
+
+
 CODE = {
     "comments-directives": Settings(comments=("directives",)),
     "comments-todos": Settings(comments=("todos",)),

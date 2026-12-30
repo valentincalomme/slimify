@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from pip._vendor.packaging.markers import Marker
 
-from slimify import dependencies
+from slimify import _log, dependencies
 from slimify.dependencies import (
     DependencyError,
     _applies,
@@ -136,7 +136,7 @@ def test_uses_uv_without_pip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
 
     monkeypatch.setattr(dependencies.importlib.util, "find_spec", lambda _: None)
     monkeypatch.setattr(dependencies.shutil, "which", {"uv": "/bin/uv"}.get)
-    monkeypatch.setattr(dependencies.subprocess, "run", fake)
+    monkeypatch.setattr(_log.subprocess, "run", fake)
     assert download_wheel("other", tmp_path).name == "other-1.0-py3-none-any.whl"
     uv = ["/bin/uv", "tool", "run", "--python", sys.executable, "pip"]
     options = ["--only-binary=:all:", "--disable-pip-version-check", "--quiet"]
@@ -150,17 +150,19 @@ def test_asks_pip_and_installs_nothing(
     """Without one of these options, pip would change the environment of the user."""
     calls: list[tuple[str, ...]] = []
 
-    def fake(*arguments: str) -> str:
+    def fake(*arguments: str, index_url: str | None) -> str:
+        assert index_url == "https://example.org/simple"
         calls.append(arguments)
         path = arguments[3].removeprefix("--report=")
         assert not Path(path).is_relative_to(Path.cwd())
-        Path(path).write_text('{"name": "\u00e9"}', encoding="utf-8")
+        Path(path).write_text('{"install": [], "x": "\u00e9"}', encoding="utf-8")
         return ""
 
     monkeypatch.setattr(dependencies, "_run_pip", fake)
     wheel = tmp_path / "app-1.0-py3-none-any.whl"
-    assert _ask_pip(wheel, []) == {"name": "\u00e9"}
-    _ask_pip(wheel, ["one", "two"])
+    index_url = "https://example.org/simple"
+    assert _ask_pip(wheel, [], index_url) == {"install": [], "x": "\u00e9"}
+    _ask_pip(wheel, ["one", "two"], index_url)
     options = ("install", "--dry-run", "--ignore-installed")
     assert [call[:3] for call in calls] == [options, options]
     assert [call[4:] for call in calls] == [
@@ -217,6 +219,8 @@ def server() -> Iterator[str]:
             found = self.path.startswith("/a.whl")
             self.send_response(200 if found else 404)
             self.send_header("Content-Length", "1234")
+            if self.path.endswith("?sign-in"):
+                self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
 
         # The base class chose the name.
@@ -231,24 +235,22 @@ def server() -> Iterator[str]:
 
 
 def test_download_size(server: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The file is not downloaded, and a password never ends up in a message."""
+    """The file is not downloaded, and a page is not mistaken for the file."""
     monkeypatch.setenv("no_proxy", "127.0.0.1")
     assert _download_size(f"{server}/a.whl") == 1234
-    with pytest.raises(DependencyError, match=r"size of b\.whl .*404") as error:
-        _download_size(f"{server}/a/b.whl?token=secret")
-    assert "secret" not in str(error.value)
+    assert _download_size(f"{server}/b.whl") is None, "the server answers with 404"
+    assert _download_size(f"{server}/a.whl?sign-in") is None, "this is a web page"
 
 
 def test_download_size_does_not_wait_forever(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A server that never answers gives an error."""
+    """A server that never answers doesn't tell the size."""
 
     def fake(_: object, timeout: float | None = None) -> None:
         assert timeout == 60
         raise TimeoutError
 
     monkeypatch.setattr(dependencies.urllib.request, "urlopen", fake)
-    with pytest.raises(DependencyError, match=r"size of a\.whl can't be found"):
-        _download_size("https://example.org/a.whl")
+    assert _download_size("https://example.org/a.whl") is None
 
 
 ENVIRONMENTS = [

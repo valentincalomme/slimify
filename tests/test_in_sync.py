@@ -144,8 +144,8 @@ def test_the_drawing_of_the_modules_is_right() -> None:
         for user in users.strip().split(" & ")
         for used in targets.split(" & ")
     }
-    # The page says that it leaves this one out.
-    imports = {pair for pair in find_imports() if pair[1] != "settings"}
+    # The page says that it leaves these two out.
+    imports = {pair for pair in find_imports() if pair[1] not in {"settings", "_log"}}
     assert arrows <= imports, "an arrow without an import"
 
     ways = set(arrows)
