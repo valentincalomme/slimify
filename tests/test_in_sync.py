@@ -75,6 +75,11 @@ class TestPythonVersions:
         assert f"You need Python {self.oldest} or later." in read(page)
 
 
+def test_the_changelog_has_this_version() -> None:
+    """A version that was set without `just release` would have no release notes."""
+    assert f"\n## {__version__} (" in read("CHANGELOG.md")
+
+
 @pytest.mark.parametrize("page", ["README.md", "docs/start/index.md"])
 def test_a_final_version_is_not_called_a_trial(page: str) -> None:
     """Without a final version, installers need an option to find slimify."""
