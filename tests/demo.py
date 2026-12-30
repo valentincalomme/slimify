@@ -9,7 +9,10 @@ import zipfile
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
+from slimify.slimming import SlimReport
+
 WHEEL_NAME = "greetings-1.0-py3-none-any.whl"
+RECORD = "greetings-1.0.dist-info/RECORD"
 
 CORE = '''\
 # Copyright 2026 The greetings authors
@@ -133,9 +136,8 @@ def build_wheel(
             data = content.encode() if isinstance(content, str) else content
             add(path, data)
             writer.writerow([path, f"sha256={digest(data)}", len(data)])
-        path = "greetings-1.0.dist-info/RECORD"
-        writer.writerow([path, "", ""])
-        add(path, record.getvalue().encode())
+        writer.writerow([RECORD, "", ""])
+        add(RECORD, record.getvalue().encode())
     return wheel
 
 
@@ -170,3 +172,9 @@ def read_wheel(wheel: Path) -> dict[str, bytes]:
     """Return the contents of every file in a wheel."""
     with zipfile.ZipFile(wheel) as archive:
         return {name: archive.read(name) for name in archive.namelist()}
+
+
+def written(report: SlimReport) -> Path:
+    """Return the new wheel."""
+    assert report.output is not None, "no wheel was written"
+    return report.output

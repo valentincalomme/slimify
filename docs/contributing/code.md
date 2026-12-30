@@ -44,5 +44,5 @@ If there is a difference, `slim_source` raises `CannotSlimError`, and the module
 
 - Think about who would miss it, and choose a name for the setting that says what goes.
 - It can never be on by default. See [Design decisions](decisions.md#only-unnecessary-files-go-by-default).
-- Add a test with code before and after to `tests/test_source.py`, and an example for the page [Slim a wheel](../guides/slimming.md). A test fails if that example is missing.
+- Add a test with code before and after to a file in `tests/source`, and an example for the page [Slim a wheel](../guides/slimming.md). A test fails if that example is missing.
 - Run `just explore`, which tries thousands of made-up programs.
