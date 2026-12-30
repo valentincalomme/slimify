@@ -25,6 +25,12 @@ A [plugin for hatch](ideas.md) is an idea for later. It would call the same func
 
 *Decided.* Slimify does not only make wheels smaller. It also shows what takes the space, including dependencies, and lets maintainers set a limit. Many wheels are large for a reason that no tool can remove, and only a person who sees it can act on it.
 
+### Privacy is a reason to slim too
+
+*Decided.* When a project is developed in private, its wheels can still disclose open bugs through tests, and internal notes through comments. Slimify is also there to prevent that.
+
+It is a *working choice* that the defaults stay the same, and that the documentation is open about the limits. Slimify doesn't hide code, and only changes wheels. Someone who trusts it too much is worse off than someone who looks for themselves.
+
 ### Pure Python, without dependencies
 
 *Decided* that it is pure Python, and a *working choice* that it has no dependencies. A tool against needless downloads should not cause many itself. It can also run from a checkout without being installed, and the GitHub Action does that.

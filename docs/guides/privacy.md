@@ -1,0 +1,90 @@
+# Keep internal notes private
+
+A wheel shares more than your program. Anyone who can download it can open it, because a wheel is a zip file. If you develop in private and publish on PyPI, or send a wheel to customers, outsiders can read everything in it.
+
+Slimify removes much of what you wrote only for each other. It doesn't hide your code, so read [what stays](#what-stays) too.
+
+## What a wheel can give away
+
+- **Tests** can point at bugs that are still open. This one tells every reader what to try:
+
+    ```python
+    --8<-- "tests/usage/privacy/shipped_test.txt"
+    ```
+
+- **TODOs and other comments** can name customers, people, plans and weak spots.
+- **Docstrings of private code** are often written for colleagues.
+- **Leftovers**, such as a `.env` file or the settings of your tools, can hold passwords or the names of internal systems.
+
+## What to remove
+
+Tests and the leftovers that slimify knows go by default. Comments and docstrings only go if you ask:
+
+```toml title="pyproject.toml"
+--8<-- "tests/usage/privacy/pyproject.toml"
+```
+
+Take `all` comments here, not only `todos`. A remark about a customer doesn't have to start with `TODO`.
+
+=== "Before"
+
+    ```python
+    --8<-- "tests/usage/privacy/before.txt"
+    ```
+
+=== "After"
+
+    ```python
+    --8<-- "tests/usage/privacy/after.txt"
+    ```
+
+The notes are gone, but the problem isn't. Someone who reads `is_signed_in` closely can still see that it never looks at the password. Slimify takes away the signpost, so fix the bug as well.
+
+For files that slimify doesn't know, use [`remove`](slimming.md#choose-files-yourself).
+
+## What stays
+
+| What | What you can do |
+| --- | --- |
+| The code, with its names, texts and error messages | Expect that people read it |
+| Public docstrings | Write them for users, or remove them with `docstrings = ["all"]`. [A few always stay](slimming.md#what-always-stays) |
+| Comments that belong to a licence or copyright notice. At the top of a file, those are all comments up to the first line of code | Put other comments below the first line of code |
+| Comments in type stubs, scripts, and files that aren't Python, such as JavaScript or SQL | Clean them up before you build |
+| Modules that slimify can't read. The report lists them | Run slimify with the newest Python that you support |
+| What you protect with `keep`, `# slimify: keep` or `# slimify: skip-file` | Check that it holds no notes |
+| Tests that the rest of the package imports | Move what is needed out of the tests |
+| The metadata, with your README and often a name and email address | Check the `[project]` table |
+
+`slimify check` fails when there are unnecessary files, but it says nothing about comments. So it can't tell you that you forgot to remove them.
+
+## The other ways out
+
+Slimify only changes the wheel that you give it. The same notes can leave in other ways:
+
+- **The source distribution (sdist).** `uv build` and `python -m build` make one too, with all comments and often the tests. If you upload it, a clean wheel doesn't help.
+- **Earlier releases.** They stay as they were. [Yanking](https://docs.pypi.org/project-management/yanking) a release on PyPI doesn't remove it. Deleting does, but not from the computers and mirrors that already have a copy.
+- **A public repository.** If your code is there, so are the comments and their history.
+
+To publish only wheels, build only wheels:
+
+```bash
+uv build --wheel --out-dir built
+slimify slim built/*.whl -o dist
+```
+
+Then upload what is in `dist`. This has a price: people can only install your package where one of your wheels fits, and some Linux distributions want the source. A wheel that ends in `py3-none-any.whl` fits every system.
+
+!!! warning "If a password or key was published"
+
+    Replace it right away. Removing it from the next wheel doesn't make it secret again.
+
+## Look before you upload
+
+Unpack the small wheel, and search it for words that shouldn't be there:
+
+```bash
+python -m zipfile -e dist/greetings-1.0-py3-none-any.whl unpacked
+grep -rniE "todo|fixme|hack|acme" unpacked
+```
+
+Add the names of your customers, projects and internal systems. No output means that none of these words were found, not that nothing private is left.
