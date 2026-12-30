@@ -5,9 +5,10 @@
 | Place | What it tests | Speed |
 | --- | --- | --- |
 | `tests/test_*.py` | One module each, with small wheels and sources that the test makes itself | Fast |
+| `tests/source` | Removing comments and docstrings from code, with code before and after | Fast |
 | `tests/cli` | The commands: a file for each, and one for what they print | Fast |
 | `tests/test_in_sync.py` | Facts that are written in more than one file, such as the supported versions of Python | Fast |
-| `tests/test_properties.py` | Rules that hold for every input, with examples that Hypothesis makes up | Fast |
+| `tests/properties` | Rules that hold for every input, with examples that Hypothesis makes up | Fast |
 | Examples in docstrings | That the example is right | Fast |
 | `tests/usage` | Everything that the documentation shows | Fast, except for a few that build packages |
 | `tests/e2e` | That slimmed wheels install and work, with real packages from PyPI | Slow |
@@ -78,7 +79,7 @@ A pull request runs the slow tests on Linux, with the lowest and highest version
 
 ## Property tests
 
-Property tests are in `tests/test_properties.py`. [Hypothesis](https://hypothesis.readthedocs.io) makes up input and looks for an example that breaks a rule. Add one when you can say what is always true, such as "a slimmed wheel holds everything that the report doesn't mention", or when there is something to compare with, such as pip. When it finds a bug, add that example to an ordinary test too. Pull requests use the same examples each time, so they never fail by chance. `just explore` tries 5,000 new examples for each test. Run it after you change what they test. CI runs it every week.
+Property tests are in `tests/properties`. [Hypothesis](https://hypothesis.readthedocs.io) makes up input and looks for an example that breaks a rule. Add one when you can say what is always true, such as "a slimmed wheel holds everything that the report doesn't mention", or when there is something to compare with, such as pip. When it finds a bug, add that example to an ordinary test too. Pull requests use the same examples each time, so they never fail by chance. `just explore` tries 5,000 new examples for each test. Run it after you change what they test. CI runs it every week.
 
 ## Expected failures
 
