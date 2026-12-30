@@ -43,9 +43,9 @@ ci: check changes docs build
 # Run the linters
 [group("check")]
 lint:
+    uv run ast-grep scan --rule ast-grep.yml src
     just --fmt --check
     uv run deptry src
-    uv run ast-grep scan --rule ast-grep.yml src
     uv run ruff check --no-fix pyproject.toml src tests docs/commands.py
     uv run ruff format --check src tests docs/commands.py
     uv run prek run --all-files entry-name entry-text entry-added entry-deprecated entry-removed entry-fixed

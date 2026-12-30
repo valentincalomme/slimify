@@ -224,7 +224,6 @@ def _convert(key: str, value: object, origin: str) -> object:
                 msg = f"{origin}: {error}"
                 raise SettingsError(msg) from error
             return chosen
-        # To Python, True is a number too.
         case _, int() if key in SIZES and not isinstance(value, bool) and value >= 0:
             return value
         case _, str() if key in SIZES:
