@@ -1,0 +1,18 @@
+# Settings of lychee, which finds dead links. `just links` runs it on the built site.
+
+# Git ignores the site
+no_ignore = true
+no_progress = true
+
+# Links within the site are looked up in the files that were just built. This way, a new page
+# counts before it is online, and a removed one doesn't count anymore.
+index_files = ["index.html"]
+include_fragments = "anchor-only"
+
+# Its links start at the root of the domain, and are the same as those on every other page
+exclude_path = ['^site/404\.html$']
+
+exclude = [
+    # The button to edit a page. GitHub sends everyone who isn't signed in to the login page.
+    '^https://github\.com/valentincalomme/slimify/edit/',
+]

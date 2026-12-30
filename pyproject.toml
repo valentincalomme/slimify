@@ -45,7 +45,10 @@ dev = [
     { include-group = "lint" },
     { include-group = "test" },
 ]
-docs = ["zensical >= 0.1.8"]
+docs = [
+    "lychee-bin >= 0.24.2", # Finds dead links
+    "zensical >= 0.1.8",
+]
 lint = [
     "commitizen >= 4.21.3",
     "deptry >= 0.25.1", # Finds imports in the package that users don't have, such as tests

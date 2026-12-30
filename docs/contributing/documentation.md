@@ -58,6 +58,14 @@ Tests also fail when the documentation is incomplete:
 
 Each push to `main` publishes the documentation.
 
+## Dead links
+
+`just links` builds the site and opens every link in it, in the README and in `CONTRIBUTING.md`, with [lychee](https://lychee.cli.rs). Links to a heading fail too when the heading is gone. Links in code blocks are left out, because they are often made up.
+
+The `links` workflow does the same each time the documentation is published, and every Monday, because other sites change without us. When it finds a dead link, GitHub sends an email. The documentation is published anyway, so a site that is down for a moment never holds back a fix.
+
+If a link works in a browser but not in the check, add it to `exclude` in `lychee.toml`, with the reason.
+
 ## The terminal recording
 
 `docs/assets/demo.gif` is at the top of the README and the documentation. [VHS](https://github.com/charmbracelet/vhs) makes it from the script `docs/demo.tape`.

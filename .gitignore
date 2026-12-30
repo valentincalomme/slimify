@@ -16,6 +16,7 @@
 !/CHANGELOG.md
 !/CONTRIBUTING.md
 !/LICENSE
+!/lychee.toml
 !/justfile
 !/mise.lock
 !/mise.toml

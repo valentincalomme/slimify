@@ -1,0 +1,33 @@
+name: links
+# Finds dead links in the documentation. A page on another site can disappear without any
+# change here, so this also runs every week. GitHub sends an email when that run fails.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+  # Publishing the documentation runs this too
+  workflow_call:
+
+  # Only when the check itself changes. Another site that is down should not get in the way
+  # of an ordinary pull request.
+  pull_request:
+    paths:
+      - .github/workflows/links.yml
+      - lychee.toml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: $/.github/actions/setup
+
+      - name: Find dead links
+        run: just links
+        env:
+          # GitHub allows more requests with a token
+          GITHUB_TOKEN: ${{ github.token }}

@@ -31,6 +31,7 @@ uv downloads every version of Python that you don't have yet. [prek](https://pre
 | `just check-commits` | Check the messages of the commits that are not on `main` yet |
 | `just check-change` | Check that your branch has an entry for the changelog |
 | `just docs` | Build the documentation |
+| `just links` | Find dead links in the documentation and the README |
 | `just record` | Record the terminal again, for the README and the documentation |
 | `just test-on 3.14` | Run the tests on one version of Python |
 | `just test-quick 3.14` | The same, without the slow tests that run other test suites |

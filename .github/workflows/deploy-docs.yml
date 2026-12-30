@@ -18,6 +18,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A dead link fails this workflow, so that GitHub sends an email, but the documentation is
+  # still published. Otherwise, another site that is down for a moment would hold back a fix.
+  links:
+    uses: ./.github/workflows/links.yml
+
   deploy:
     runs-on: ubuntu-latest
     environment:
