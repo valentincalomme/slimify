@@ -98,18 +98,23 @@ Shorter is not always better. Keep the longer version when it is easier to read,
 
 ## Find dead code
 
-Ruff looks at one file at a time. With the configuration above it finds unused imports (`F401`), unused variables (`F841`) and code that was commented out (`ERA001`). Two other tools find what Ruff misses: mypy finds code that can't run, and Vulture finds private code that nobody uses.
+Ruff looks at one file at a time. With the configuration above it finds unused imports (`F401`), unused variables (`F841`) and code that was commented out (`ERA001`). Two other tools find what Ruff misses: mypy finds code that can't run, and Vulture finds private code that nobody uses. The output below is from mypy 2.5 and Vulture 2.16.
 
 ### Code that can't run
 
 If you use [mypy](https://mypy.readthedocs.io/) already, it can also find dead code. It knows the types, so it notices conditions that can never be true:
 
 ```python
---8<-- "tests/usage/concise/loans.txt"
+def days_late(days: int) -> int:
+    if days is None:
+        return 0
+    return max(days - 14, 0)
 ```
 
 ```console
---8<-- "tests/usage/concise/mypy.console"
+$ mypy
+src/loans.py:3: error: Statement is unreachable  [unreachable]
+Found 1 error in 1 file (checked 1 source file)
 ```
 
 This needs `warn_unreachable`, which is [not part of `--strict`](https://mypy.readthedocs.io/en/stable/command_line.html#cmdoption-mypy-warn-unreachable). With `check_untyped_defs`, mypy also looks inside functions without type hints.
@@ -125,25 +130,44 @@ Mypy doesn't look for unused functions. [Vulture](https://github.com/jendrikseip
 Take this module:
 
 ```python
---8<-- "tests/usage/concise/library.txt"
+class Exporter:
+    """Extend this class to do more with each book."""
+
+    def export(self, book, style):
+        render = getattr(self, f"_as_{style}")
+        return render(book)
+
+    def export_all(self, books, style):
+        return [self.export(book, style) for book in books]
+
+    def _as_text(self, book):
+        return f"{book.title} by {book.author}"
+
+    def _old_label(self, book):
+        return book.title + ", " + book.author
 ```
 
 Vulture says nothing about `export_all`, which is public, and reports two private methods:
 
 ```console
---8<-- "tests/usage/concise/vulture.console"
+$ vulture
+src/library.py:11: unused method '_as_text' (60% confidence)
+src/library.py:14: unused method '_old_label' (60% confidence)
 ```
 
 The 60% means that Vulture only knows that the name appears nowhere else, so check each one. Here `_old_label` can go, but `_as_text` is called through `getattr`. List such names in a file:
 
 ```python title="whitelist.py"
---8<-- "tests/usage/concise/whitelist.txt"
+from library import Exporter
+
+Exporter._as_text  # called through getattr
 ```
 
 Pass that file along, and the name is no longer reported:
 
 ```console
---8<-- "tests/usage/concise/whitelist.console"
+$ vulture src whitelist.py
+src/library.py:14: unused method '_old_label' (60% confidence)
 ```
 
 Some advice:

@@ -1,2 +1,0 @@
-$ MYPYPATH=stubs stubtest --concise shelf
-shelf.loans.borrow is inconsistent, stub parameter "days" differs from runtime parameter "period"

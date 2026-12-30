@@ -1,5 +1,0 @@
-from datetime import date
-
-from shelf import borrow
-
-borrow(["Emma"], date.today(), days="7")

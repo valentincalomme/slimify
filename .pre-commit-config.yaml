@@ -9,6 +9,8 @@ repos:
     hooks:
       # Lint github actions configuration files
       - id: actionlint
+        # It doesn't know yet that `$/` stands for this repository
+        args: ["-ignore", 'specifying action "\$/.+" in invalid format']
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.6.0

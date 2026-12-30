@@ -5,7 +5,10 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    # The first one also covers .github/workflows, but not the actions next to it
+    directories:
+      - /
+      - /.github/actions/*
     schedule:
       interval: weekly
     # New versions wait a week, so that a bad one can be noticed first

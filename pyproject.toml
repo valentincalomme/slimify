@@ -45,40 +45,26 @@ dev = [
     { include-group = "lint" },
     { include-group = "test" },
 ]
-# The guide about writing less code shows the output of mypy and vulture.
-docs = [
-    "mypy >= 2.5",
-    "vulture >= 2.14",
-    "zensical >= 0.1.8",
-]
+docs = ["zensical >= 0.1.8"]
 lint = [
-    "import-linter >= 2.0",
+    "deptry >= 0.25.1", # Finds imports in the package that users don't have, such as tests
     "ruff >= 0.17.0",
     "ty >= 1.5.0",
+]
+# Not part of dev, because only `just build` and `just release` need it.
+release = [
+    "bump-my-version >= 1.9.1",
+    "twine >= 7.0.0",
 ]
 # Only this group is needed on every Python version, so keep it small.
 test = [
     "hypothesis >= 6.111.1",
-    "pip >= 24.1",
+    "pip >= 24.1", # Slimify runs it to look up dependencies, and uv leaves it out of .venv
     "prek >= 0.6.2",
     "pytest >= 8.3.2",
     "pytest-cov >= 7.0.0",
     "pytest-xdist >= 3.6.1",
     "towncrier >= 25.8.0",
-]
-
-[tool.importlinter]
-# https://import-linter.readthedocs.io/en/stable/toml.html
-
-root_packages = ["slimify", "tests"]
-include_external_packages = true
-
-[[tool.importlinter.contracts]]
-name = "Application should maintain a layered architecture."
-type = "layers"
-layers = [
-    "tests",   # Tests are allowed to import the caspr module
-    "slimify", # But not the other way around
 ]
 
 # Folders with other needs have a .ruff.toml, which adds to these settings.
@@ -87,7 +73,8 @@ src = [".", "src"] # Otherwise, the folders with a .ruff.toml take slimify for a
 
 [tool.ruff.lint]
 # Every rule is on, also the new ones after an upgrade of Ruff. If one is wrong about a line,
-# use a comment such as `# ruff: ignore[print]`. Turn it off here or in a .ruff.toml only if it doesn't fit at all.
+# use a comment such as `# ruff: ignore[print]`. Turn it off here or in a .ruff.toml only if
+# it doesn't fit at all.
 select = ["ALL"]
 preview = true
 ignore = [
