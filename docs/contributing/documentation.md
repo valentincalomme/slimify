@@ -75,4 +75,4 @@ When you push a change to a `.tape` file, the `record` workflow makes the record
 
 When the output of `slimify inspect` or `slimify slim` changes but the script doesn't, start the [workflow](https://github.com/valentincalomme/slimify/actions/workflows/record.yml) by hand on your branch. No check notices that the recording is old.
 
-To try out a script, use `just record`. It needs VHS 2 or later and ffmpeg.
+To try out a script, use `just record`. The first time, [mise](https://mise.jdx.dev) downloads VHS, ffmpeg and the font, about 70 MB. `mise install` leaves them out, because few people need them. The versions are in `mise.record.toml`, and the workflow uses the same ones. On macOS and Windows, VHS only finds fonts that are installed on the system, so install [JetBrains Mono](https://www.jetbrains.com/lp/mono/) yourself there. Without it, the recording has another font.

@@ -54,11 +54,7 @@ jobs:
     steps:
       - uses: $/.github/actions/setup
 
-      # Installs VHS, ffmpeg and the font
-      - uses: charmbracelet/vhs-action@0aaf74bab0f8f2acdeb31659800925cce8923073 # v3.0.0
-        with:
-          version: v2.0.1
-
+      # Installs VHS, ffmpeg and the font first, with the versions in mise.record.toml
       - name: Record the terminal
         run: just record
 
