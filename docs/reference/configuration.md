@@ -46,6 +46,6 @@ Separate values with commas, as in `SLIMIFY_KEEP="greetings/tests/*,greetings/do
 | `include-dependencies` | `SLIMIFY_INCLUDE_DEPENDENCIES` | names of packages, the only ones to count for the total | all |
 | `exclude-dependencies` | `SLIMIFY_EXCLUDE_DEPENDENCIES` | names of packages that don't count for the total | none |
 
-[Slim a wheel](slimming.md) explains the first four, and [Limit the size](limits.md) explains the others.
+[Slim a wheel](../guides/slimming.md) explains the first four, and [Limit the size](../guides/limits.md) explains the others.
 
 A list replaces the list from a lower place, it does not add to it. Use `none` to empty one, as in `--comments none`. In a file, a list with one value can also be written as text, as in `comments = "all"`.

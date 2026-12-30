@@ -1,0 +1,60 @@
+# Write documentation
+
+The site is built with [Zensical](https://zensical.org) from the Markdown files in `docs`, and `zensical.toml` has its settings. `just serve-docs` shows it while you write.
+
+## Examples in the documentation
+
+What slimify prints or writes is never copied into a page, because a copy gets old. The example is a file in `tests/usage`, and the page includes it:
+
+````markdown
+```console
+;--8<-- "tests/usage/slim.console"
+```
+````
+
+| Kind | What the tests do with it |
+| --- | --- |
+| `.console` | Run each command that starts with `$`, and compare the output |
+| `.toml` | Load it as settings, or build with it |
+| `.txt` in `code/` | Compare it with what slimify makes of `original.txt` |
+| `.yml` | Run the commands for slimify in it |
+| Python between `[start:name]` and `[end:name]` | Run it as part of a test |
+
+Sizes may differ by 5% or a few bytes, because the library that compresses differs between systems.
+
+After a change in what slimify prints, let the tests write the new output. Then read the difference as if someone else had made it, because this accepts whatever slimify does now:
+
+```bash
+UPDATE_EXAMPLES=1 just test tests/usage
+git diff tests/usage
+```
+
+The README is also shown on GitHub and PyPI, which can't include files. Its examples are run too, but you change them by hand.
+
+## Tests that guard the documentation
+
+Tests also fail when the documentation is incomplete:
+
+- a command, option, setting, kind of comment or scope that isn't explained
+- a module that is missing from [How slimify is built](architecture.md)
+- a page that isn't in the navigation
+- an example that no page shows
+
+## Add a page
+
+1. Decide who it is for. Someone who starts goes to `docs/start`, someone with a question to `docs/guides`, and someone who looks up a detail to `docs/reference`. How slimify works inside goes in `docs/contributing`.
+2. Write the page, with its examples in `tests/usage`.
+3. Add it to `nav` in `zensical.toml`, and to the `index.md` of its folder.
+4. Look at it with `just serve-docs`, and run `just docs`, which fails on broken links.
+
+Each push to `main` publishes the documentation.
+
+## The terminal recording
+
+`docs/assets/demo.gif` is at the top of the README and the documentation. [VHS](https://github.com/charmbracelet/vhs) makes it from the script `docs/demo.tape`.
+
+When you push a change to a `.tape` file, the `record` workflow makes the recording again and adds it to your branch as a commit. So you don't need VHS yourself. Run `git pull` before you continue, and look at the new recording in the pull request. If a command in the script fails, so does the workflow. In a fork, turn on Actions first, or run `just record`.
+
+When the output of `slimify inspect` or `slimify slim` changes but the script doesn't, start the [workflow](https://github.com/valentincalomme/slimify/actions/workflows/record.yml) by hand on your branch. No check notices that the recording is old.
+
+To try out a script, use `just record`. It needs VHS 2 or later and ffmpeg.

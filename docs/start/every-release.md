@@ -2,7 +2,7 @@
 
 In this tutorial you let GitHub Actions make each wheel smaller, check it, and publish it. You do the setup once. After that, no one has to think of it.
 
-You need a project on GitHub that you can build with `uv build`, and that publishes to PyPI. [Any build backend](backends.md) will do. If slimify is new to you, start with [your first small wheel](tutorial.md).
+You need a project on GitHub that you can build with `uv build`, and that publishes to PyPI. [Any build backend](../guides/backends.md) will do. If slimify is new to you, start with [your first small wheel](first-wheel.md).
 
 ## Choose what to remove
 
@@ -13,7 +13,7 @@ Put your settings in `pyproject.toml`. Your computer and GitHub then use the sam
 max-size = "500kB"
 ```
 
-By default, slimify removes unnecessary files and leaves your code alone. [Choose your settings](profiles.md) helps you to decide whether to go further.
+By default, slimify removes unnecessary files and leaves your code alone. [Choose your settings](../guides/profiles.md) helps you to decide whether to go further.
 
 ## Check each pull request
 
@@ -57,9 +57,9 @@ Importing every module shows a lot, but not everything. If slimify also removes 
   run: uv run --isolated --no-project --with dist/*.whl --with pytest pytest tests
 ```
 
-If a test fails, [`slimify diagnose`](diagnose.md) finds out which docstring it needs.
+If a test fails, [`slimify diagnose`](../guides/diagnose.md) finds out which docstring it needs.
 
 ## Where to go from here
 
-- [Limit the size](limits.md) has all inputs of the action, a limit that includes dependencies, and a hook that checks before you push.
-- [Make a badge](badge.md) shows in your README how much smaller your wheel is.
+- [Limit the size](../guides/limits.md) has all inputs of the action, a limit that includes dependencies, and a hook that checks before you push.
+- [Make a badge](../guides/badge.md) shows in your README how much smaller your wheel is.

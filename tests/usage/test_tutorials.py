@@ -34,7 +34,7 @@ def test_first_tutorial(
     uv = os.environ.get("UV") or shutil.which("uv")
     if uv is None:
         pytest.skip("the tutorial builds with uv")
-    page = (DOCS / "tutorial.md").read_text(encoding="utf-8")
+    page = (DOCS / "start" / "first-wheel.md").read_text(encoding="utf-8")
     for name, place in FILES.items():
         assert f'title="{place}"\n--8<-- "tests/usage/tutorial/{name}"' in page
         path = tmp_path / place

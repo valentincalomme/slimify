@@ -4,7 +4,7 @@ This page takes you through one small change, from an empty directory to a pull 
 
 ## 1. Set up
 
-Fork the repository on GitHub and clone your fork. Then install the tools, which [Workflow and rules](workflow.md) explains:
+Fork the repository on GitHub and clone your fork. Then install the tools, which [Set up the project](setup.md) explains:
 
 ```bash
 mise trust
@@ -54,7 +54,7 @@ For a new rule, also ask what could go wrong. Could a package need a file with t
 
     Replace the text in the file that this makes with one line, such as "Add `.envrc` to the files that are removed as leftovers."
 
-- If a page of the documentation is no longer complete, change it too. `docs/slimming.md` has a table with examples of each category. It doesn't list every file, so this change can do without.
+- If a page of the documentation is no longer complete, change it too. `docs/guides/slimming.md` has a table with examples of each category. It doesn't list every file, so this change can do without.
 
 ## 6. Check everything
 
@@ -69,6 +69,6 @@ The first formats the code. The second runs the linters, the type checker and al
 
 This step is for a change of your own.
 
-Commit with a message in the [format of the project](workflow.md#pull-requests-and-commits), such as `feat: remove files of direnv`. A git hook tells you if something is wrong with it. Push your branch, and open a pull request with the same kind of title.
+Commit with a message in the [format of the project](pull-requests.md#the-format-of-commits-and-titles), such as `feat: remove files of direnv`. A git hook tells you if something is wrong with it. Push your branch, and open a pull request with the same kind of title.
 
 In the description, say why the change is needed and how you tested it. CI then runs the tests on Linux with every supported version of Python, and on macOS and Windows with the oldest and newest.

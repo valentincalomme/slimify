@@ -1,0 +1,5 @@
+# Files for the look of the site. demo.gif is made from ../demo.tape by the record workflow,
+# so don't change it by hand.
+!*.css
+!*.gif
+!*.svg

@@ -1,0 +1,75 @@
+# Guides
+
+Each guide answers one question. If slimify is new to you, [get started](../start/index.md) first.
+
+## Make wheels smaller
+
+<div class="grid cards" markdown>
+
+- **[Slim a wheel](slimming.md)**
+
+    What is removed, and how to go further than files.
+
+- **[Choose your settings](profiles.md)**
+
+    What your users can do without, for each kind of package.
+
+- **[Use any build backend](backends.md)**
+
+    How backends differ, and how to leave tests out from the start.
+
+</div>
+
+## Keep an eye on the size
+
+<div class="grid cards" markdown>
+
+- **[See what a wheel is made of](makeup.md)**
+
+    What takes the space, in a wheel and in its dependencies.
+
+- **[Limit the size](limits.md)**
+
+    Stop wheels that are too large, with a GitHub Action or a hook.
+
+- **[Make a badge](badge.md)**
+
+    Show in your README how much you saved.
+
+</div>
+
+## Be sure that it works
+
+<div class="grid cards" markdown>
+
+- **[How it stays safe](safety.md)**
+
+    What slimify checks, and what it can't know.
+
+- **[Compare two wheels](verify.md)**
+
+    Whether the smaller one still works.
+
+- **[Find what a package needs](diagnose.md)**
+
+    Which docstrings it breaks without, and what to change.
+
+- **[Solve problems](problems.md)**
+
+    What messages mean, and what to do about them.
+
+</div>
+
+## Go beyond slimify
+
+<div class="grid cards" markdown>
+
+- **[Write less code](concise.md)**
+
+    Tips and tools for the code itself.
+
+- **[Ship type stubs separately](stubs.md)**
+
+    When types can be a development dependency, and how to make stubs.
+
+</div>

@@ -108,7 +108,7 @@ def test_readme(
 
 def test_recording_shows_the_quick_start() -> None:
     """The script of the recording types the commands of the README."""
-    tape = (ROOT / "scripts" / "demo.tape").read_text(encoding="utf-8")
+    tape = (DOCS / "demo.tape").read_text(encoding="utf-8")
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     shown = re.findall(r"^\$ (.+)", text, flags=re.MULTILINE)
     assert re.findall(r'^Type "(slimify .+)"', tape, flags=re.MULTILINE) == shown
@@ -165,7 +165,7 @@ def test_every_choice_has_an_example() -> None:
     names = [f"comments-{kind}" for kind in Comments]
     names += [f"docstrings-{part}" for part in Docstrings]
     assert sorted([*names, "docstrings-private"]) == sorted(CODE)
-    page = (DOCS / "slimming.md").read_text(encoding="utf-8")
+    page = (DOCS / "guides" / "slimming.md").read_text(encoding="utf-8")
     assert all(f"| `{choice}` |" in page for choice in (*Comments, *Docstrings))
     assert all(f"`{scope}`" in page for scope in SCOPES)
 
@@ -184,7 +184,7 @@ def test_every_example_is_shown() -> None:
 
 def test_every_option_is_documented() -> None:
     """The reference has a section for each command, with all of its options."""
-    text = (DOCS / "reference.md").read_text(encoding="utf-8")
+    text = (DOCS / "reference" / "commands.md").read_text(encoding="utf-8")
     sections = dict(
         re.findall(
             r"^## `slimify (\w+)`\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL
@@ -205,7 +205,7 @@ def test_every_option_is_documented() -> None:
 
 def test_every_setting_is_documented() -> None:
     """Each key has a row with its variable."""
-    text = (DOCS / "configuration.md").read_text(encoding="utf-8")
+    text = (DOCS / "reference" / "configuration.md").read_text(encoding="utf-8")
     for key, name in KEYS.items():
         assert f"| `{key}` | `SLIMIFY_{name.upper()}` |" in text
 

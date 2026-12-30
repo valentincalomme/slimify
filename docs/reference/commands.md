@@ -37,7 +37,7 @@ One of `-o`, `--in-place` and `--dry-run` is needed.
 | `--in-place` | replace the wheels |
 | `--dry-run` | show what would change, without writing anything |
 | `--comments KINDS` | comments to remove: `directives`, `todos`, `all`, or patterns |
-| `--docstrings PARTS` | parts of docstrings to remove: `sections`, `doctests`, `details` or `all`, if you like with a [scope](slimming.md#choose-whose-docstrings) as in `private:all` |
+| `--docstrings PARTS` | parts of docstrings to remove: `sections`, `doctests`, `details` or `all`, if you like with a [scope](../guides/slimming.md#choose-whose-docstrings) as in `private:all` |
 | `--keep PATTERN` | leave these files alone, can be repeated |
 | `--remove PATTERN` | remove these files too, can be repeated |
 | `--config FILE` | read settings from this file |
@@ -81,7 +81,7 @@ Remove what the settings ask for, search for the docstrings and files that the p
 | `--command COMMAND` | a command that has to succeed too, such as `pytest -x` |
 | `-o DIRECTORY`, `--output DIRECTORY` | write the wheel without everything that it doesn't need |
 | `--comments KINDS` | comments to remove: `directives`, `todos`, `all`, or patterns |
-| `--docstrings PARTS` | parts of docstrings to remove: `sections`, `doctests`, `details` or `all`, if you like with a [scope](slimming.md#choose-whose-docstrings) as in `private:all` |
+| `--docstrings PARTS` | parts of docstrings to remove: `sections`, `doctests`, `details` or `all`, if you like with a [scope](../guides/slimming.md#choose-whose-docstrings) as in `private:all` |
 | `--keep PATTERN` | leave these files alone, can be repeated |
 | `--remove PATTERN` | remove these files too, can be repeated |
 | `--config FILE` | read settings from this file |
@@ -101,7 +101,7 @@ Without the slimmed wheel, slimify works out its size with your settings.
 | `--format FORMAT` | `markdown` (default) or `json` |
 | `-o FILE`, `--output FILE` | write the badge to a file |
 | `--comments KINDS` | comments to remove: `directives`, `todos`, `all`, or patterns |
-| `--docstrings PARTS` | parts of docstrings to remove: `sections`, `doctests`, `details` or `all`, if you like with a [scope](slimming.md#choose-whose-docstrings) as in `private:all` |
+| `--docstrings PARTS` | parts of docstrings to remove: `sections`, `doctests`, `details` or `all`, if you like with a [scope](../guides/slimming.md#choose-whose-docstrings) as in `private:all` |
 | `--keep PATTERN` | leave these files alone, can be repeated |
 | `--remove PATTERN` | remove these files too, can be repeated |
 | `--config FILE` | read settings from this file |

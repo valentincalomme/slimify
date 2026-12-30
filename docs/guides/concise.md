@@ -178,7 +178,7 @@ Some advice:
 - Vulture's exit code is 3 when it finds something, so it can fail a build.
 - In an application that nobody imports, public names can be dead too. Leave out `ignore_names` there.
 
-Whole files can be dead weight too. [`slimify inspect`](index.md#quick-start) lists the ones that a wheel can do without.
+Whole files can be dead weight too. [`slimify inspect`](../start/first-wheel.md#look-inside) lists the ones that a wheel can do without.
 
 ## Code for other versions and systems
 

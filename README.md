@@ -4,10 +4,10 @@
 [![Python versions](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fvalentincalomme%2Fslimify%2Fmain%2Fpyproject.toml)](https://github.com/valentincalomme/slimify/blob/main/pyproject.toml)
 [![Downloads per month](https://img.shields.io/pypi/dm/slimify)](https://pypistats.org/packages/slimify)
 [![License: MIT](https://img.shields.io/github/license/valentincalomme/slimify)](https://github.com/valentincalomme/slimify/blob/main/LICENSE)
-[![Slimify](https://img.shields.io/endpoint?url=https%3A%2F%2Fvalentincalomme.github.io%2Fslimify%2Fbadge.json)](https://valentincalomme.github.io/slimify/badge/)
+[![Slimify](https://img.shields.io/endpoint?url=https%3A%2F%2Fvalentincalomme.github.io%2Fslimify%2Fbadge.json)](https://valentincalomme.github.io/slimify/guides/badge/)
 
 [![CI](https://github.com/valentincalomme/slimify/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/valentincalomme/slimify/actions/workflows/ci.yml)
-[![Test coverage](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvalentincalomme%2Fslimify%2Fmain%2Fpyproject.toml&query=%24.tool.coverage.report.fail_under&suffix=%25&label=coverage&color=brightgreen)](https://github.com/valentincalomme/slimify/blob/main/CONTRIBUTING.md#tests)
+[![Test coverage](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvalentincalomme%2Fslimify%2Fmain%2Fpyproject.toml&query=%24.tool.coverage.report.fail_under&suffix=%25&label=coverage&color=brightgreen)](https://valentincalomme.github.io/slimify/contributing/testing/#coverage)
 [![ty](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fastral-sh%2Fty%2Fmain%2Fassets%2Fbadge%2Fv0.json)](https://github.com/astral-sh/ty)
 [![Ruff](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fastral-sh%2Fruff%2Fmain%2Fassets%2Fbadge%2Fv2.json)](https://github.com/astral-sh/ruff)
 [![uv](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fastral-sh%2Fuv%2Fmain%2Fassets%2Fbadge%2Fv0.json)](https://github.com/astral-sh/uv)
@@ -17,7 +17,7 @@ Keep Python wheels tidy and small.
 
 Wheels often hold files that their users never need, such as tests, C sources and development leftovers. Slimify finds them, and writes a smaller wheel without them. If you want to go further, it can also remove comments and parts of docstrings, and you choose which.
 
-![A terminal, where slimify inspect lists the tests in a wheel, and slimify slim writes a wheel without them that is 46.3% smaller](https://valentincalomme.github.io/slimify/demo.gif)
+![A terminal, where slimify inspect lists the tests in a wheel, and slimify slim writes a wheel without them that is 46.3% smaller](https://valentincalomme.github.io/slimify/assets/demo.gif)
 
 ## Install
 
@@ -89,6 +89,7 @@ Add `--dry-run` instead of `-o slimmed` to see the same report without writing a
 
 ## What to expect
 
+<!-- --8<-- [start:savings] -->
 These are the savings on wheels from PyPI, measured on 28 December 2026.
 
 | Wheel | Files only (default) | Comments too | Docstring sections too | All docstrings too |
@@ -101,36 +102,17 @@ These are the savings on wheels from PyPI, measured on 28 December 2026.
 | rich 15.0.0 | 0% | 4.7% | 12.6% | 19.1% |
 
 Changing docstrings is not safe for every package. For example, `import numpy.ma` stops working without them. `slimify verify` finds such problems, and `slimify diagnose` finds the few docstrings that cause them, so that all the others can go. For NumPy, that is 3 of 1,634.
+<!-- --8<-- [end:savings] -->
 
 ## Documentation
 
-Start with the tutorials:
-
-- [Your first small wheel](https://valentincalomme.github.io/slimify/tutorial/)
-- [Slim every release](https://valentincalomme.github.io/slimify/automate/)
-
-Look up how to do something:
-
-- [Choose your settings](https://valentincalomme.github.io/slimify/profiles/)
-- [See what a wheel is made of](https://valentincalomme.github.io/slimify/makeup/)
-- [Slim a wheel](https://valentincalomme.github.io/slimify/slimming/)
-- [Use any build backend](https://valentincalomme.github.io/slimify/backends/)
-- [Limit the size](https://valentincalomme.github.io/slimify/limits/)
-- [Compare two wheels](https://valentincalomme.github.io/slimify/verify/)
-- [Find what a package needs](https://valentincalomme.github.io/slimify/diagnose/)
-- [Make a badge](https://valentincalomme.github.io/slimify/badge/)
-- [Solve problems](https://valentincalomme.github.io/slimify/problems/)
-
-Look up the details:
-
-- [Configuration](https://valentincalomme.github.io/slimify/configuration/)
-- [Command reference](https://valentincalomme.github.io/slimify/reference/)
-- [Use it from Python](https://valentincalomme.github.io/slimify/python/)
-- [How it stays safe](https://valentincalomme.github.io/slimify/safety/)
+- [Get started](https://valentincalomme.github.io/slimify/start/) with installing slimify and two tutorials.
+- [Guides](https://valentincalomme.github.io/slimify/guides/) for what you want to do, such as [choosing settings](https://valentincalomme.github.io/slimify/guides/profiles/) or [limiting the size](https://valentincalomme.github.io/slimify/guides/limits/).
+- [Reference](https://valentincalomme.github.io/slimify/reference/) for every command and setting.
 
 ## Contributing
 
-The [documentation for contributors](https://valentincalomme.github.io/slimify/contributing/) takes you through a first change, and explains how slimify is built and why. [CONTRIBUTING.md](https://github.com/valentincalomme/slimify/blob/main/CONTRIBUTING.md) has the commands and rules.
+The [documentation for contributors](https://valentincalomme.github.io/slimify/contributing/) takes you through a first change, and explains how slimify is built and why.
 
 ## License
 

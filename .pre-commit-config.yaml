@@ -1,4 +1,4 @@
-# Run by prek, see CONTRIBUTING.md
+# Run by prek, see docs/contributing/setup.md
 fail_fast: true
 default_install_hook_types: [pre-commit, commit-msg]
 default_stages: [pre-commit]

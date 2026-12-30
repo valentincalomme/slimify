@@ -4,17 +4,41 @@ This part of the documentation is for people who want to change slimify, and for
 
 ## Find your way
 
-| You want to | Read |
-| --- | --- |
-| Set up the project and make a small change | [Make your first change](first-change.md) |
-| Look up a command, or the rules for commits, pull requests, the changelog and releases | [Workflow and rules](workflow.md) |
-| Know which module does what | [How slimify is built](architecture.md) |
-| Change which files are removed | [How it finds unnecessary files](files.md) |
-| Change how comments and docstrings are removed | [How it changes code](code.md) |
-| Change `verify`, `diagnose` or `--dependencies` | [How it runs and measures packages](running.md) |
-| Write a test or a page of this documentation | [Tests and documentation](testing.md) |
-| Know why something is the way it is | [Design decisions](decisions.md) |
-| See what may come later | [Ideas](../ideas.md) |
+<div class="grid cards" markdown>
+
+- :lucide-sprout:{ .lg .middle } **[Make your first change](first-change.md)**
+
+    One small change, from cloning to a pull request.
+
+- :lucide-wrench:{ .lg .middle } **[Set up the project](setup.md)**
+
+    The tools, all commands, and what to do when a linter complains.
+
+- :lucide-flask-conical:{ .lg .middle } **[Write tests](testing.md)**
+
+    Which test goes where, and what has to be covered.
+
+- :lucide-book-open:{ .lg .middle } **[Write documentation](documentation.md)**
+
+    How examples are tested, and how to add a page.
+
+- :lucide-git-pull-request:{ .lg .middle } **[Commits and pull requests](pull-requests.md)**
+
+    The formats for titles, commits and the changelog.
+
+- :lucide-tag:{ .lg .middle } **[Release a version](releasing.md)**
+
+    How a version gets to PyPI, for maintainers.
+
+- :lucide-layers:{ .lg .middle } **[How slimify is built](architecture.md)**
+
+    The modules, how they fit together, and the rules they follow. Three more pages explain how it [finds files](files.md), [changes code](code.md) and [runs packages](running.md).
+
+- :lucide-scale:{ .lg .middle } **[Design decisions](decisions.md)**
+
+    Why things are the way they are. [Ideas](ideas.md) has what may come later.
+
+</div>
 
 ## Ways to help
 

@@ -4,7 +4,7 @@ Slimify reads a finished wheel, decides what can go, and writes a new wheel. A w
 
 ## The modules
 
-Everything is in `src/slimify`. Modules without an underscore in front can be [used from Python](../python.md). The others are only for slimify itself, and can change at any time.
+Everything is in `src/slimify`. Modules without an underscore in front can be [used from Python](../reference/python.md). The others are only for slimify itself, and can change at any time.
 
 | Module | What it does |
 | --- | --- |

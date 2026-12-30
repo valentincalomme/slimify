@@ -1,7 +1,7 @@
 # Merging a pull request that changes the version publishes that version to PyPI, and makes
 # the tag and the GitHub release. Any other merge publishes nothing.
 # PyPI trusts this workflow, with the environment "pypi", so no token is stored anywhere.
-# The steps of a release are in CONTRIBUTING.md.
+# The steps of a release are in docs/contributing/releasing.md.
 #
 # Actions are pinned to a commit, not to a version tag such as v7. The owner of an action
 # can move a tag to other code at any time, and so can someone who takes over their account.

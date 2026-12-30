@@ -1,6 +1,4 @@
-# Tests and documentation
-
-[Workflow and rules](workflow.md#tests) has the commands and the rule that every line and branch is covered. This page explains which kind of test to write, and how the examples in the documentation work.
+# Write tests
 
 ## Which test goes where
 
@@ -12,7 +10,7 @@
 | `tests/usage` | Everything that the documentation shows | Fast, except for a few that build packages |
 | `tests/e2e` | That slimmed wheels install and work, with real packages from PyPI | Slow |
 
-If you find a bug that you can't fix now, or want to write the tests first, mark them as [expected failures](workflow.md#tests).
+If you find a bug that you can't fix now, or want to write the tests first, mark them as [expected failures](#expected-failures).
 
 Start with a fast test. Add one in `tests/e2e` when the question is whether pip, Python or a real package accepts the result. `tests/demo.py` makes the wheel of `greetings`, the example package in most tests and pages.
 
@@ -23,49 +21,30 @@ These tests carry the most weight, so be careful when you change them:
 - The test suites of a few real packages run against their slimmed wheels.
 - Slimify slims itself, and the slimmed copy has to pass the tests and give the same result.
 
-## Examples in the documentation
+## Coverage
 
-What slimify prints or writes is never copied into a page, because a copy gets old. The example is a file in `tests/usage`, and the page includes it:
+The tests have to cover every line and every branch, and `just coverage` fails below 100%. Tests that install wheels or start other test suites are left out of that, so the fast tests have to do it by themselves. If a line can't be reached, remove it instead of excluding it.
 
-````markdown
-```console
-;--8<-- "tests/usage/slim.console"
-```
-````
+## Slow tests
 
-| Kind | What the tests do with it |
-| --- | --- |
-| `.console` | Run each command that starts with `$`, and compare the output |
-| `.toml` | Load it as settings, or build with it |
-| `.txt` in `code/` | Compare it with what slimify makes of `original.txt` |
-| `.yml` | Run the commands for slimify in it |
-| Python between `[start:name]` and `[end:name]` | Run it as part of a test |
+Slow tests run the test suites of other packages, or that of slimify itself, before and after slimming. Mark such a test with `@pytest.mark.slow`.
 
-Sizes may differ by 5% or a few bytes, because the library that compresses differs between systems.
+A pull request runs the slow tests on Linux, with the lowest and highest versions. The other tests run there on every Python version, and on macOS and Windows on the oldest and newest. A release and a weekly run do everything everywhere. If a test fails there but passed in your pull request, `just test-on` runs the same tests for one version of Python.
 
-After a change in what slimify prints, let the tests write the new output. Then read the difference as if someone else had made it, because this accepts whatever slimify does now:
+## Property tests
 
-```bash
-UPDATE_EXAMPLES=1 just test tests/usage
-git diff tests/usage
+Property tests are in `tests/test_properties.py`. [Hypothesis](https://hypothesis.readthedocs.io) makes up input and looks for an example that breaks a rule. Add one when you can say what is always true, such as "a slimmed wheel holds everything that the report doesn't mention", or when there is something to compare with, such as pip. When it finds a bug, add that example to an ordinary test too. Pull requests use the same examples each time, so they never fail by chance. `just explore` tries 5,000 new examples for each test. Run it after you change what they test. CI runs it every week.
+
+## Expected failures
+
+Expected failures describe what slimify should do but doesn't do yet. Write the test first, and mark it:
+
+```python
+@pytest.mark.xfail(raises=AssertionError, reason="the badge rounds 99.6% to 100%, see #12")
 ```
 
-The README is also shown on GitHub and PyPI, which can't include files. Its examples are run too, but you change them by hand.
+- When you find a bug, add a test that shows it, even if you don't fix it now. Without a fix, that is a pull request of its own, with a link to the issue in `reason`.
+- When you build something new, you can commit the marked tests first. The checks then pass on every commit.
+- When the test passes, pytest fails until you remove the mark. So remove it in the commit that makes the test pass, and keep the test.
 
-## Tests that guard the documentation
-
-Tests also fail when the documentation is incomplete:
-
-- a command, option, setting, kind of comment or scope that isn't explained
-- a module that is missing from [How slimify is built](architecture.md)
-- a page that isn't in the navigation
-- an example that no page shows
-
-## Add a page
-
-1. Decide who it is for. How to use slimify goes in `docs`. How it works inside goes in `docs/contributing`.
-2. Write the page, with its examples in `tests/usage`.
-3. Add it to `nav` in `zensical.toml`.
-4. Look at it with `just serve-docs`, and run `just docs`, which fails on broken links.
-
-Each push to `main` publishes the documentation.
+`raises` makes sure that the test fails for the reason you expect. Any other error is still a failure. For a crash, name the exception instead of `AssertionError`.

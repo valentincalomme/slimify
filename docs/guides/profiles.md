@@ -14,7 +14,7 @@ A wheel is for people who use the package. Those who work on it have the reposit
 | Docstrings of private code | People who read the installed code | Your choice |
 | Docstrings of public code | Everyone who uses the package in an editor, or calls `help()` | Keep at least the first paragraph in a library |
 
-The [table in the README](https://github.com/valentincalomme/slimify#what-to-expect) shows what each step saved for a few well-known packages.
+The [table on the home page](../index.md#what-to-expect) shows what each step saved for a few well-known packages.
 
 ## A command line tool
 
@@ -60,4 +60,4 @@ Look at what a step saves before you choose it:
 
 If it is little, leave it out. Each step that you skip is one thing less to check.
 
-[Slim a wheel](slimming.md) explains every choice, and [Configuration](configuration.md) shows where settings can be.
+[Slim a wheel](slimming.md) explains every choice, and [Configuration](../reference/configuration.md) shows where settings can be.

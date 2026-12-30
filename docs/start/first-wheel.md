@@ -2,7 +2,7 @@
 
 In this tutorial you build a small package, find out what is in its wheel, and make that wheel smaller. You then store your choices in the project. It takes about ten minutes.
 
-You need [uv](https://docs.astral.sh/uv/) and slimify. [Install slimify](index.md#install) first.
+You need [uv](https://docs.astral.sh/uv/) and slimify. [Install slimify](index.md) first.
 
 ## Make a package
 
@@ -104,4 +104,4 @@ For the first wheel, the exit code is 1, so this command can stop a release.
 - `verify` compares the two.
 - `check` guards the result.
 
-Next, [let GitHub do all of this for you](automate.md), or [choose the settings that fit your own package](profiles.md).
+Next, [let GitHub do all of this for you](every-release.md), or [choose the settings that fit your own package](../guides/profiles.md).

@@ -135,7 +135,7 @@ serve-docs:
 # Record the terminal for the README and the documentation. This needs VHS 2 and ffmpeg.
 [group("docs")]
 record:
-    uv run vhs scripts/demo.tape
+    uv run vhs docs/demo.tape
 
 # Build the package, and check how PyPI will show it
 [group("release")]

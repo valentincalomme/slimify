@@ -17,9 +17,9 @@ Removing docstrings breaks some packages. `import numpy.ma` fails without them, 
 
 ### It works on finished wheels
 
-*Decided.* Slimify starts after the build, and doesn't depend on the build backend. All backends make the same kind of file, so one implementation covers all of them. Advice for one of them belongs in the documentation, on [Use any build backend](../backends.md).
+*Decided.* Slimify starts after the build, and doesn't depend on the build backend. All backends make the same kind of file, so one implementation covers all of them. Advice for one of them belongs in the documentation, on [Use any build backend](../guides/backends.md).
 
-A [plugin for hatch](../ideas.md) is an idea for later. It would call the same functions on the finished wheel.
+A [plugin for hatch](ideas.md) is an idea for later. It would call the same functions on the finished wheel.
 
 ### Showing sizes is half of the goal
 
@@ -51,7 +51,7 @@ The price is that slimify reads the conditions in requirements, such as `python_
 
 ### Type stubs are advice, not a feature
 
-*Decided.* Moving types to a package of their own changes how a project is maintained. [Ship type stubs separately](../stubs.md) explains how to do it, and slimify doesn't do it for you.
+*Decided.* Moving types to a package of their own changes how a project is maintained. [Ship type stubs separately](../guides/stubs.md) explains how to do it, and slimify doesn't do it for you.
 
 ## How it stays safe
 
@@ -77,7 +77,7 @@ The price is that some files stay that could go. That is the right side to be wr
 
 ### Examples are tests
 
-*Decided.* Each example in the documentation is run by the tests. See [Tests and documentation](testing.md).
+*Decided.* Each example in the documentation is run by the tests. See [Write documentation](documentation.md).
 
 ### Full coverage, with property tests
 
@@ -89,7 +89,7 @@ The price is that some files stay that could go. That is the right side to be wr
 
 ## What we left out, for now
 
-These were considered and measured. They may still come, see [Ideas](../ideas.md).
+These were considered and measured. They may still come, see [Ideas](ideas.md).
 
 | Idea | Why it isn't there |
 | --- | --- |

@@ -1,0 +1,46 @@
+/* The colour of the logo, for buttons, links and the active page */
+:root > * {
+  --md-primary-fg-color: #0d9488;
+  --md-primary-fg-color--light: #14b8a6;
+  --md-primary-fg-color--dark: #115e59;
+  --md-accent-fg-color: #0d9488;
+  --md-typeset-a-color: #0f766e;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-accent-fg-color: #2dd4bf;
+  --md-typeset-a-color: #2dd4bf;
+}
+
+/* The top of the home page */
+.hero {
+  margin: 1rem auto 2rem;
+  max-width: 36rem;
+  text-align: center;
+}
+
+.hero img {
+  height: 5rem;
+}
+
+.md-typeset .hero h1 {
+  font-size: 2.4rem;
+  margin: 0.5rem 0;
+}
+
+.hero .headerlink {
+  display: none;
+}
+
+.hero .md-button {
+  margin: 0.25rem;
+}
+
+.demo {
+  margin: 0 auto;
+  max-width: 34rem;
+}
+
+.demo img {
+  border-radius: 0.5rem;
+}

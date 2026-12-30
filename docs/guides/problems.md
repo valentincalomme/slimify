@@ -11,7 +11,7 @@ Run `slimify inspect --json` to see which files these are, under `in_use`. If yo
 
 ## A file that has to stay is gone
 
-Name it with `--keep`, or with [`keep` in your settings](configuration.md). This happens when only other packages use the file, or when your code puts its name together while running.
+Name it with `--keep`, or with [`keep` in your settings](../reference/configuration.md). This happens when only other packages use the file, or when your code puts its name together while running.
 
 If slimify removed a file that a package clearly uses, that is a bug. Please [report it](https://github.com/valentincalomme/slimify/issues) with the name of the package.
 

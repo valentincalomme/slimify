@@ -1,6 +1,7 @@
 """Check the format of commit messages, pull request titles and changelog entries.
 
-CONTRIBUTING.md describes the formats. This needs nothing but Python and git.
+docs/contributing/pull-requests.md describes the formats. This needs nothing but
+Python and git.
 """
 
 import argparse
@@ -151,7 +152,7 @@ def main() -> int:
                     report(f"changes/{path.name}", check_change(path.name, text))
                 )
     if any(failed):
-        sys.stderr.write("CONTRIBUTING.md explains the format.\n")
+        sys.stderr.write("docs/contributing/pull-requests.md explains the format.\n")
     return int(any(failed))
 
 

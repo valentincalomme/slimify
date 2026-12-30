@@ -1,64 +1,96 @@
+---
+title: Slimify
+hide:
+  - navigation
+  - toc
+  - path
+---
+
+<div class="hero" markdown>
+
+![](assets/logo.svg)
+
 # Slimify
 
-Keep Python wheels tidy and small.
+Keep Python wheels tidy and small. Slimify finds the files that your users never need, such as tests and development leftovers, and writes a smaller wheel without them.
 
-Wheels often hold files that their users never need, such as tests, C sources and development leftovers. Everyone who installs the package downloads them. Slimify finds them, and writes a smaller wheel without them.
+[Get started](start/index.md){ .md-button .md-button--primary }
+[Guides](guides/index.md){ .md-button }
 
-![A terminal, where slimify inspect lists the tests in a wheel, and slimify slim writes a wheel without them that is 46.3% smaller](demo.gif)
+</div>
 
-## Install
+<div class="demo" markdown>
 
-The first release is being tried out, as version 0.1.0rc1. Give that version when you install it, because without it you get an older, empty package. You need Python 3.11 or later. Slimify has no dependencies, and works with [every build backend](backends.md).
+![A terminal, where slimify inspect lists the tests in a wheel, and slimify slim writes a wheel without them that is 46.3% smaller](assets/demo.gif)
 
-```bash
-uv tool install slimify==0.1.0rc1
-```
+</div>
 
-## Quick start
+## What it does
 
-Look at what a wheel is made of, and what it could do without. The wheel is not changed.
+<div class="grid cards" markdown>
 
-```console
---8<-- "tests/usage/inspect.console"
-```
+- :lucide-search:{ .lg .middle } **Shows what takes the space**
 
-Then write the smaller wheel, under the same name, to another directory:
+    ---
+
+    See how much of a wheel is code, tests, data or docstrings, and what its dependencies add.
+
+    [See what a wheel is made of](guides/makeup.md)
+
+- :lucide-package-minus:{ .lg .middle } **Makes wheels smaller**
+
+    ---
+
+    Unnecessary files go by default. Comments and docstrings only go if you ask, and you choose which.
+
+    [Slim a wheel](guides/slimming.md)
+
+- :lucide-gauge:{ .lg .middle } **Guards the size**
+
+    ---
+
+    Set a limit, and a GitHub Action or a git hook tells you when a wheel goes over it.
+
+    [Limit the size](guides/limits.md)
+
+- :lucide-shield-check:{ .lg .middle } **Checks that it still works**
+
+    ---
+
+    Every changed module has to stay the same program. Compare both wheels by importing them.
+
+    [How it stays safe](guides/safety.md)
+
+- :lucide-stethoscope:{ .lg .middle } **Finds what is needed**
+
+    ---
+
+    Some packages break without a few of their docstrings. Slimify finds those, and the line that needs them.
+
+    [Find what a package needs](guides/diagnose.md)
+
+- :lucide-blocks:{ .lg .middle } **Fits your project**
+
+    ---
+
+    It works with every build backend, has no dependencies, and reads its settings from `pyproject.toml`.
+
+    [Use any build backend](guides/backends.md)
+
+</div>
+
+## Try it
+
+--8<-- "docs/start/index.md:install"
+
+Then write a smaller copy of a wheel:
 
 ```console
 --8<-- "tests/usage/slim.console"
 ```
 
-The new wheel installs like the old one.
+[Your first small wheel](start/first-wheel.md) takes you through every step.
 
-## Where to go next
+## What to expect
 
-New to slimify? Follow the tutorials:
-
-- [Your first small wheel](tutorial.md) takes ten minutes, and shows every step from building to checking.
-- [Slim every release](automate.md) lets GitHub Actions do the work.
-
-Do something specific:
-
-- [Choose your settings](profiles.md) helps you to decide what your users can do without.
-- [See what a wheel is made of](makeup.md) explains the report of `slimify inspect`.
-- [Slim a wheel](slimming.md) explains what is removed, and how to go further than files.
-- [Use any build backend](backends.md) shows how backends differ, and how to leave tests out from the start.
-- [Limit the size](limits.md) stops wheels that are too large, with a GitHub Action or a hook.
-- [Compare two wheels](verify.md) finds out whether the smaller one still works.
-- [Find what a package needs](diagnose.md) shows which docstrings it breaks without, and what to change.
-- [Make a badge](badge.md) shows the world how much you saved.
-- [Solve problems](problems.md) explains messages, and what to do about them.
-
-Look something up:
-
-- [Configuration](configuration.md) lists every setting, and where it can be.
-- [Command reference](reference.md) lists every option.
-- [Use it from Python](python.md) is for your own build scripts.
-
-Read more:
-
-- [How it stays safe](safety.md) describes the checks, and what slimify can't know.
-- [Write less code](concise.md) has tips and tools for the code itself.
-- [Ship type stubs separately](stubs.md) shows when types can be a development dependency, and how to make stubs.
-
-Do you want to change slimify itself? [Contribute](contributing/index.md) shows how to start, how it is built, and why.
+--8<-- "README.md:savings"

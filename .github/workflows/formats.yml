@@ -41,6 +41,6 @@ jobs:
           BASE: origin/${{ github.base_ref }}
         run: |
           just check-change "$BASE" || {
-            echo "::error::Describe this change in a file in changes/, see CONTRIBUTING.md. If users won't notice it, give the title another type, such as refactor."
+            echo "::error::Describe this change in a file in changes/, see docs/contributing/pull-requests.md. If users won't notice it, give the title another type, such as refactor."
             exit 1
           }

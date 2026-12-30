@@ -1,0 +1,28 @@
+# Release a version
+
+`main` is the only long-lived branch. **A release is a pull request that changes the version, and merging it publishes that version.** Merging any other pull request publishes nothing.
+
+1. On a branch, run `just release 0.2.0`. [bump-my-version](https://callowayproject.github.io/bump-my-version/) sets the version, also in the examples for the action and the hook, and towncrier moves the files in `changes` into `CHANGELOG.md`. Read the changelog once more, and put the most important changes first.
+2. Open a pull request called `chore: release 0.2.0`, with nothing else in it.
+3. Merge it when CI is green. A version on PyPI can be hidden, but never replaced.
+
+The `release` workflow does the rest. It runs CI, publishes to PyPI, and then makes the tag and the GitHub release. It stops if the version already has a tag, or has no release notes.
+
+If it fails before PyPI, the version number is still free. Merge a fix, open the [release workflow](https://github.com/valentincalomme/slimify/actions/workflows/release.yml), and press **Run workflow**. If it fails after PyPI, re-run only the failed job.
+
+Before 1.0, a new middle number (0.2.0) can break things, and a new last number (0.1.1) only fixes them. From 1.0 on, only a new first number breaks things.
+
+To let people try a version first, release `0.2.0rc0` in the same way. `pip install slimify` ignores it. Its changes stay in `changes` until `0.2.0` itself.
+
+To see what a release would look like, run `just release 0.2.0`, `just build` and `just notes 0.2.0`, and then `git restore --staged --worktree .` to undo it. Commit your own work first.
+
+## How publishing is set up
+
+PyPI trusts one workflow, `release.yml` in `valentincalomme/slimify`, with the environment `pypi`. No token is stored anywhere. If the repository or the workflow gets another name, change it in the [publishing settings on PyPI](https://pypi.org/manage/project/slimify/settings/publishing/).
+
+If the environment has a required reviewer, a release waits for their approval before it goes to PyPI.
+
+## When a new Python comes out
+
+1. In the `justfile`, add the version to `test-all`, change `newest`, and set `upcoming` to the next one.
+2. Add it to the classifiers in `pyproject.toml`, and to the versions in `ci.yml` and `full-tests.yml` in `.github/workflows`. In `ci.yml`, macOS and Windows should test the new version instead of the one before it.
