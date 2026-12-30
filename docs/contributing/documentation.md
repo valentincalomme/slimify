@@ -61,7 +61,7 @@ Each push to `main` publishes the documentation.
 
 ## Dead links
 
-`just links` builds the site and opens every link in it, in the README and in `CONTRIBUTING.md`, with [lychee](https://lychee.cli.rs). Links to a heading fail too when the heading is gone. Links in code blocks are left out, because they are often made up.
+`just links` builds the site and opens every link in it, in the README, in `CONTRIBUTING.md` and in the comments of the code, with [lychee](https://lychee.cli.rs). Links to a heading fail too when the heading is gone. Links in code blocks are left out, because they are often made up.
 
 The `links` workflow does the same each time the documentation is published, and every Monday, because other sites change without us. When it finds a dead link, GitHub sends an email. The documentation is published anyway, so a site that is down for a moment never holds back a fix.
 

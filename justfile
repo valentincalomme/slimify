@@ -45,6 +45,7 @@ ci: check changes docs build
 lint:
     just --fmt --check
     uv run deptry src
+    uv run ast-grep scan --rule ast-grep.yml src
     uv run ruff check --no-fix pyproject.toml src tests docs/commands.py
     uv run ruff format --check src tests docs/commands.py
     uv run prek run --all-files entry-name entry-text entry-added entry-deprecated entry-removed entry-fixed
@@ -132,10 +133,10 @@ docs:
     uv build --wheel --clear
     uv run slimify badge dist/*.whl --format json -o site/badge.json
 
-# Find dead links in the documentation and the README, on the internet too
+# Find dead links in the documentation, the README and the code, on the internet too
 [group("docs")]
 links: docs
-    uv run lychee --remap "^https://valentincalomme.github.io/slimify file://{{ justfile_directory() }}/site" site README.md CONTRIBUTING.md
+    uv run lychee --remap "^https://valentincalomme.github.io/slimify file://{{ justfile_directory() }}/site" site README.md CONTRIBUTING.md 'src/slimify/*.py'
 
 # Show the documentation while you work on it
 [group("docs")]

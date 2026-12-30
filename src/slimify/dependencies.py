@@ -1,5 +1,8 @@
 """Measure what else gets downloaded when a wheel is installed."""
 
+# Why pip does this, and not code of our own:
+# https://valentincalomme.github.io/slimify/contributing/decisions/#ask-pip-about-dependencies
+
 import ast
 import importlib.util
 import json
@@ -260,6 +263,8 @@ class _Edges:
         return seen
 
 
+# The `packaging` library can do this too, but slimify has no dependencies:
+# https://valentincalomme.github.io/slimify/contributing/decisions/#pure-python-without-dependencies
 def _applies(marker: str, values: Mapping[str, str]) -> bool:
     """Tell whether a condition holds, such as `python_version < "3.12"`.
 

@@ -31,7 +31,7 @@ uv downloads every version of Python that you don't have yet. [prek](https://pre
 | `just check-commits` | Check the messages of the commits that are not on `main` yet |
 | `just check-change` | Check that your branch has an entry for the changelog |
 | `just docs` | Build the documentation |
-| `just links` | Find dead links in the documentation and the README |
+| `just links` | Find dead links in the documentation, the README and the code |
 | `just record` | Record the terminal again, for the README and the documentation |
 | `just test-on 3.14` | Run the tests on one version of Python |
 | `just test-quick 3.14` | The same, without the slow tests that run other test suites |
@@ -54,3 +54,5 @@ uv downloads every version of Python that you don't have yet. [prek](https://pre
 4. If it doesn't fit anywhere, turn it off in `pyproject.toml`.
 
 A new version of Ruff can bring new rules, which are on from the start. `uv.lock` has the version, so they only show up in the pull request that upgrades it.
+
+[ast-grep](https://ast-grep.github.io) checks what Ruff has no rule for. There is one such rule, in `ast-grep.yml`: parameters in `src` take abstract collections, such as `Sequence[str]` instead of `list[str]`. Then a caller can pass a tuple too, and the type shows whether the function changes what it gets. If the rule is wrong about a line, put `# ast-grep-ignore: abstract-parameter` above it, with the reason.

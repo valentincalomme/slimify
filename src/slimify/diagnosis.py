@@ -21,6 +21,7 @@ from slimify.verification import (
 
 __all__ = ["Diagnosis", "DiagnosisError", "Need", "Problem", "diagnose_wheel"]
 
+# An error, because a command could still succeed with modules that are only empty.
 EMPTIED = b'raise ImportError("slimify emptied this module")\n'
 
 
@@ -173,7 +174,7 @@ class _Trial:
                 path.write_bytes(self._slim(name, needed))
         self.removed = wanted
 
-    def _slim(self, name: str, needed: set[int]) -> bytes:
+    def _slim(self, name: str, needed: Collection[int]) -> bytes:
         source = self.sources[name]
         try:
             return slim_module(source, self.settings, self.paths[name], needed)
@@ -269,6 +270,9 @@ Check = Callable[[], Problem | None]
 
 def _search(trial: _Trial, checks: _Checks) -> Iterator[Need]:
     """Yield what has to stay, until the package works without all the rest."""
+    # Trying one thing at a time would import the package once for each of them. See
+    # also
+    # https://valentincalomme.github.io/slimify/contributing/decisions/#search-for-what-is-needed
     left = list(trial.items)
     while True:
         trial.remove(left)
@@ -298,7 +302,9 @@ def _search(trial: _Trial, checks: _Checks) -> Iterator[Need]:
             problem = check()
 
 
-def _narrow(trial: _Trial, checks: _Checks, left: list[Item], module: str) -> Check:
+def _narrow(
+    trial: _Trial, checks: _Checks, left: Collection[Item], module: str
+) -> Check:
     """Return a check that imports one module, if that shows the problem too."""
 
     def check() -> Problem | None:

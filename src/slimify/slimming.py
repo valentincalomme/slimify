@@ -39,7 +39,7 @@ class Item:
     """What a docstring belongs to, such as `Greeter.greet`."""
 
 
-COMMENTS = 0
+COMMENTS = 0  # Not the number of any line, since those start at 1
 
 
 @dataclass(frozen=True)
@@ -112,7 +112,9 @@ def slim_wheel(
     if directory is not None:
         directory.mkdir(parents=True, exist_ok=True)
 
-    # The new wheel appears in one step, so a failure never leaves half a file.
+    # The new wheel appears in one step, so a failure never leaves half a file. That
+    # only works within one disk, so the temporary directory is in the one for the
+    # output.
     with tempfile.TemporaryDirectory(prefix=".slimify-", dir=directory) as temporary:
         new = Path(temporary, wheel.name)
         with open_wheel(wheel, settings) as contents:
@@ -125,6 +127,8 @@ def slim_wheel(
             if removed or edits.contents:
                 _write(new, contents, record, {f.path for f in removed}, edits.contents)
 
+        # Compressing again can make a file larger, so less in a wheel is not always
+        # smaller.
         if new.exists() and new.stat().st_size < size:
             new_size = new.stat().st_size
             changed = tuple(edits.changed)
@@ -158,7 +162,7 @@ class _Edits:
 
 def _edit_modules(
     contents: WheelContents,
-    removed: set[str],
+    removed: Collection[str],
     settings: Settings,
     needed: Collection[Item],
 ) -> _Edits:
@@ -221,7 +225,7 @@ def _write(
     path: Path,
     contents: WheelContents,
     record: str,
-    removed: set[str],
+    removed: Collection[str],
     changed: Mapping[str, bytes],
 ) -> None:
     with zipfile.ZipFile(path, "w") as archive:
@@ -236,6 +240,7 @@ def _write(
                     data = contents.archive.read(name)
             # The same input has to give the same output, so nothing here is random.
             entry = zipfile.ZipInfo(name, info.date_time)
+            # Newer ways to compress are smaller, but not every installer can read them.
             entry.compress_type = zipfile.ZIP_DEFLATED if data else zipfile.ZIP_STORED
             entry.external_attr = info.external_attr
             entry.create_system = info.create_system
@@ -257,7 +262,7 @@ def _best_level(data: bytes) -> int:
 
 
 def _update_record(
-    record: bytes, removed: set[str], changed: Mapping[str, bytes]
+    record: bytes, removed: Collection[str], changed: Mapping[str, bytes]
 ) -> bytes:
     output = io.StringIO()
     writer = csv.writer(output, lineterminator="\n")

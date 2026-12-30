@@ -6,6 +6,7 @@ import warnings
 from dataclasses import dataclass, field
 
 DOTTED_NAME = re.compile(r"[^\W\d]\w*(\.[^\W\d]\w*)+")
+# A longer string is a text, and its words would make files look as if they are in use.
 MAX_PATH_LENGTH = 200
 
 
@@ -22,9 +23,11 @@ class References:
 def parse(source: bytes) -> ast.Module | None:
     """Parse a module, or return None if this Python version can't."""
     try:
+        # Python warns about code that our user often didn't write, and can't change.
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             return ast.parse(source)
+    # Code that is nested too deeply ends in one of the last two.
     except (SyntaxError, ValueError, RecursionError, MemoryError):
         return None
 

@@ -3,7 +3,7 @@
 import ast
 import re
 import warnings
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Sequence
 
 from slimify.settings import Docstrings
 
@@ -21,7 +21,7 @@ SPHINX_FIELD = re.compile(
 EXAMPLE_TITLE = re.compile(r"\s*(examples?|doctests?|usage)\s*:{0,2}\s*", re.IGNORECASE)
 FENCE = re.compile(r"\s*(```|~~~).*")
 
-FindEnd = Callable[[list[str], int], int | None]
+FindEnd = Callable[[Sequence[str], int], int | None]
 
 
 def trim_docstring(literal: str, parts: Collection[str]) -> str:
@@ -30,6 +30,7 @@ def trim_docstring(literal: str, parts: Collection[str]) -> str:
     The literal is returned as it is when there is nothing to trim, or when trimming
     the source and trimming the string that it stands for don't agree.
     """
+    # With other quotes, it is almost always a single line, and that stays anyway.
     quotes = re.match(r"[rRuU]?(\"\"\"|''')", literal)
     if quotes is None:
         return literal
@@ -62,6 +63,7 @@ def trim_text(text: str, parts: Collection[str]) -> str:
     if Docstrings.SECTIONS in parts:
         lines = _cut(lines, _section_end)
     if Docstrings.DOCTESTS in parts:
+        # A title that never had an example under it is not ours to remove.
         shorter = _cut(lines, _doctest_end)
         if shorter != lines:
             lines = _cut(shorter, _empty_example_end)
@@ -69,13 +71,13 @@ def trim_text(text: str, parts: Collection[str]) -> str:
     return text if result == text else result.rstrip()
 
 
-def _cut(lines: list[str], find_end: FindEnd) -> list[str]:
+def _cut(lines: Sequence[str], find_end: FindEnd) -> list[str]:
     """Leave out every part that `find_end` recognises by its first line.
 
     It returns the line after the part, or None if no part starts there. The first
     line of a docstring is its summary, so it always stays.
     """
-    kept = lines[:1]
+    kept = list(lines[:1])
     index = 1
     while index < len(lines):
         end = find_end(lines, index)
@@ -87,15 +89,15 @@ def _cut(lines: list[str], find_end: FindEnd) -> list[str]:
     return kept
 
 
-def _first_paragraph(lines: list[str]) -> list[str]:
+def _first_paragraph(lines: Sequence[str]) -> list[str]:
     start = next((n for n, line in enumerate(lines) if line.strip()), len(lines))
     end = next((n for n in range(start, len(lines)) if not lines[n].strip()), None)
     if end is None or not any(line.strip() for line in lines[end:]):
-        return lines
-    return lines[:end]
+        return list(lines)
+    return list(lines[:end])
 
 
-def _section_end(lines: list[str], start: int) -> int | None:
+def _section_end(lines: Sequence[str], start: int) -> int | None:
     line = lines[start]
     if NUMPY_SECTION.fullmatch(line) and _is_underlined(lines, start):
         return next(
@@ -115,7 +117,7 @@ def _section_end(lines: list[str], start: int) -> int | None:
     return index if is_field or has_content else None
 
 
-def _doctest_end(lines: list[str], start: int) -> int | None:
+def _doctest_end(lines: Sequence[str], start: int) -> int | None:
     """Find the end of an example, which is a blank line or the end of its block."""
     if not lines[start].lstrip().startswith(">>>"):
         return None
@@ -134,7 +136,7 @@ def _doctest_end(lines: list[str], start: int) -> int | None:
     return index
 
 
-def _empty_example_end(lines: list[str], start: int) -> int | None:
+def _empty_example_end(lines: Sequence[str], start: int) -> int | None:
     """Find a title or a fenced block that has nothing left in it."""
     line = lines[start]
     index = start + 1
@@ -160,7 +162,7 @@ def _empty_example_end(lines: list[str], start: int) -> int | None:
     return index if is_empty else None
 
 
-def _is_underlined(lines: list[str], index: int) -> bool:
+def _is_underlined(lines: Sequence[str], index: int) -> bool:
     return (
         bool(lines[index].strip())
         and index + 1 < len(lines)

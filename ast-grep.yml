@@ -1,0 +1,24 @@
+# A rule that Ruff doesn't have, for ast-grep. `just lint` runs it.
+id: abstract-parameter
+language: python
+severity: error
+message: A parameter with a concrete collection as its type
+note: |
+  Ask for what the function needs, from collections.abc: Iterable to loop over it once,
+  Collection for `in` and len() too, Sequence for an order, Mapping for keys, or
+  MutableSequence if the function changes it. Returning a list, dict or set is fine.
+rule:
+  any:
+    # list and list[str], but not list(...) in a default
+    - kind: identifier
+      regex: ^(list|dict|set|frozenset)$
+    # tuple[str, ...], but not tuple[int, str], which has a fixed length
+    - kind: generic_type
+      regex: ^tuple\[.*\.\.\.\s*\]$
+  inside:
+    kind: type
+    stopBy: end
+    inside:
+      any:
+        - kind: typed_parameter
+        - kind: typed_default_parameter
