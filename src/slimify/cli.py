@@ -950,11 +950,14 @@ def _slim_as_text(report: SlimReport, *, show_all: bool) -> str:
         lines += _shortened(report.reads_docstrings, show_all=show_all)
         lines += [""]
 
-    if not report.savings:
+    if not report.removed and not report.changed:
         lines.append("Nothing to remove.")
     else:
         verb = "Would be" if report.output is None else "Now"
-        lines.append(f"{verb} {new_size}, {report.savings_percent:.1f}% smaller.")
+        # Another program can have compressed the original better than Python does.
+        difference = "smaller" if report.savings >= 0 else "larger"
+        percent = f"{abs(report.savings_percent):.1f}%"
+        lines.append(f"{verb} {new_size}, {percent} {difference}.")
     if report.output is None:
         lines.append("This was a dry run, so nothing was written.")
     else:

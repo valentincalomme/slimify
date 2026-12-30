@@ -79,6 +79,14 @@ A *working choice* that they start with `# slimify:`, like those of other tools 
 
 ## How it stays safe
 
+### Slimming is deterministic and idempotent
+
+*Decided.* The same wheel and settings give the same result, and slimming that result changes nothing. Otherwise nobody can reproduce a problem, or check that a wheel was made from what its author says.
+
+It is a *working choice* that this means the same files on every system, but the same bytes only on the same system. Python compresses with the zlib that it was built with. The same bytes everywhere would take a compressor of our own, or files that are not compressed.
+
+The price is that the size of the new wheel has no say in what is removed. An earlier version kept the original if the new wheel wasn't smaller, and that could differ between systems.
+
 ### Follow the imports, don't trust names
 
 *Working choice.* The first version only had rules for paths. On real wheels, these flagged `django.test`, the files that `boto3` and `botocore` read, and the C sources that Cython and Numba use for compiling. Now imports and names in strings can clear a file. See [How it finds unnecessary files](files.md).

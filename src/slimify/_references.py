@@ -38,8 +38,12 @@ def find_references(tree: ast.Module, package: str) -> References:
     >>> found = find_references(ast.parse("from .tests import helper"), "demo")
     >>> sorted(found.modules)
     ['demo.tests', 'demo.tests.helper']
+
+    Docstrings don't count, because they are for people. If they did, a file could
+    become unnecessary once slimify has removed the docstring that names it.
     """
     found = References()
+    docstrings = _find_docstrings(tree)
     for node in ast.walk(tree):
         match node:
             case ast.Import(names=names):
@@ -48,13 +52,27 @@ def find_references(tree: ast.Module, package: str) -> References:
                 base = _absolute(module or "", level, package)
                 found.modules.add(base)
                 found.modules.update(f"{base}.{alias.name}" for alias in names)
-            case ast.Constant(value=str(text)) if len(text) <= MAX_PATH_LENGTH:
+            case ast.Constant(value=str(text)) if (
+                len(text) <= MAX_PATH_LENGTH and node not in docstrings
+            ):
                 found.path_parts.update(re.split(r"[/\\]", text))
                 if DOTTED_NAME.fullmatch(text):
                     found.modules.add(text)
             case _:
                 pass
     return found
+
+
+def _find_docstrings(tree: ast.Module) -> set[ast.AST]:
+    return {
+        node.body[0].value
+        for node in ast.walk(tree)
+        if isinstance(
+            node, ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
+        )
+        and node.body
+        and isinstance(node.body[0], ast.Expr)
+    }
 
 
 def defines_tests(tree: ast.Module) -> bool:

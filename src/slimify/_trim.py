@@ -57,6 +57,14 @@ def trim_text(text: str, parts: Container[str]) -> str:
     >>> trim_text("Add numbers.\n\nArgs:\n    a: One.\n\nFast.", ["sections"])
     'Add numbers.\n\nFast.'
     """
+    # What goes can bring lines together that look like another part. Trimming the
+    # result has to change nothing, so go on until that is so.
+    while (shorter := _trim_once(text, parts)) != text:
+        text = shorter
+    return text
+
+
+def _trim_once(text: str, parts: Container[str]) -> str:
     lines = text.split("\n")
     if Docstrings.DETAILS in parts:
         lines = _first_paragraph(lines)

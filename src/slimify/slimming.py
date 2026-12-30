@@ -105,7 +105,9 @@ def slim_wheel(
 
     What is in `needed` stays, see `diagnose_wheel`.
 
-    A wheel that can't be made smaller is copied as it is.
+    Slimming is deterministic and idempotent. The same wheel and settings give the
+    same files on every system, and slimming the result again changes nothing. A wheel
+    with nothing to remove is copied as it is.
 
     Raises `InvalidWheelError` if the file is not a wheel that can be rewritten, and
     `OSError` if a file can't be read or written.
@@ -128,18 +130,14 @@ def slim_wheel(
             flagged = contents.report().flagged
             removed = tuple(file for file in flagged if file.path not in files)
             edits = _edit_modules(contents, {f.path for f in flagged}, settings, needed)
+            # The new size has no say in this. It depends on the zlib of this system,
+            # and what is in the new wheel can't depend on that.
             if removed or edits.contents:
                 _write(new, contents, record, {f.path for f in removed}, edits.contents)
-
-        # Compressing again can make a file larger, so less in a wheel is not always
-        # smaller.
-        if new.exists() and new.stat().st_size < size:
-            new_size = new.stat().st_size
-            changed = tuple(edits.changed)
-        else:
-            _LOG.debug("not smaller, so this is a copy of the original")
-            shutil.copyfile(wheel, new)
-            new_size, removed, changed = size, (), ()
+            else:
+                _LOG.debug("nothing to remove, so this is a copy of the original")
+                shutil.copyfile(wheel, new)
+        new_size = new.stat().st_size
         output = None
         if directory is not None:
             output = directory / wheel.name
@@ -152,7 +150,7 @@ def slim_wheel(
         size=size,
         new_size=new_size,
         removed=removed,
-        changed=changed,
+        changed=tuple(edits.changed),
         skipped=tuple(edits.skipped),
         reads_docstrings=tuple(edits.reads_docstrings),
     )
@@ -179,7 +177,7 @@ def _edit_modules(
             needed_lines.setdefault(item.path, set()).add(item.line)
     if not settings.changes_code:
         return edits
-    for name in contents.modules.values():
+    for name in contents.python_files:
         if name in removed or name in contents.kept:
             continue
         source = contents.archive.read(name)

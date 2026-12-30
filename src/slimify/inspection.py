@@ -136,10 +136,13 @@ class WheelContents:
 
         # Where each file is installed, relative to site-packages.
         self.installed = dict(_installed_paths(self.files))
+        self.python_files = [
+            name for name, path in self.installed.items() if path.suffix == ".py"
+        ]
+        # Two files can have the same name as a module, such as `a.py` and
+        # `a/__init__.py`, so not every Python file is in here.
         self.modules = {
-            _module_name(path): name
-            for name, path in self.installed.items()
-            if path.suffix == ".py"
+            _module_name(self.installed[name]): name for name in self.python_files
         }
         # What the user asks for wins over the rules, and keep wins over remove.
         self.kept = {
@@ -203,11 +206,8 @@ class WheelContents:
         # https://valentincalomme.github.io/slimify/contributing/decisions/#follow-the-imports-dont-trust-names
         reached: set[str] = set()
         path_parts: set[str] = set()
-        queue = self._resolve(
-            module
-            for module, name in self.modules.items()
-            if name not in self.candidates
-        )
+        queue = [name for name in self.python_files if name not in self.candidates]
+        queue += self._resolve(_module_name(self.installed[name]) for name in queue)
         queue += self._resolve(self._entry_points())
         while queue:
             while queue:

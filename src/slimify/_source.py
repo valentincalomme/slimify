@@ -309,8 +309,11 @@ def _choose_comments(
         ):
             chosen.append((number, column))
         elif Comments.DIRECTIVES in comments and (tool := TOOL.search(text)):
-            # An explanation in front of the directive is for people, so it stays.
-            chosen.append((number, column + tool.start()))
+            # An explanation in front of the directive is for people, so it stays,
+            # unless the user asked to remove what is then left.
+            left = text[: tool.start()].rstrip()
+            whole = any(fnmatchcase(left, pattern) for pattern in patterns)
+            chosen.append((number, column if whole else column + tool.start()))
     return chosen
 
 
