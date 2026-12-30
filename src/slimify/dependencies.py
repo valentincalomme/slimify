@@ -471,9 +471,9 @@ def _download_size(url: str) -> int | None:
             return Path(urllib.request.url2pathname(parts.path)).stat().st_size
         # The address comes from pip, which would download from it too.
         # ruff: ignore[suspicious-url-open-usage]
-        request = urllib.request.Request(url, method="HEAD")
-        # ruff: ignore[suspicious-url-open-usage]
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        with urllib.request.urlopen(
+            urllib.request.Request(url, method="HEAD"), timeout=TIMEOUT
+        ) as response:
             # Some servers answer with a page to sign in, instead of an error.
             if response.headers.get_content_type() == "text/html":
                 _LOG.debug("no size for %s: got a web page", redact(url))

@@ -1,0 +1,9 @@
+comments = "all"
+
+[[overrides]]
+files = "greetings/core.py"
+comments = "none"
+
+[[overrides]]
+files = ["greetings/cli.py", "greetings/_*"]
+docstrings = "all"

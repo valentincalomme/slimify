@@ -33,7 +33,7 @@ The command runs many times: about 10 to 15 times for each docstring that is nee
 | Uses the text, for example as help for a command | Give the text as an argument or a constant, and leave the docstring for developers |
 | Is a test that compares docstrings | Change the test, or accept that it fails |
 
-**Keep them**, by putting `# slimify: keep` behind the docstrings that are listed. From then on `slimify slim` leaves them alone too. For files, use the [`keep` setting](../reference/configuration.md).
+**Keep them**, by putting `# slimify: keep` behind the docstrings that are listed. From then on `slimify slim` leaves them alone too. If a module needs many of them, give that module [settings of its own](slimming.md#settings-for-some-files). For files, use the [`keep` setting](../reference/configuration.md).
 
 **Use the wheel** that `-o` writes. It has everything that is needed, and works without changes to the code.
 

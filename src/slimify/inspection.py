@@ -11,12 +11,11 @@ from collections.abc import Generator, Iterable, Iterator
 from collections.abc import Set as AbstractSet
 from contextlib import contextmanager
 from dataclasses import dataclass
-from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
 
 from slimify._references import References, defines_tests, find_references, parse
 from slimify._rules import Category, categorize, is_test_filename
-from slimify.settings import Settings
+from slimify.settings import Settings, matches
 
 __all__ = ["Category", "FlaggedFile", "InvalidWheelError", "Report", "inspect_wheel"]
 
@@ -146,12 +145,12 @@ class WheelContents:
         self.kept = {
             name
             for name, path in self.installed.items()
-            if _matches(path, settings.keep)
+            if matches(path, settings.keep)
         }
         self.chosen = {
             name
             for name, path in self.installed.items()
-            if name not in self.kept and _matches(path, settings.remove)
+            if name not in self.kept and matches(path, settings.remove)
         }
         self.candidates = dict(self._find_candidates())
 
@@ -313,14 +312,6 @@ class WheelContents:
                     for value in parser[section].values()
                 ]
         return found
-
-
-def _matches(path: PurePosixPath, patterns: Iterable[str]) -> bool:
-    """Tell whether a pattern matches a file, or a directory that it is in."""
-    names = [str(part) for part in (path, *path.parents[:-1])]
-    return any(
-        fnmatchcase(name, pattern.rstrip("/")) for pattern in patterns for name in names
-    )
 
 
 def _telling_parts(path: PurePosixPath, category: Category) -> set[str]:

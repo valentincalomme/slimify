@@ -53,9 +53,12 @@ def find_comments(
         for name, path in contents.installed.items():
             if name in skipped or path.suffix not in SUFFIXES:
                 continue
+            kinds = settings.for_file(path).forbid_comments
+            if not kinds:
+                continue
             source = contents.archive.read(name)
             try:
-                found = find_in_source(source, settings.forbid_comments)
+                found = find_in_source(source, kinds)
             except CannotSlimError:
                 unreadable.append(name)
                 continue

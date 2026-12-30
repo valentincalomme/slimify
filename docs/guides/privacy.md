@@ -51,7 +51,7 @@ For files that slimify doesn't know, use [`remove`](slimming.md#choose-files-you
 | Comments that belong to a licence or copyright notice. At the top of a file, those are all comments up to the first line of code | Put other comments below the first line of code |
 | Comments in type stubs, scripts, and files that aren't Python, such as JavaScript or SQL | Clean them up before you build. `slimify check` can only find those in type stubs |
 | Modules that slimify can't read. The report lists them | Run slimify with the newest Python that you support |
-| What you protect with `keep`, `# slimify: keep` or `# slimify: skip-file` | Check that it holds no notes |
+| What you protect with `keep` or [a comment for slimify](slimming.md#protect-code) | Check that it holds no notes |
 | Tests that the rest of the package imports | Move what is needed out of the tests |
 | The metadata, with your README and often a name and email address | Check the `[project]` table |
 
@@ -68,7 +68,7 @@ It takes the same kinds as [`--comments`](slimming.md#comments), so `todos` only
 - comments in type stubs
 - a TODO in a licence notice, although the notice itself is fine
 
-What you chose to keep, with `keep` or a comment for slimify, doesn't count. A module that slimify can't read makes the check fail too, because it may hold anything.
+What you chose to keep, with `keep` or a comment for slimify, doesn't count. To allow comments in some modules, give those [settings of their own](slimming.md#settings-for-some-files). A module that slimify can't read makes the check fail too, because it may hold anything.
 
 Run this on the small wheel, just before you upload it. In a file or the environment, the setting is called [`forbid-comments`](../reference/configuration.md#all-settings). Then it also counts for the [hook](limits.md#before-you-push), which looks at the wheel before slimming, so it would refuse every comment in your code.
 

@@ -120,13 +120,15 @@ class _Trial:
 
     def __init__(self, site: Path, contents: WheelContents, settings: Settings) -> None:
         self.site = site
-        self.settings = settings
         self.removed: set[Item] = set()
         flagged = [file.path for file in contents.report().flagged]
         self.paths: dict[str, PurePosixPath] = {
             name: contents.installed[name]
             for name in contents.modules.values()
             if name not in contents.kept and name not in flagged
+        }
+        self.settings: dict[str, Settings] = {
+            name: settings.for_file(path) for name, path in self.paths.items()
         }
         self.sources = {
             name: contents.archive.read(name) for name in [*self.paths, *flagged]
@@ -148,16 +150,17 @@ class _Trial:
         )
 
     def _find_items(self, name: str) -> Iterator[Item]:
-        if not self.settings.changes_code:
+        settings = self.settings[name]
+        if not settings.changes_code:
             return
         source, path = self.sources[name], self.paths[name]
         try:
-            if slim_module(source, self.settings, path, ()) == source:
+            if slim_module(source, settings, path, ()) == source:
                 return
         except CannotSlimError:
             return
-        docstrings = find_docstrings(source, self.settings, path)
-        if slim_module(source, self.settings, path, docstrings) != source:
+        docstrings = find_docstrings(source, settings, path)
+        if slim_module(source, settings, path, docstrings) != source:
             yield Item(name, COMMENTS)
         for line, owner in docstrings.items():
             yield Item(name, line, owner)
@@ -181,7 +184,7 @@ class _Trial:
     def _slim(self, name: str, needed: Container[int]) -> bytes:
         source = self.sources[name]
         try:
-            return slim_module(source, self.settings, self.paths[name], needed)
+            return slim_module(source, self.settings[name], self.paths[name], needed)
         except CannotSlimError:
             return source
 

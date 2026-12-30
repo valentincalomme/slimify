@@ -17,10 +17,11 @@ from collections.abc import (
     Container,
     Iterable,
     Iterator,
+    Mapping,
     MutableSequence,
     Sequence,
 )
-from collections.abc import Set as AbstractSet
+from dataclasses import replace
 from fnmatch import fnmatchcase
 from pathlib import PurePosixPath
 
@@ -33,7 +34,11 @@ LAST_CODING_LINE = 2  # Python ignores an encoding below it
 # This also finds comments that only mention a licence. Those stay too, because a notice
 # that is gone by mistake is worse than a comment that is left.
 LICENCE = re.compile(r"copyright|licen[cs]e|spdx-|\(c\)\s*\d{4}|©", re.IGNORECASE)
-DIRECTIVE = re.compile(r"#\s*slimify:\s*(keep|skip-file)\b")
+# Slimming leaves the whole line with one of these alone. Without it, a second run would
+# not know what to keep, and remove more than the first.
+DIRECTIVE = re.compile(
+    r"(?:^|\s)#\s*slimify:\s*(keep-comments|keep-docstrings|keep|skip-file)(?![\w-])"
+)
 TODO = re.compile(r"#[\s:!-]*(todo|fixme|xxx|hack)\b", re.IGNORECASE)
 # A line that belongs to the TODO above it is indented further.
 CONTINUATION = re.compile(r"#(\s{2,}|\t)\S")
@@ -90,9 +95,10 @@ def slim_source(
         if "skip-file" in directives.values():
             return source
 
+        settings = _follow_directives(settings, directives)
         _remove_comments(lines, found, settings.comments, kept=set(directives))
         if settings.docstrings:
-            chosen = _choose_docstrings(tree, settings, path, set(directives))
+            chosen = _choose_docstrings(tree, settings, path, directives)
             _edit_docstrings(lines, [c for c in chosen if c[1].lineno not in needed])
         result = "\n".join(lines).encode(encoding)
         # This makes a mistake in the steps above harmless, so nothing may skip it.
@@ -131,7 +137,7 @@ def find_comments(source: bytes, kinds: Collection[str]) -> dict[int, str]:
         msg = f"it can't be read: {error}"
         raise CannotSlimError(msg) from error
     directives = _find_directives(lines, found)
-    if "skip-file" in directives.values():
+    if not {"skip-file", "keep-comments"}.isdisjoint(directives.values()):
         return {}
 
     chosen: dict[int, int] = {}
@@ -163,8 +169,9 @@ def find_docstrings(
     encoding, _ = tokenize.detect_encoding(io.BytesIO(source).readline)
     text = source.decode(encoding)
     directives = _find_directives(text.split("\n"), _find_comments(text))
+    settings = _follow_directives(settings, directives)
     names = _qualified_names(tree)
-    chosen = _choose_docstrings(tree, settings, path, set(directives))
+    chosen = _choose_docstrings(tree, settings, path, directives)
     return {
         docstring.lineno: names[node]
         for node, docstring, _ in sorted(chosen, key=lambda c: c[1].lineno)
@@ -245,8 +252,17 @@ def _find_directives(
     return {
         line: match[1]
         for line, column in found
-        if (match := DIRECTIVE.match(lines[line - 1][column:]))
+        if (match := DIRECTIVE.search(lines[line - 1][column:]))
     }
+
+
+def _follow_directives(settings: Settings, directives: Mapping[int, str]) -> Settings:
+    """Return the settings without what a comment in the module rules out."""
+    if "keep-comments" in directives.values():
+        settings = replace(settings, comments=())
+    if "keep-docstrings" in directives.values():
+        settings = replace(settings, docstrings=())
+    return settings
 
 
 def _remove_comments(
@@ -334,9 +350,10 @@ def _choose_docstrings(
     tree: ast.Module,
     settings: Settings,
     path: PurePosixPath,
-    protected: AbstractSet[int],
+    directives: Mapping[int, str],
 ) -> Iterator[tuple[Documented, ast.stmt, set[str]]]:
     """Yield each docstring that may change, with its owner and what has to go."""
+    protected = {line for line, directive in directives.items() if directive == "keep"}
     scopes = _find_scopes(tree, path)
     uses_own_docstring = any(
         isinstance(node, ast.Name) and node.id == "__doc__" for node in ast.walk(tree)

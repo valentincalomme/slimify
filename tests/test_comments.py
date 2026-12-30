@@ -8,7 +8,7 @@ from slimify._source import CannotSlimError, find_comments, slim_source
 from slimify.cli import main
 from slimify.comments import Comment
 from slimify.comments import find_comments as find_in_wheel
-from slimify.settings import Settings, SettingsError
+from slimify.settings import Override, Settings, SettingsError
 from tests.demo import CORE, build_wheel
 
 MODULE = "greetings/extra.py"
@@ -48,6 +48,7 @@ class TestInAModule:
         [
             pytest.param("x = 1  # slimify: keep, ask Bob", id="kept-comment"),
             pytest.param("# slimify: skip-file\nx = 1  # one", id="skipped-file"),
+            pytest.param("# slimify: keep-comments\nx = 1  # one", id="kept-module"),
             pytest.param("# coding: utf-8\nx = 1", id="encoding"),
         ],
     )
@@ -109,6 +110,23 @@ class TestInAWheel:
     def test_looks_for_all_comments_by_default(self, tmp_path: Path) -> None:
         """Whoever calls it from Python without settings wants to see everything."""
         assert len(find_in_wheel(build_wheel(tmp_path)).comments) == 4
+
+    def test_overrides_decide_for_their_files(self, tmp_path: Path) -> None:
+        """A module can be allowed to hold comments, or be the only one that isn't."""
+        files = {MODULE: "x = 1  # one", "greetings/other.py": "y = 2  # two"}
+        wheel = build_wheel(tmp_path, files)
+
+        allow = Override(files=(MODULE,), forbid_comments=())
+        settings = Settings(forbid_comments=("all",), overrides=(allow,))
+        paths = {comment.path for comment in find_in_wheel(wheel, settings).comments}
+        assert "greetings/other.py" in paths, "the general setting should still count"
+        assert MODULE not in paths, "the override should allow this comment"
+
+        forbid = Override(files=(MODULE,), forbid_comments=("all",))
+        settings = Settings(overrides=(forbid,))
+        assert settings.forbids_comments, "check would not look for comments"
+        found = find_in_wheel(wheel, settings).comments
+        assert found == (Comment(MODULE, 1, "# one"),)
 
     def test_kept_files_are_accepted(self, tmp_path: Path) -> None:
         """Their owner chose to share them as they are."""

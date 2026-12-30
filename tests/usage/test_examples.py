@@ -17,6 +17,8 @@ import pytest
 from slimify import cli
 from slimify._source import slim_source
 from slimify.settings import KEYS, SCOPES, Comments, Docstrings, Settings, load_settings
+from slimify.slimming import slim_wheel
+from tests.demo import CLI, CORE, build_wheel, read_wheel
 from tests.usage.files import prepare
 
 HERE = Path(__file__).parent
@@ -134,6 +136,23 @@ def test_configuration_examples(tmp_path: Path) -> None:
     assert one.comments == ("directives", "todos")
     text = (HERE / "slimify.toml").read_text(encoding="utf-8")
     assert re.findall(r"^[\w-]+", text, flags=re.MULTILINE) == list(KEYS)
+
+
+def test_overrides_example(tmp_path: Path) -> None:
+    """One module keeps its comments, and another loses its docstrings."""
+    one, other = (
+        load_settings(config=HERE / "overrides" / name, environ={})
+        for name in ("slimify.toml", "pyproject.toml")
+    )
+    assert one == other
+    report = slim_wheel(build_wheel(tmp_path), tmp_path / "out", one)
+    assert report.output is not None
+    files = read_wheel(report.output)
+    assert files["greetings/core.py"].decode() == CORE
+    cli_module = files["greetings/cli.py"].decode()
+    assert "Run the command." in CLI
+    assert "Run the command." not in cli_module, "the docstring is still there"
+    assert "# a code, not a name" not in cli_module, "the comment is still there"
 
 
 def test_private_index_example() -> None:

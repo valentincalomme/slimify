@@ -183,11 +183,15 @@ def _edit_modules(
         if name in removed or name in contents.kept:
             continue
         source = contents.archive.read(name)
-        if settings.docstrings and _reads_docstrings(source):
+        # Also in files whose own docstrings stay: they can read those of others.
+        if settings.changes_docstrings and _reads_docstrings(source):
             edits.reads_docstrings.append(name)
+        path, lines = contents.installed[name], needed_lines.get(name, set())
+        file_settings = settings.for_file(path)
+        if not file_settings.changes_code:
+            continue
         try:
-            path, lines = contents.installed[name], needed_lines.get(name, set())
-            new = slim_module(source, settings, path, lines)
+            new = slim_module(source, file_settings, path, lines)
         except CannotSlimError as error:
             _LOG.debug("%s stays as it is: %s", name, error)
             edits.skipped.append(SkippedFile(name, str(error)))

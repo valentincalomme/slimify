@@ -161,8 +161,6 @@ class _LogFormatter(logging.Formatter):
         return _safe_lines(super().format(record))
 
 
-# This is long, but it is only a list.
-# ruff: ignore[too-many-statements]
 def build_parser() -> argparse.ArgumentParser:
     """Describe the commands and their options."""
     parser = argparse.ArgumentParser(
@@ -230,27 +228,7 @@ def build_parser() -> argparse.ArgumentParser:
         "unnecessary, and estimate how much smaller each wheel would be without them. "
         "The wheels are not changed. The exit code is 0, also when files are found.",
     )
-    inspect.set_defaults(run=_inspect)
-    _add_wheels(inspect)
-    _add_output_options(inspect).add_argument(
-        "--markdown",
-        action="store_true",
-        help="print what the wheels are made of as Markdown tables",
-    )
-
-    inspect.add_argument(
-        "--package",
-        metavar="NAME",
-        help="download the wheel of a package and use that, for example `rich` or "
-        "`rich==15.0.0`",
-    )
-    inspect.add_argument(
-        "--dependencies",
-        action="store_true",
-        help="show how much is downloaded along with each wheel, and because of which "
-        "dependency; asks pip what it would install here",
-    )
-    _add_lookup_options(inspect)
+    _set_up_inspect(inspect)
 
     slim = commands.add_parser(
         "slim",
@@ -258,21 +236,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="write smaller wheels",
         description="Write smaller copies of wheels, under the same names.",
     )
-    slim.set_defaults(run=_slim)
-    slim.add_argument("wheels", nargs="+", metavar="WHEEL", help="a `.whl` file")
-    destination = slim.add_mutually_exclusive_group(required=True)
-    destination.add_argument(
-        "-o", "--output", metavar="DIRECTORY", help="where to write the new wheels"
-    )
-    destination.add_argument(
-        "--in-place", action="store_true", help="replace the wheels"
-    )
-    destination.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="show what would change, without writing anything",
-    )
-    _add_output_options(slim)
+    _set_up_slim(slim)
 
     check = commands.add_parser(
         "check",
@@ -281,37 +245,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Exit with 1 if a wheel holds unnecessary files or comments that "
         "you forbid, or is too large, by itself or with its dependencies.",
     )
-    check.set_defaults(run=_check)
-    _add_wheels(check)
-    check.add_argument(
-        "--max-size",
-        metavar="SIZE",
-        help="the largest size allowed, such as `500kB` or `2MB`",
-    )
-    check.add_argument(
-        "--max-total-size",
-        metavar="SIZE",
-        help="the largest size allowed for the wheel and its dependencies together; "
-        "asks pip what it would install here",
-    )
-    check.add_argument(
-        "--include-dependencies",
-        metavar="NAMES",
-        help="count only these for the total, with everything that they need",
-    )
-    check.add_argument(
-        "--exclude-dependencies",
-        metavar="NAMES",
-        help="don't count these for the total, nor what only they need",
-    )
-    check.add_argument(
-        "--forbid-comments",
-        metavar="KINDS",
-        help="fail if modules or type stubs still hold these comments, written like "
-        "`comments`; licence notices are fine, but a TODO next to one is not",
-    )
-    check.add_argument("--all", action="store_true", help="list every comment found")
-    _add_lookup_options(check)
+    _set_up_check(check)
 
     verify = commands.add_parser(
         "verify",
@@ -321,9 +255,7 @@ def build_parser() -> argparse.ArgumentParser:
         "one stops working or loses a name. This runs the code of the package, so its "
         "dependencies have to be installed next to slimify.",
     )
-    verify.set_defaults(run=_verify)
-    verify.add_argument("before", metavar="BEFORE", help="the original wheel")
-    verify.add_argument("after", metavar="AFTER", help="the slimmed wheel")
+    _set_up_verify(verify)
 
     diagnose = commands.add_parser(
         "diagnose",
@@ -335,24 +267,7 @@ def build_parser() -> argparse.ArgumentParser:
         "have to be installed next to slimify. The exit code is 0, also when something "
         "is needed.",
     )
-    diagnose.set_defaults(run=_diagnose)
-    diagnose.add_argument("wheel", metavar="WHEEL", help="a `.whl` file")
-    diagnose.add_argument(
-        "--command",
-        metavar="COMMAND",
-        dest="test_command",
-        help="a command that has to succeed too, such as `pytest -x`; "
-        "it imports the package from the wheel",
-    )
-    diagnose.add_argument(
-        "-o",
-        "--output",
-        metavar="DIRECTORY",
-        help="write the wheel without everything that it doesn't need",
-    )
-    _add_output_options(
-        diagnose, show_all="list everything, and show long messages in full"
-    )
+    _set_up_diagnose(diagnose)
 
     badge = commands.add_parser(
         "badge",
@@ -360,24 +275,132 @@ def build_parser() -> argparse.ArgumentParser:
         help="make a badge with the size of a wheel, and how much smaller it is",
         description="Print a badge with the size of a wheel, and how much it shrank.",
     )
-    badge.set_defaults(run=_badge)
-    badge.add_argument("before", metavar="WHEEL", help="the original wheel")
-    badge.add_argument(
+    _set_up_badge(badge)
+
+    return parser
+
+
+def _set_up_inspect(parser: argparse.ArgumentParser) -> None:
+    parser.set_defaults(run=_inspect)
+    _add_wheels(parser)
+    _add_output_options(parser).add_argument(
+        "--markdown",
+        action="store_true",
+        help="print what the wheels are made of as Markdown tables",
+    )
+
+    parser.add_argument(
+        "--package",
+        metavar="NAME",
+        help="download the wheel of a package and use that, for example `rich` or "
+        "`rich==15.0.0`",
+    )
+    parser.add_argument(
+        "--dependencies",
+        action="store_true",
+        help="show how much is downloaded along with each wheel, and because of which "
+        "dependency; asks pip what it would install here",
+    )
+    _add_lookup_options(parser)
+
+
+def _set_up_slim(parser: argparse.ArgumentParser) -> None:
+    parser.set_defaults(run=_slim)
+    parser.add_argument("wheels", nargs="+", metavar="WHEEL", help="a `.whl` file")
+    destination = parser.add_mutually_exclusive_group(required=True)
+    destination.add_argument(
+        "-o", "--output", metavar="DIRECTORY", help="where to write the new wheels"
+    )
+    destination.add_argument(
+        "--in-place", action="store_true", help="replace the wheels"
+    )
+    destination.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="show what would change, without writing anything",
+    )
+    _add_output_options(parser)
+
+
+def _set_up_check(parser: argparse.ArgumentParser) -> None:
+    parser.set_defaults(run=_check)
+    _add_wheels(parser)
+    parser.add_argument(
+        "--max-size",
+        metavar="SIZE",
+        help="the largest size allowed, such as `500kB` or `2MB`",
+    )
+    parser.add_argument(
+        "--max-total-size",
+        metavar="SIZE",
+        help="the largest size allowed for the wheel and its dependencies together; "
+        "asks pip what it would install here",
+    )
+    parser.add_argument(
+        "--include-dependencies",
+        metavar="NAMES",
+        help="count only these for the total, with everything that they need",
+    )
+    parser.add_argument(
+        "--exclude-dependencies",
+        metavar="NAMES",
+        help="don't count these for the total, nor what only they need",
+    )
+    parser.add_argument(
+        "--forbid-comments",
+        metavar="KINDS",
+        help="fail if modules or type stubs still hold these comments, written like "
+        "`comments`; licence notices are fine, but a TODO next to one is not",
+    )
+    parser.add_argument("--all", action="store_true", help="list every comment found")
+    _add_lookup_options(parser)
+
+
+def _set_up_verify(parser: argparse.ArgumentParser) -> None:
+    parser.set_defaults(run=_verify)
+    parser.add_argument("before", metavar="BEFORE", help="the original wheel")
+    parser.add_argument("after", metavar="AFTER", help="the slimmed wheel")
+
+
+def _set_up_diagnose(parser: argparse.ArgumentParser) -> None:
+    parser.set_defaults(run=_diagnose)
+    parser.add_argument("wheel", metavar="WHEEL", help="a `.whl` file")
+    parser.add_argument(
+        "--command",
+        metavar="COMMAND",
+        dest="test_command",
+        help="a command that has to succeed too, such as `pytest -x`; "
+        "it imports the package from the wheel",
+    )
+    parser.add_argument(
+        "-o",
+        "--output",
+        metavar="DIRECTORY",
+        help="write the wheel without everything that it doesn't need",
+    )
+    _add_output_options(
+        parser, show_all="list everything, and show long messages in full"
+    )
+
+
+def _set_up_badge(parser: argparse.ArgumentParser) -> None:
+    parser.set_defaults(run=_badge)
+    parser.add_argument("before", metavar="WHEEL", help="the original wheel")
+    parser.add_argument(
         "after",
         nargs="?",
         metavar="SLIMMED",
         help="the slimmed wheel; without it, slimify works out the size itself",
     )
-    badge.add_argument(
+    parser.add_argument(
         "--format",
         choices=["markdown", "json"],
         default="markdown",
         help="Markdown for a README (the default), or JSON for a shields.io endpoint",
     )
-    badge.add_argument(
+    parser.add_argument(
         "-o", "--output", metavar="FILE", help="write the badge to a file"
     )
-    return parser
 
 
 def _add_wheels(parser: argparse.ArgumentParser) -> None:
@@ -537,7 +560,7 @@ def _check_wheel(
     if report.flagged:
         count, savings = _count(report.flagged), format_size(report.savings)
         problems.append(f"{count} to remove ({savings}), see slimify inspect")
-    if settings.forbid_comments:
+    if settings.forbids_comments:
         found, sections = _check_comments(wheel, settings, show_all=show_all)
         problems += found
         details += sections
@@ -678,7 +701,9 @@ def _tip(item: Item, problem: Problem) -> str:
     if item.line is None:
         return "leave these files in with the keep setting, or stop using them."
     if item.line == COMMENTS:
-        return "it reads its own source, so put '# slimify: skip-file' in these files."
+        return (
+            "it reads its own source, so put '# slimify: keep-comments' in these files."
+        )
     if "NoneType" in problem.message:
         return (
             "allow for a missing docstring there, for example with "
@@ -765,7 +790,8 @@ def _expand(pattern: str) -> list[str]:
 
     Those on Windows don't, for example.
     """
-    # Path.glob refuses absolute paths.
+    # Ruff prefers Path.glob, but that refuses absolute paths, and Python 3.11 and 3.12
+    # raise an error for `**.whl` too.
     # ruff: ignore[glob]
     return glob.glob(pattern) or [pattern]
 
