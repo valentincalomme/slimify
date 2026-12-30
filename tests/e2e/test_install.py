@@ -35,41 +35,59 @@ def package_tests(tmp_path: Path) -> Path:
     return path
 
 
-@pytest.mark.parametrize("docstrings", [(), ("sections", "doctests"), ("all",)])
-@pytest.mark.parametrize("comments", [(), ("all",)])
+@pytest.mark.parametrize(
+    "docstrings",
+    [
+        pytest.param((), id="docstrings stay"),
+        pytest.param(("sections", "doctests"), id="docstrings are trimmed"),
+        pytest.param(("all",), id="docstrings go"),
+    ],
+)
+@pytest.mark.parametrize(
+    "comments",
+    [pytest.param((), id="comments stay"), pytest.param(("all",), id="comments go")],
+)
 def test_slimmed_wheel_does_the_same(
     tmp_path: Path,
     environment: Environment,
     package_tests: Path,
     comments: tuple[str, ...],
     docstrings: tuple[str, ...],
+    subtests: pytest.Subtests,
 ) -> None:
-    """It gets smaller, it installs, and its commands, errors and tests are the same."""
+    """Someone who installs the slimmed wheel can't tell the difference."""
     wheel = build_wheel(tmp_path / "dist")
     expected = behaviour(environment, wheel, package_tests)
-    assert expected["greeting"] == "Bonjour, Ada!  #3\n"
-    assert "Print a greeting." in expected["help"]
-    assert "ValueError: unknown language" in expected["error"]
-    assert (environment.site / "greetings" / "tests").exists()
+    tests = environment.site / "greetings" / "tests"
+    with subtests.test("the original works, and has tests"):
+        assert expected["greeting"] == "Bonjour, Ada!  #3\n"
+        assert "Print a greeting." in expected["help"]
+        assert "ValueError: unknown language" in expected["error"]
+        assert tests.exists(), "the tests were not installed"
 
     settings = Settings(comments=comments, docstrings=docstrings)
-    report = slim_wheel(wheel, tmp_path / "slimmed", settings)
-    assert report.output is not None
-    assert report.output.stat().st_size < wheel.stat().st_size
-    assert behaviour(environment, report.output, package_tests) == expected
-    assert not (environment.site / "greetings" / "tests").exists()
-    assert verify_wheel(wheel, report.output).differences == ()
+    slimmed = slim_wheel(wheel, tmp_path / "slimmed", settings).output
+    assert slimmed is not None, "no wheel was written"
+    with subtests.test("the wheel is smaller"):
+        assert slimmed.stat().st_size < wheel.stat().st_size
+    with subtests.test("commands, errors and tests are the same"):
+        assert behaviour(environment, slimmed, package_tests) == expected
+    with subtests.test("its tests are not installed"):
+        assert not tests.exists(), "the tests were installed"
+    with subtests.test("slimify finds no difference either"):
+        assert verify_wheel(wheel, slimmed).differences == ()
 
     # pip only finds everything back if RECORD is right.
-    environment.pip("check")
-    environment.pip("uninstall", "--yes", "greetings")
-    assert not (environment.site / "greetings").exists()
-    assert not environment.command("greet").exists()
+    with subtests.test("pip can remove all of it"):
+        environment.pip("check")
+        environment.pip("uninstall", "--yes", "greetings")
+        assert not tests.parent.exists(), "the package was left behind"
+        assert not environment.command("greet").exists(), "the command was left behind"
 
 
 def test_slimmed_wheel_is_a_healthy_archive(tmp_path: Path) -> None:
     """Every checksum in the zip file is right."""
     report = slim_wheel(build_wheel(tmp_path), tmp_path / "slimmed")
-    assert report.output is not None
+    assert report.output is not None, "no wheel was written"
     with zipfile.ZipFile(report.output) as archive:
-        assert archive.testzip() is None
+        assert archive.testzip() is None, "this file is damaged"

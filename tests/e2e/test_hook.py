@@ -26,9 +26,9 @@ max-size = "10kB"
 
 @pytest.mark.network
 def test_hook_builds_and_checks_the_wheel(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, subtests: pytest.Subtests
 ) -> None:
-    """It passes for a small and tidy package, and fails for a large one."""
+    """A maintainer finds out that a wheel is too large before pushing it."""
     hooks, project = tmp_path / "hooks", tmp_path / "project"
     # A repository of its own, so that changes that are not committed count too.
     hooks.mkdir()
@@ -59,10 +59,12 @@ def test_hook_builds_and_checks_the_wheel(
     hook = ["try-repo", str(hooks), "slimify-check", "--stage", "pre-push", "-v"]
     command: list[str | Path] = [sys.executable, "-m", "prek", *hook]
     home = str(tmp_path / "home")
-    output = run(command, PREK_HOME=home)
-    assert "greetings-1.0-" in output
-    assert ": ok" in output
+    with subtests.test("a small and tidy package passes"):
+        output = run(command, PREK_HOME=home)
+        assert "greetings-1.0-" in output
+        assert ": ok" in output
 
     (package / "data.bin").write_bytes(random.Random(0).randbytes(20_000))
-    output = run(command, check=False, PREK_HOME=home)
-    assert "over the limit of 10.0 kB" in output
+    with subtests.test("a large package fails"):
+        output = run(command, check=False, PREK_HOME=home)
+        assert "over the limit of 10.0 kB" in output

@@ -69,18 +69,19 @@ def project(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def test_every_pair_is_tested() -> None:
+@pytest.mark.parametrize("moment", ["before", "after"])
+def test_every_example_is_compared(moment: str) -> None:
     """A new example needs calls that compare it."""
-    for moment in ("before", "after"):
-        names = {path.name.split(".")[0] for path in EXAMPLES.glob(f"*.{moment}.txt")}
-        assert names == set(CALLS)
+    names = {path.name.split(".")[0] for path in EXAMPLES.glob(f"*.{moment}.txt")}
+    assert names == CALLS.keys(), "CALLS has other examples than the folder"
 
 
 @pytest.mark.parametrize("name", CALLS)
-def test_shorter_code_does_the_same(name: str) -> None:
+def test_shorter_code_does_the_same(name: str, subtests: pytest.Subtests) -> None:
     """The code is shorter, and gives the same results."""
     before, after = read(f"{name}.before.txt"), read(f"{name}.after.txt")
-    assert len(after) < len(before)
+    with subtests.test("it is shorter"):
+        assert len(after) < len(before)
     for call in CALLS[name]:
         results = []
         for source in (before, after):
@@ -88,7 +89,8 @@ def test_shorter_code_does_the_same(name: str) -> None:
             names = {"BOOKS": BOOKS, "__name__": __name__}
             exec(source, names)
             results.append(repr(eval(call, names)))
-        assert results[0] == results[1], call
+        with subtests.test(call):
+            assert results[1] == results[0], "the shorter code gives another result"
 
 
 @pytest.mark.parametrize("name", [name for name in CALLS if name != "by_hand"])
@@ -101,8 +103,15 @@ def test_ruff_makes_the_change(name: str, project: Path) -> None:
     assert module.read_text(encoding="utf-8") == read(f"{name}.after.txt")
 
 
-def test_ruff_reports_the_loop(project: Path) -> None:
+@pytest.mark.parametrize(
+    ("moment", "found"),
+    [
+        pytest.param("before", True, id="before"),
+        pytest.param("after", False, id="after"),
+    ],
+)
+def test_ruff_reports_the_loop(project: Path, moment: str, *, found: bool) -> None:
     """The page says that Ruff finds one of the changes to make by hand."""
-    for moment, found in (("before", True), ("after", False)):
-        (project / "books.py").write_text(read(f"by_hand.{moment}.txt"), "utf-8")
-        assert ("PERF401" in run("ruff check", project)) is found
+    (project / "books.py").write_text(read(f"by_hand.{moment}.txt"), "utf-8")
+    output = run("ruff check", project)
+    assert ("PERF401" in output) is found, output
