@@ -47,11 +47,11 @@ When you add a command, show it this way in its guide. A test fails if you forge
 
 ## The reference
 
-[Commands](../reference/commands.md) is made from the code each time the site is built. The commands, options and their descriptions are only in `build_parser` in `src/slimify/cli.py`, and `--help` shows the same texts. So to change the reference, change the code. The table with settings in [Configuration](../reference/configuration.md) takes its texts from the options with the same names.
+[Commands](../reference/commands.md) is made from the code each time the site is built. The commands, options and their descriptions are only in `build_parser` in `src/slimify/_options.py`, and `--help` shows the same texts. So to change the reference, change the code. The table with settings in [Configuration](../reference/configuration.md) takes its texts from the options with the same names.
 
 The texts are Markdown in the reference and plain text in the terminal. Put values and names in backticks, which read well in both, and leave out links.
 
-Both pages are templates for the layout, and `docs/commands.py` hands them the parser. Zensical fills them in with [macros](https://zensical.org/docs/compatibility/mkdocs/plugins/), which are only on for pages that ask for them. On GitHub you only see the templates. `just serve-docs` shows a change in `cli.py` after a restart.
+Both pages are templates for the layout, and `docs/commands.py` hands them the parser. Zensical fills them in with [macros](https://zensical.org/docs/compatibility/mkdocs/plugins/), which are only on for pages that ask for them. On GitHub you only see the templates. `just serve-docs` shows a change in `_options.py` after a restart.
 
 The table of commands in [Set up the project](setup.md#commands) comes from the comments in the `justfile` in the same way.
 

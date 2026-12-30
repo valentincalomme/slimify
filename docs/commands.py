@@ -19,8 +19,8 @@ from functools import partial
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
+from slimify._options import build_parser
 from slimify._source import slim_source
-from slimify.cli import build_parser
 from slimify.settings import KEYS, Comments, Docstrings, Settings, load_settings
 from slimify.slimming import slim_wheel
 

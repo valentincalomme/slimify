@@ -20,11 +20,11 @@ from hypothesis import strategies as st
 from pip._vendor.packaging.markers import Marker
 
 from slimify import dependencies
+from slimify._as_text import printable
 from slimify._config import format_settings, hide_address
 from slimify._source import CannotSlimError, is_same_program, slim_source, split_source
 from slimify._trim import trim_docstring, trim_text
 from slimify.badge import badge_json
-from slimify.cli import _printable
 from slimify.dependencies import _applies, measure_dependencies
 from slimify.diagnosis import Problem, _Checks, _search, _Trial
 from slimify.inspection import InvalidWheelError, inspect_wheel
@@ -441,7 +441,7 @@ class TestOutput:
     @given(st.text())
     def test_printed_text_is_harmless(self, text: str) -> None:
         """A name from a wheel can't control a terminal, or start a new line."""
-        printed = _printable(text)
+        printed = printable(text)
         assert printed.isascii(), (
             f"{printed!r} has letters that a terminal may not know"
         )

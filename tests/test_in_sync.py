@@ -12,8 +12,8 @@ from pathlib import Path
 import pytest
 
 from slimify import __version__
+from slimify._options import build_parser
 from slimify._rules import Category
-from slimify.cli import build_parser
 
 ROOT = Path(__file__).parent.parent
 
