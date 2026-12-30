@@ -12,6 +12,7 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `settings` | Combines options, environment variables and files into one `Settings` object |
 | `inspection` | Opens a wheel, and finds the unnecessary files in it |
 | `slimming` | Writes the smaller wheel |
+| `comments` | Finds the comments that a wheel still holds, for `slimify check` |
 | `makeup` | Measures what a wheel is made of |
 | `verification` | Imports every module of two wheels, and compares what happens |
 | `diagnosis` | Searches for what a package can't do without |
@@ -30,17 +31,18 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 
 ```mermaid
 flowchart TD
-    cli --> slimming & diagnosis & makeup & dependencies & badge & _build
+    cli --> slimming & diagnosis & makeup & comments & dependencies & badge & _build
     diagnosis --> slimming & verification
     slimming --> inspection & _source
     makeup --> inspection & _source
+    comments --> inspection & _source
     verification --> inspection
     dependencies --> inspection
     inspection --> _rules & _references
     _source --> _references & _trim
 ```
 
-An arrow means "uses". To keep the picture readable, it leaves out `settings`, which almost every module uses, and arrows that only skip a step. Arrows only go down: nothing below `cli` prints anything or knows about options.
+An arrow means "uses". To keep the picture readable, it leaves out `settings` and `_log`, which almost every module uses, and arrows that only skip a step. Arrows only go down: nothing below `cli` prints anything or knows about options.
 
 ## What happens during `slimify slim`
 

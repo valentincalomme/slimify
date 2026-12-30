@@ -8,6 +8,7 @@ import logging
 import os
 import platform
 import sys
+import textwrap
 from collections.abc import Callable, Generator, Iterable, Sequence
 from contextlib import contextmanager
 from pathlib import Path
@@ -18,6 +19,7 @@ from slimify import __version__
 from slimify._build import BuildError, build_wheel
 from slimify._log import redact
 from slimify.badge import badge_json, badge_markdown
+from slimify.comments import find_comments
 from slimify.dependencies import (
     Dependencies,
     DependencyError,
@@ -269,8 +271,8 @@ def build_parser() -> argparse.ArgumentParser:
         "check",
         parents=[files],
         help="fail if wheels hold unnecessary files or are too large",
-        description="Exit with 1 if a wheel holds unnecessary files, or is too "
-        "large, by itself or with its dependencies.",
+        description="Exit with 1 if a wheel holds unnecessary files or comments that "
+        "you forbid, or is too large, by itself or with its dependencies.",
     )
     check.set_defaults(run=_check)
     _add_wheels(check)
@@ -295,6 +297,13 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="NAMES",
         help="don't count these for the total, nor what only they need",
     )
+    check.add_argument(
+        "--forbid-comments",
+        metavar="KINDS",
+        help="fail if modules or type stubs still hold these comments, written like "
+        "`comments`; licence notices are fine, but a TODO next to one is not",
+    )
+    check.add_argument("--all", action="store_true", help="list every comment found")
     _add_extras(check)
 
     verify = commands.add_parser(
@@ -467,7 +476,8 @@ def _check(options: argparse.Namespace, settings: Settings) -> int:
     extras = _read_extras(options, "--max-total-size", needed=has_total)
     with _find_wheels(options) as wheels:
         results, code = _for_each_wheel(
-            wheels, lambda wheel: _check_wheel(wheel, settings, extras)
+            wheels,
+            lambda wheel: _check_wheel(wheel, settings, extras, show_all=options.all),
         )
     for text, passed in results:
         print(text)
@@ -476,7 +486,7 @@ def _check(options: argparse.Namespace, settings: Settings) -> int:
 
 
 def _check_wheel(
-    wheel: str, settings: Settings, extras: Sequence[str]
+    wheel: str, settings: Settings, extras: Sequence[str], *, show_all: bool
 ) -> tuple[str, bool]:
     report = inspect_wheel(wheel, settings)
     problems: list[str] = []
@@ -507,9 +517,35 @@ def _check_wheel(
     if report.flagged:
         count, savings = _count(report.flagged), _format_size(report.savings)
         problems.append(f"{count} to remove ({savings}), see slimify inspect")
+    if settings.forbid_comments:
+        found, sections = _check_comments(wheel, settings, show_all=show_all)
+        problems += found
+        details += sections
     name = f"{_printable(report.wheel.name)} ({size})"
     lines = [f"{name}: {'; '.join(problems) or 'ok'}", *details]
     return "\n".join(lines), not problems
+
+
+def _check_comments(
+    wheel: str, settings: Settings, *, show_all: bool
+) -> tuple[list[str], list[str]]:
+    """Return what is wrong with the comments, and the lines that show them."""
+    report = find_comments(wheel, settings)
+    problems: list[str] = []
+    details: list[str] = []
+    if count := len(report.comments):
+        problems.append(f"{count} forbidden comment{'' if count == 1 else 's'}")
+        entries = [
+            f"{c.path}:{c.line}  {textwrap.shorten(c.text, MESSAGE_LENGTH)}"
+            for c in report.comments
+        ]
+        details += ["", "Comments:", *_shortened(entries, show_all=show_all)]
+    if report.unreadable:
+        # Passing would suggest that there is nothing in them.
+        problems.append(f"{_count(report.unreadable)} that can't be searched")
+        details += ["", "This Python version can't read:"]
+        details += _shortened(report.unreadable, show_all=show_all)
+    return problems, details
 
 
 def _verify(options: argparse.Namespace, _: Settings) -> int:

@@ -3,18 +3,18 @@
 ## Install slimify
 
 <!-- --8<-- [start:install] -->
-The first release is being tried out, as version 0.1.0rc1. Give that version when you install it, because without it you get an older, empty package.
+The first release is still being tried out. Until it is final, you need the option in these commands, because without it you get an older, empty package.
 
 === "uv"
 
     ```bash
-    uv tool install slimify==0.1.0rc1
+    uv tool install --prerelease allow slimify
     ```
 
 === "pip"
 
     ```bash
-    pip install slimify==0.1.0rc1
+    pip install --pre slimify
     ```
 <!-- --8<-- [end:install] -->
 

@@ -10,12 +10,12 @@ ignore = [
     "import-private-name",
     "private-member-access",
 
+    # Classes group the tests about one subject, so most tests don't use `self`
+    "unused-self",
+
     # In an assert, the expected value says more than a name for it, or than `not`
     "compare-to-empty-string",
     "magic-value-comparison",
-
-    # A class only groups tests that belong together
-    "unused-self",
 
     # These fixtures protect tests that don't know they need it
     "pytest-fixture-autouse",
