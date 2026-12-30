@@ -2,7 +2,7 @@
 render_macros: true
 ---
 
-{# The commands and their texts come from src/slimify/cli.py, so change them there. #}
+{# The commands and their texts come from src/slimify/_options.py, so change them there. #}
 
 # Command reference
 

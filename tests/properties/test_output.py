@@ -6,8 +6,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from slimify._as_text import printable
 from slimify.badge import badge_json
-from slimify.cli import _printable
 from slimify.settings import format_size, parse_size
 
 
@@ -38,7 +38,7 @@ class TestOutput:
     @given(st.text())
     def test_printed_text_is_harmless(self, text: str) -> None:
         """A name from a wheel can't control a terminal, or start a new line."""
-        printed = _printable(text)
+        printed = printable(text)
         assert printed.isascii(), (
             f"{printed!r} has letters that a terminal may not know"
         )

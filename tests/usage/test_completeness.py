@@ -7,7 +7,7 @@ from collections.abc import Iterator, Mapping
 
 import pytest
 
-from slimify import cli
+from slimify._options import build_parser
 from slimify.settings import KEYS
 from tests.usage.test_examples import DOCS, HERE, ROOT
 
@@ -16,7 +16,7 @@ def commands() -> Mapping[str, argparse.ArgumentParser]:
     """Return the parser of each command."""
     [action] = [
         action
-        for action in cli.build_parser()._actions
+        for action in build_parser()._actions
         if isinstance(action, argparse._SubParsersAction)
     ]
     return action.choices

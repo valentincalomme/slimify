@@ -2,7 +2,7 @@
 render_macros: true
 ---
 
-{# The table with settings comes from src/slimify/cli.py, so change the texts there. #}
+{# The table with settings comes from src/slimify/_options.py, so change the texts there. #}
 
 # Configuration
 
