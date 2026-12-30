@@ -2,6 +2,7 @@
 
 import configparser
 import errno
+import logging
 import os
 import re
 import zipfile
@@ -17,6 +18,8 @@ from slimify._rules import Category, categorize, is_test_filename
 from slimify.settings import Settings
 
 __all__ = ["Category", "FlaggedFile", "InvalidWheelError", "Report", "inspect_wheel"]
+
+_LOG = logging.getLogger(__name__)
 
 LOCAL_HEADER_SIZE = 30
 CENTRAL_HEADER_SIZE = 46
@@ -81,6 +84,7 @@ def open_wheel(
 ) -> Generator["WheelContents"]:
     """Open a wheel, and turn every way in which it can be broken into one error."""
     path = Path(wheel)
+    _LOG.debug("opening %s", path)
     try:
         with zipfile.ZipFile(path) as archive:
             yield WheelContents(path, archive, settings)
@@ -210,7 +214,10 @@ class WheelContents:
                 if name.endswith(".py"):
                     references = self._references(name)
                     path_parts |= references.path_parts
-                    queue += self._resolve(references.modules)
+                    imported = self._resolve(references.modules)
+                    for other in self.candidates.keys() & set(imported) - reached:
+                        _LOG.debug("%s stays, because %s imports it", other, name)
+                    queue += imported
             packages = {
                 self.installed[name].parent
                 for name in reached & self.candidates.keys()
@@ -234,11 +241,14 @@ class WheelContents:
                     )
                 )
             ]
+            for name in queue:
+                _LOG.debug("%s stays, because the package seems to open it", name)
         return (reached & self.candidates.keys()) - self.chosen
 
     def _references(self, name: str) -> References:
         tree = parse(self.archive.read(name))
         if tree is None:
+            _LOG.debug("%s can't be parsed, so what it uses is not known", name)
             return References()
         path = self.installed[name]
         return find_references(tree, ".".join(path.parts[:-1]))

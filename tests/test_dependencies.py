@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from pip._vendor.packaging.markers import Marker
 
-from slimify import dependencies
+from slimify import _log, dependencies
 from slimify.dependencies import (
     DependencyError,
     _applies,
@@ -136,7 +136,7 @@ def test_uses_uv_without_pip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
 
     monkeypatch.setattr(dependencies.importlib.util, "find_spec", lambda _: None)
     monkeypatch.setattr(dependencies.shutil, "which", {"uv": "/bin/uv"}.get)
-    monkeypatch.setattr(dependencies.subprocess, "run", fake)
+    monkeypatch.setattr(_log.subprocess, "run", fake)
     assert download_wheel("other", tmp_path).name == "other-1.0-py3-none-any.whl"
     uv = ["/bin/uv", "tool", "run", "--python", sys.executable, "pip"]
     options = ["--only-binary=:all:", "--disable-pip-version-check", "--quiet"]
@@ -154,12 +154,12 @@ def test_asks_pip_and_installs_nothing(
         calls.append(arguments)
         path = arguments[3].removeprefix("--report=")
         assert not Path(path).is_relative_to(Path.cwd())
-        Path(path).write_text('{"name": "\u00e9"}', encoding="utf-8")
+        Path(path).write_text('{"install": [], "x": "\u00e9"}', encoding="utf-8")
         return ""
 
     monkeypatch.setattr(dependencies, "_run_pip", fake)
     wheel = tmp_path / "app-1.0-py3-none-any.whl"
-    assert _ask_pip(wheel, []) == {"name": "\u00e9"}
+    assert _ask_pip(wheel, []) == {"install": [], "x": "\u00e9"}
     _ask_pip(wheel, ["one", "two"])
     options = ("install", "--dry-run", "--ignore-installed")
     assert [call[:3] for call in calls] == [options, options]

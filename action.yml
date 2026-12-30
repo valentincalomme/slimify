@@ -31,6 +31,8 @@ runs:
         WHEELS: ${{ inputs.wheels }}
         SLIMIFY_MAX_SIZE: ${{ inputs.max-size || env.SLIMIFY_MAX_SIZE }}
         SLIMIFY_MAX_TOTAL_SIZE: ${{ inputs.max-total-size || env.SLIMIFY_MAX_TOTAL_SIZE }}
+        # Someone who runs a failed job again can ask GitHub for debug logging.
+        SLIMIFY_VERBOSE: ${{ env.SLIMIFY_VERBOSE || runner.debug }}
         SLIMIFY_ACTION: ${{ github.action_path }}
       # Slimify has no dependencies, so it runs without being installed.
       run: |

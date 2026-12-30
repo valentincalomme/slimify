@@ -1,6 +1,7 @@
 """Settings, and where they come from: options, the environment or a file."""
 
 import enum
+import logging
 import os
 import re
 import tomllib
@@ -9,7 +10,11 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from slimify._log import redact
+
 __all__ = ["Comments", "Docstrings", "Settings", "SettingsError", "load_settings"]
+
+_LOG = logging.getLogger(__name__)
 
 CONFIG_FILES = ("slimify.toml", ".slimify.toml", "pyproject.toml")
 NONE = "none"
@@ -144,7 +149,11 @@ def load_settings(
     values: dict[str, Any] = {}
 
     path = Path(config) if config is not None else _find_config(Path(directory))
-    if path is not None:
+    if path is None:
+        where = Path(directory).resolve()
+        _LOG.debug("no settings in %s of %s", _choices(CONFIG_FILES), where)
+    else:
+        _LOG.debug("reading settings from %s", path.resolve())
         for key, value in (_read_config(path) or {}).items():
             if key not in KEYS:
                 msg = f"{path.name}: unknown setting {key!r}, use {_choices(KEYS)}"
@@ -199,9 +208,15 @@ def _read_config(path: Path) -> dict[str, object] | None:
 
 
 def _convert(key: str, value: object, origin: str) -> object:
+    """Check a value from one of the places, and return it as `Settings` needs it."""
+    _LOG.debug("%s is %s", origin, redact(repr(value)))
+    return _check(key, value, origin)
+
+
+def _check(key: str, value: object, origin: str) -> object:
     match key, value:
         case _, str() if key not in SIZES | PATTERNS:
-            return _convert(key, _split(key, value), origin)
+            return _check(key, _split(key, value), origin)
         case _, list() if key in SIZES:
             pass
         case _, list() if all(isinstance(v, str) for v in value):

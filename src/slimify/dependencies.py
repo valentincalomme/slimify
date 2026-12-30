@@ -3,10 +3,10 @@
 import ast
 import importlib.util
 import json
+import logging
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import urllib.parse
@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, TypeVar
 
+from slimify._log import redact, run
 from slimify.inspection import open_wheel
 from slimify.settings import Settings
 
@@ -28,6 +29,8 @@ __all__ = [
     "download_wheel",
     "measure_dependencies",
 ]
+
+_LOG = logging.getLogger(__name__)
 
 TIMEOUT = 60
 REQUIREMENT = re.compile(
@@ -356,6 +359,10 @@ def _ask_pip(wheel: Path, extras: Sequence[str]) -> dict[str, Any]:
             msg = f"the wheel has no extra called {missing[1]!r}"
             raise DependencyError(msg)
         content: dict[str, Any] = json.loads(report.read_text(encoding="utf-8"))
+    for item in content["install"]:
+        name, version = item["metadata"]["name"], item["metadata"]["version"]
+        url = redact(item["download_info"]["url"])
+        _LOG.debug("pip chose %s %s from %s", name, version, url)
     return content
 
 
@@ -384,24 +391,20 @@ def _run_pip(command: str, *arguments: str) -> str:
         msg = "looking up packages needs pip or uv, install one of them"
         raise DependencyError(msg)
 
-    result = subprocess.run(
+    code, output = run(
         [
             *pip,
             command,
             # Building a package would run its code.
             "--only-binary=:all:",
             "--disable-pip-version-check",
-            "--quiet",
+            # The rest is about where pip looked, which only the log is for.
+            *([] if _LOG.isEnabledFor(logging.DEBUG) else ["--quiet"]),
             *arguments,
-        ],
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        check=False,
+        ]
     )
-    output = result.stdout.decode(errors="replace").strip()
-    if result.returncode:
-        msg = f"pip can't find what is needed:\n{output}"
+    if code:
+        msg = f"pip can't find what is needed:\n{redact(output)}"
         raise DependencyError(msg)
     return output
 
@@ -418,6 +421,7 @@ def _download_size(url: str) -> int:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
             return int(response.headers["Content-Length"])
     except (OSError, TypeError, ValueError) as error:
+        _LOG.debug("no size for %s: %r", redact(url), error)
         # Without the query, which can hold a password.
         msg = f"the size of {parts.path.rpartition('/')[2]} can't be found: {error}"
         raise DependencyError(msg) from error

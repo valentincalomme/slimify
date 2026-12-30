@@ -14,6 +14,9 @@ ignore = [
     "compare-to-empty-string",
     "magic-value-comparison",
 
+    # A class only groups tests that belong together
+    "unused-self",
+
     # These fixtures protect tests that don't know they need it
     "pytest-fixture-autouse",
 

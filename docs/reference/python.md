@@ -52,6 +52,14 @@ This reads the same files and environment variables as the command line.
 --8<-- "tests/usage/test_api.py:settings"
 ```
 
+## Logging
+
+The functions print nothing. They use the standard `logging` module, with loggers below `slimify`:
+
+```python
+--8<-- "tests/usage/test_api.py:logging"
+```
+
 ## Errors
 
 `InvalidWheelError` from `slimify.inspection` means that a file is not a wheel that slimify can read or rewrite. `SettingsError` from `slimify.settings` means that a setting is not understood. `DependencyError` from `slimify.dependencies` means that the dependencies can't be found. `DiagnosisError` from `slimify.diagnosis` means that the original wheel doesn't work here, so nothing can be compared with it.

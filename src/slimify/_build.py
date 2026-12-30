@@ -2,9 +2,10 @@
 
 import importlib.util
 import shutil
-import subprocess
 import sys
 from pathlib import Path
+
+from slimify._log import run
 
 
 class BuildError(Exception):
@@ -26,15 +27,9 @@ def build_wheel(project: Path, directory: Path) -> Path:
         msg = "--build needs a tool to build with, install build or uv"
         raise BuildError(msg)
 
-    result = subprocess.run(
-        [*command, str(project)],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        check=False,
-    )
+    code, output = run([*command, str(project)])
     wheels = list(directory.glob("*.whl"))
-    if result.returncode or len(wheels) != 1:
-        output = result.stdout.decode(errors="replace").strip()
+    if code or len(wheels) != 1:
         msg = f"the wheel could not be built:\n{output}"
         raise BuildError(msg)
     return wheels[0]
