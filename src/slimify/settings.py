@@ -7,7 +7,7 @@ import re
 import tomllib
 import urllib.parse
 from collections.abc import Container, Iterable, Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
 from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -91,6 +91,15 @@ class Override:
         _check_kinds(comments, self.docstrings or ())
 
 
+# How the value of a setting is written, as the metadata of its field in Settings. The
+# key, option and variable follow from the name of that field, so nothing lists them.
+CHOICES = {"written": "choices"}
+PATTERNS = {"written": "patterns"}
+NAMES = {"written": "names"}
+SIZE = {"written": "size"}
+ADDRESS = {"written": "address"}
+
+
 @dataclass(frozen=True)
 class Settings:
     """What to remove from a wheel. The defaults only remove unnecessary files."""
@@ -98,26 +107,26 @@ class Settings:
     # Tuples and not lists, so that nothing can change after the check in __post_init__.
     # Why the defaults leave the code alone:
     # https://valentincalomme.github.io/slimify/contributing/decisions/#only-unnecessary-files-go-by-default
-    comments: tuple[str, ...] = ()
+    comments: tuple[str, ...] = field(default=(), metadata=CHOICES)
     """Kinds from `Comments`, or patterns such as `# region*`."""
-    docstrings: tuple[str, ...] = ()
+    docstrings: tuple[str, ...] = field(default=(), metadata=CHOICES)
     """Parts from `Docstrings`, for all docstrings or for a scope: `private:all`."""
-    keep: tuple[str, ...] = ()
+    keep: tuple[str, ...] = field(default=(), metadata=PATTERNS)
     """Patterns of files to leave alone, such as `demo/tests/public/*`."""
-    remove: tuple[str, ...] = ()
+    remove: tuple[str, ...] = field(default=(), metadata=PATTERNS)
     """Patterns of extra files to remove."""
-    max_size: int | None = None
+    max_size: int | None = field(default=None, metadata=SIZE)
     """The largest size that `slimify check` accepts, in bytes."""
-    max_total_size: int | None = None
+    max_total_size: int | None = field(default=None, metadata=SIZE)
     """The same for the wheel and its dependencies together."""
-    include_dependencies: tuple[str, ...] = ()
+    include_dependencies: tuple[str, ...] = field(default=(), metadata=NAMES)
     """If given, only these count for the total, with everything that they need."""
-    exclude_dependencies: tuple[str, ...] = ()
+    exclude_dependencies: tuple[str, ...] = field(default=(), metadata=NAMES)
     """These don't count for the total, and neither does what only they need."""
-    forbid_comments: tuple[str, ...] = ()
+    forbid_comments: tuple[str, ...] = field(default=(), metadata=CHOICES)
     """Comments that `slimify check` doesn't accept, written like `comments`."""
     # Left out of the repr, because the address can hold a password.
-    index_url: str | None = field(default=None, repr=False)
+    index_url: str | None = field(default=None, repr=False, metadata=ADDRESS)
     """The package index to look up packages in, instead of the one pip is set up for.
 
     With a password in it, this is as secret as the password.
@@ -174,26 +183,28 @@ class Settings:
         return any(part.forbid_comments for part in (self, *self.overrides))
 
 
-KEYS = {
-    "comments": "comments",
-    "docstrings": "docstrings",
-    "keep": "keep",
-    "remove": "remove",
-    "max-size": "max_size",
-    "max-total-size": "max_total_size",
-    "include-dependencies": "include_dependencies",
-    "exclude-dependencies": "exclude_dependencies",
-    "forbid-comments": "forbid_comments",
-    "index-url": "index_url",
-}
-SIZES = frozenset({"max-size", "max-total-size"})
-PATTERNS = frozenset({"keep", "remove"})
-NAMES = frozenset({"include-dependencies", "exclude-dependencies"})
-ADDRESSES = frozenset({"index-url"})
+def _find_keys(*written: Mapping[str, str]) -> dict[str, str]:
+    """Return the settings that are written like this, by the key that a file uses."""
+    return {
+        setting.name.replace("_", "-"): setting.name
+        for setting in fields(Settings)
+        if setting.metadata in written
+    }
+
+
+KEYS = _find_keys(CHOICES, PATTERNS, NAMES, SIZE, ADDRESS)
+SIZES = _find_keys(SIZE).keys()
+ADDRESSES = _find_keys(ADDRESS).keys()
+LISTS_OF_PATTERNS = _find_keys(PATTERNS).keys()
+LISTS_OF_NAMES = _find_keys(NAMES).keys()
 # Not in KEYS, because only a file can hold it. An option or a variable has one value,
 # and an override needs several that belong together.
 OVERRIDES = "overrides"
-OVERRIDABLE = {key: KEYS[key] for key in ("comments", "docstrings", "forbid-comments")}
+OVERRIDABLE = {
+    key: name
+    for key, name in KEYS.items()
+    if name in {setting.name for setting in fields(Override)}
+}
 
 
 def load_settings(
@@ -388,15 +399,15 @@ def _convert_size(value: object, origin: str) -> int:
 
 
 def _convert_list(key: str, value: object, origin: str) -> tuple[str, ...]:
-    if isinstance(value, str) and key not in PATTERNS:
+    if isinstance(value, str) and key not in LISTS_OF_PATTERNS:
         value = _split(key, value)
     if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
         msg = f"{origin}: expected a list of strings, not {value!r}"
         raise SettingsError(msg)
-    if key in PATTERNS:
+    if key in LISTS_OF_PATTERNS:
         return tuple(value)
     chosen = tuple(v for v in value if v != NONE)
-    if key not in NAMES:
+    if key not in LISTS_OF_NAMES:
         try:
             replace(Settings(), **{KEYS[key]: chosen})
         except SettingsError as error:
