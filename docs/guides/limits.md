@@ -58,7 +58,7 @@ The action checks the wheels that you built. It also writes what they are made o
 
 ```yaml
 - run: uv build
-- uses: valentincalomme/slimify@v0.1.0rc1
+- uses: valentincalomme/slimify@v0.1.0rc2
 ```
 
 It reads the settings of your project. These inputs are optional:
@@ -77,7 +77,7 @@ There is a hook for [prek](https://prek.j178.dev) and [pre-commit](https://pre-c
 ```yaml
 repos:
   - repo: https://github.com/valentincalomme/slimify
-    rev: v0.1.0rc1
+    rev: v0.1.0rc2
     hooks:
       - id: slimify-check
 ```

@@ -4,6 +4,29 @@ What changed in each release, for people who use slimify. The changes for the ne
 
 <!-- towncrier release notes start -->
 
+## 0.1.0rc2 (2026-12-30)
+
+### Added
+
+- Add `slimify config`, which shows every setting that slimify uses and where it comes from, without passwords. ([#59](https://github.com/valentincalomme/slimify/pull/59))
+- Add `overrides` to the settings file, which give some files their own `comments` and `docstrings` settings, for example to keep the comments in one module. ([#50](https://github.com/valentincalomme/slimify/pull/50))
+- Add `# slimify: keep-comments` and `# slimify: keep-docstrings`, which keep all comments or docstrings of a file, and let comments for slimify follow another comment. ([#50](https://github.com/valentincalomme/slimify/pull/50))
+- Add `index-url`, which looks up packages in a private index. A password for it can come from the settings of pip or from `SLIMIFY_INDEX_URL`. ([#47](https://github.com/valentincalomme/slimify/pull/47))
+- Add `--forbid-comments` to `slimify check`, which fails when a wheel still holds comments of these kinds, and lists them. ([#43](https://github.com/valentincalomme/slimify/pull/43))
+- Add the promise that slimming is deterministic and idempotent: the same wheel and settings give the same files on every system, and slimming a wheel again changes nothing. ([#60](https://github.com/valentincalomme/slimify/pull/60))
+- Add `--verbose` and the variable `SLIMIFY_VERBOSE`, which print a log of what slimify does. It hides passwords in web addresses. ([#49](https://github.com/valentincalomme/slimify/pull/49))
+- Add the savings of each removed file to `slimify slim --json`. ([#64](https://github.com/valentincalomme/slimify/pull/64))
+
+### Changed
+
+- Show the size of the wheel in the badge too, next to the percentage saved. ([#53](https://github.com/valentincalomme/slimify/pull/53))
+
+### Fixed
+
+- Fix the exit code after a bug in slimify itself. It is now 2, because 1 means that a wheel fails a check. ([#49](https://github.com/valentincalomme/slimify/pull/49))
+- Fix errors from pip and build tools, which were printed on one line with `\n` in it. ([#49](https://github.com/valentincalomme/slimify/pull/49))
+
+
 ## 0.1.0rc1 (2026-12-30)
 
 ### Added

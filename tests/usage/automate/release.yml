@@ -21,12 +21,12 @@ jobs:
         run: uv build --wheel --out-dir built
 
       - name: Write a smaller copy
-        run: uvx slimify==0.1.0rc1 slim built/*.whl -o dist
+        run: uvx slimify==0.1.0rc2 slim built/*.whl -o dist
 
       - name: Compare the two
-        run: uv run --with slimify==0.1.0rc1 slimify verify built/*.whl dist/*.whl
+        run: uv run --with slimify==0.1.0rc2 slimify verify built/*.whl dist/*.whl
 
-      - uses: valentincalomme/slimify@v0.1.0rc1
+      - uses: valentincalomme/slimify@v0.1.0rc2
 
       - name: Publish what is in dist
         uses: pypa/gh-action-pypi-publish@v1.14.3
