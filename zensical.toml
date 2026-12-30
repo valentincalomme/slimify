@@ -132,6 +132,13 @@ pymdownx.superfences.custom_fences = [
 ]
 pymdownx.tabbed.alternate_style = true
 
+# The command reference comes from the code. Only pages with `render_macros: true` use this.
+[project.plugins.macros]
+module_name = "docs/commands"
+render_by_default = false
+on_error_fail = true
+on_undefined = "strict"
+
 # The examples come from the tests, so they are known to work.
 [project.markdown_extensions.pymdownx.snippets]
 base_path = ["."]

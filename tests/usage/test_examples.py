@@ -183,24 +183,16 @@ def test_every_example_is_shown() -> None:
 
 
 def test_every_option_is_documented() -> None:
-    """The reference has a section for each command, with all of its options."""
-    text = (DOCS / "reference" / "commands.md").read_text(encoding="utf-8")
-    sections = dict(
-        re.findall(
-            r"^## `slimify (\w+)`\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL
-        )
-    )
-    parser = cli.build_parser()
+    """The reference is made from these texts, and `--help` shows them too."""
     [commands] = [
         action
-        for action in parser._actions
+        for action in cli.build_parser()._actions
         if isinstance(action, argparse._SubParsersAction)
     ]
-    assert list(sections) == list(commands.choices)
     for name, command in commands.choices.items():
-        options = {o for action in command._actions for o in action.option_strings}
-        documented = set(re.findall(r"`(--?[a-z][a-z-]*)", sections[name]))
-        assert documented == options - {"-h", "--help"}, name
+        assert command.description, name
+        for action in command._actions:
+            assert action.help, f"{name} {action.dest}"
 
 
 def test_every_setting_is_documented() -> None:

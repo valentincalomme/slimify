@@ -46,4 +46,5 @@
 # Documentation
 !/docs/**/
 !/docs/**/*.md
+!/docs/commands.py
 !/docs/demo.tape

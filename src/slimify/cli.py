@@ -101,7 +101,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 def build_parser() -> argparse.ArgumentParser:
     """Describe the commands and their options."""
     parser = argparse.ArgumentParser(
-        prog="slimify", description="Keep Python wheels tidy and small."
+        prog="slimify",
+        description="Keep Python wheels tidy and small.",
+        epilog="A pattern such as `dist/*.whl` works for wheels, also on Windows. The "
+        "exit code is 0 when a command succeeds, and 2 when something is wrong, such "
+        "as a file that can't be read. `check` and `verify` use 1 when a wheel fails.",
     )
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -111,36 +115,38 @@ def build_parser() -> argparse.ArgumentParser:
     group.add_argument(
         "--config",
         metavar="FILE",
-        help="read settings from this file, instead of slimify.toml, .slimify.toml "
-        "or pyproject.toml in the current directory",
+        help="read settings from this file, instead of `slimify.toml`, "
+        "`.slimify.toml` or `pyproject.toml` in the current directory",
     )
     group.add_argument(
         "--keep",
         action="append",
         metavar="PATTERN",
-        help="leave these files alone, for example 'demo/tests/public/*'; "
+        help="leave these files alone, for example `demo/tests/public/*`; "
         "can be repeated",
     )
     group.add_argument(
         "--remove",
         action="append",
         metavar="PATTERN",
-        help="remove these files too; can be repeated",
+        help="treat these files as unnecessary too; can be repeated",
     )
     code = argparse.ArgumentParser(add_help=False, parents=[files])
+    kinds = ", ".join(f"`{kind}`" for kind in Comments)
+    parts = ", ".join(f"`{part}`" for part in Docstrings)
     group = code.add_argument_group("settings for code")
     group.add_argument(
         "--comments",
         metavar="KINDS",
-        help=f"comments to remove, separated by commas: {', '.join(Comments)}, or "
-        "patterns such as '# region*'; licence notices always stay",
+        help=f"comments to remove, separated by commas: {kinds}, or "
+        "patterns such as `# region*`; licence notices always stay",
     )
     group.add_argument(
         "--docstrings",
         metavar="PARTS",
         help="parts of docstrings to remove, separated by commas: "
-        f"{', '.join(Docstrings)}; put a scope in front to remove them from some "
-        "docstrings only, as in 'sections,private:all'",
+        f"{parts}; put a scope in front to remove them from some "
+        "docstrings only, as in `sections,private:all`",
     )
 
     inspect = commands.add_parser(
@@ -149,7 +155,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="show what wheels are made of, and which files are unnecessary",
         description="Show what takes the space in wheels, list the files that look "
         "unnecessary, and estimate how much smaller each wheel would be without them. "
-        "The wheels are not changed.",
+        "The wheels are not changed. The exit code is 0, also when files are found.",
     )
     inspect.set_defaults(run=_inspect)
     _add_wheels(inspect)
@@ -162,8 +168,8 @@ def build_parser() -> argparse.ArgumentParser:
     inspect.add_argument(
         "--package",
         metavar="NAME",
-        help="download the wheel of a package and use that, for example rich or "
-        "'rich==15.0.0'",
+        help="download the wheel of a package and use that, for example `rich` or "
+        "`rich==15.0.0`",
     )
     inspect.add_argument(
         "--dependencies",
@@ -180,7 +186,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Write smaller copies of wheels, under the same names.",
     )
     slim.set_defaults(run=_slim)
-    slim.add_argument("wheels", nargs="+", metavar="WHEEL", help="a .whl file")
+    slim.add_argument("wheels", nargs="+", metavar="WHEEL", help="a `.whl` file")
     destination = slim.add_mutually_exclusive_group(required=True)
     destination.add_argument(
         "-o", "--output", metavar="DIRECTORY", help="where to write the new wheels"
@@ -199,13 +205,15 @@ def build_parser() -> argparse.ArgumentParser:
         "check",
         parents=[files],
         help="fail if wheels hold unnecessary files or are too large",
-        description="Exit with 1 if a wheel holds unnecessary files, or is larger "
-        "than the maximum size.",
+        description="Exit with 1 if a wheel holds unnecessary files, or is too "
+        "large, by itself or with its dependencies.",
     )
     check.set_defaults(run=_check)
     _add_wheels(check)
     check.add_argument(
-        "--max-size", metavar="SIZE", help="the largest size allowed, such as 500kB"
+        "--max-size",
+        metavar="SIZE",
+        help="the largest size allowed, such as `500kB` or `2MB`",
     )
     check.add_argument(
         "--max-total-size",
@@ -243,15 +251,16 @@ def build_parser() -> argparse.ArgumentParser:
         description="Remove what the settings ask for, and search for the docstrings "
         "and files that the package breaks without. Show what needs them, and how "
         "that could change. This runs the code of the package, so its dependencies "
-        "have to be installed next to slimify.",
+        "have to be installed next to slimify. The exit code is 0, also when something "
+        "is needed.",
     )
     diagnose.set_defaults(run=_diagnose)
-    diagnose.add_argument("wheel", metavar="WHEEL", help="a .whl file")
+    diagnose.add_argument("wheel", metavar="WHEEL", help="a `.whl` file")
     diagnose.add_argument(
         "--command",
         metavar="COMMAND",
         dest="test_command",
-        help="a command that has to succeed too, such as 'pytest -x'; "
+        help="a command that has to succeed too, such as `pytest -x`; "
         "it imports the package from the wheel",
     )
     diagnose.add_argument(
@@ -260,7 +269,9 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="DIRECTORY",
         help="write the wheel without everything that it doesn't need",
     )
-    _add_output_options(diagnose)
+    _add_output_options(
+        diagnose, show_all="list everything, and show long messages in full"
+    )
 
     badge = commands.add_parser(
         "badge",
@@ -289,7 +300,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _add_wheels(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("wheels", nargs="*", metavar="WHEEL", help="a .whl file")
+    parser.add_argument("wheels", nargs="*", metavar="WHEEL", help="a `.whl` file")
     parser.add_argument(
         "--build",
         action="store_true",
@@ -307,13 +318,11 @@ def _add_extras(parser: argparse.ArgumentParser) -> None:
 
 def _add_output_options(
     parser: argparse.ArgumentParser,
+    show_all: str = f"list every file, not only the {SHOWN_PER_CATEGORY} largest of "
+    "each kind",
 ) -> argparse._MutuallyExclusiveGroup:
     output = parser.add_mutually_exclusive_group()
-    output.add_argument(
-        "--all",
-        action="store_true",
-        help=f"list every file, not only the {SHOWN_PER_CATEGORY} largest of each kind",
-    )
+    output.add_argument("--all", action="store_true", help=show_all)
     output.add_argument(
         "--json", action="store_true", help="print the full report as JSON"
     )

@@ -102,6 +102,8 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "src/slimify/cli.py" = ["print"] # The only module that prints
+# Not part of a package, and argparse has no public way to ask what is in a parser
+"docs/commands.py" = ["implicit-namespace-package", "private-member-access"]
 
 [tool.ruff.lint.flake8-bugbear]
 # These never change, so they are safe as the default of a parameter

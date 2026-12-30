@@ -45,21 +45,21 @@ ci: check changes docs build
 lint:
     just --fmt --check
     uv run deptry src
-    uv run ruff check --no-fix pyproject.toml src tests
-    uv run ruff format --check src tests
+    uv run ruff check --no-fix pyproject.toml src tests docs/commands.py
+    uv run ruff format --check src tests docs/commands.py
     uv run prek run --all-files entry-name entry-text entry-added entry-deprecated entry-removed entry-fixed
 
 # Run the type checker
 [group("check")]
 typecheck:
-    uv run ty check src tests
+    uv run ty check src tests docs/commands.py
 
 # Fix what the linter can fix, and format the code
 [group("check")]
 fix:
     just --fmt
-    uv run ruff check --fix pyproject.toml src tests
-    uv run ruff format src tests
+    uv run ruff check --fix pyproject.toml src tests docs/commands.py
+    uv run ruff format src tests docs/commands.py
 
 # Check the messages of the commits that are not on main yet
 [group("check")]
