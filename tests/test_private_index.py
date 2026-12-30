@@ -11,7 +11,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from slimify import dependencies
+from slimify import _log
 from slimify.cli import main
 from slimify.dependencies import DependencyError, _pinned, measure_dependencies
 from tests.demo import build_package
@@ -186,11 +186,21 @@ class TestPasswordStaysSecret:
     ) -> None:
         """Every user of a computer can list the arguments of running programs."""
         run = Mock(wraps=subprocess.run)
-        monkeypatch.setattr(dependencies.subprocess, "run", run)
+        monkeypatch.setattr(_log.subprocess, "run", run)
         measure_dependencies(app, index_url=index.secret_url)
         commands = [" ".join(call.args[0]) for call in run.call_args_list]
         assert len(commands) == 2, "one to choose packages, one to measure them"
         assert not [command for command in commands if PASSWORD in command]
+
+    def test_not_in_the_log(
+        self, index: Index, app: str, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        """It shows where pip looked, and hides how it got in."""
+        options = ["--dependencies", "--index-url", index.secret_url, "--verbose"]
+        assert main(["inspect", app, *options]) == 0
+        log = capsys.readouterr().err
+        assert f"--index-url is '{index.url('****@')}'" in log
+        assert PASSWORD not in log, "the log shows the password"
 
 
 class TestPinned:

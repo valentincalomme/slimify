@@ -4,6 +4,9 @@ import argparse
 import glob
 import itertools
 import json
+import logging
+import os
+import platform
 import sys
 import textwrap
 from collections.abc import (
@@ -21,6 +24,7 @@ from typing import TypeVar
 
 from slimify import __version__
 from slimify._build import BuildError, build_wheel
+from slimify._log import redact
 from slimify.badge import badge_json, badge_markdown
 from slimify.comments import find_comments
 from slimify.dependencies import (
@@ -58,9 +62,15 @@ from slimify.verification import verify_wheel
 
 Result = TypeVar("Result")
 
+_LOG = logging.getLogger(__name__)
+
 SHOWN_PER_CATEGORY = 10
 KILOBYTE = 1000
 MESSAGE_LENGTH = 200
+ISSUES = "https://github.com/valentincalomme/slimify/issues"
+
+# Something outside slimify went wrong, so the message alone may not explain it.
+NEEDS_LOG = (BuildError, DependencyError, DiagnosisError)
 
 KIND_TITLES = {
     Kind.CODE: "Code",
@@ -84,6 +94,15 @@ TITLES = {
 def main(argv: Iterable[str] | None = None) -> int:
     """Run the command line interface and return the exit code."""
     options = build_parser().parse_args(argv)
+    with _log_to_stderr(verbose=options.verbose or _is_on("SLIMIFY_VERBOSE")):
+        _LOG.debug("slimify %s, Python %s", __version__, sys.version)
+        _LOG.debug("%s, %s", platform.platform(), sys.executable)
+        _LOG.debug("arguments: %s", sys.argv[1:] if argv is None else argv)
+        _LOG.debug("directory: %s", Path.cwd())
+        return _run(options)
+
+
+def _run(options: argparse.Namespace) -> int:
     given = {
         key: getattr(options, name, None)
         for key, name in KEYS.items()
@@ -99,10 +118,47 @@ def main(argv: Iterable[str] | None = None) -> int:
         DiagnosisError,
         DependencyError,
     ) as error:
-        return _fail(str(error))
+        return _fail(str(error), error, needs_log=isinstance(error, NEEDS_LOG))
     except OSError as error:
         name = f"{error.filename}: " if error.filename else ""
-        return _fail(f"{name}{error.strerror or error}")
+        return _fail(f"{name}{error.strerror or error}", error)
+    # Without this, Python would exit with 1, which means that a wheel fails a check.
+    # ruff: ignore[catch-exception-or-base-exception]
+    except Exception as error:
+        _LOG.exception("this is where it went wrong")
+        return _fail(
+            f"unexpected {type(error).__name__}, which is a bug in slimify. Please "
+            f"report it at {ISSUES} with what is printed here."
+        )
+
+
+def _is_on(variable: str) -> bool:
+    """Tell whether a variable is set, where 0 and false mean that it is off."""
+    return os.environ.get(variable, "").lower() not in {"", "0", "false"}
+
+
+@contextmanager
+def _log_to_stderr(*, verbose: bool) -> Generator[None]:
+    """Print the log while slimify runs, or only what is an error."""
+    logger = logging.getLogger("slimify")
+    handler = logging.StreamHandler()
+    handler.setFormatter(_LogFormatter("[%(relativeCreated)6d ms] %(message)s"))
+    level = logger.level
+    logger.setLevel(logging.DEBUG if verbose else logging.ERROR)
+    logger.addHandler(handler)
+    try:
+        yield
+    finally:
+        logger.removeHandler(handler)
+        logger.setLevel(level)
+
+
+class _LogFormatter(logging.Formatter):
+    """Makes the log safe to show, whatever a wheel or another program put in it."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        """Return the text of a message, with its traceback if it has one."""
+        return _safe_lines(super().format(record))
 
 
 # This is long, but it is only a list.
@@ -119,7 +175,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
 
-    files = argparse.ArgumentParser(add_help=False)
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument(
+        "-v",
+        "--verbose",
+        action="store_true",
+        help="print a log of what slimify does to stderr, to find out why something "
+        "fails; the variable `SLIMIFY_VERBOSE=1` does the same",
+    )
+    files = argparse.ArgumentParser(add_help=False, parents=[common])
     group = files.add_argument_group("settings")
     group.add_argument(
         "--config",
@@ -251,6 +315,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     verify = commands.add_parser(
         "verify",
+        parents=[common],
         help="import every module of two wheels and compare the results",
         description="Import every module that both wheels have, and exit with 1 if "
         "one stops working or loses a name. This runs the code of the package, so its "
@@ -516,7 +581,8 @@ def _verify(options: argparse.Namespace, _: Settings) -> int:
     print(f"Compared {compared} module{'' if compared == 1 else 's'}: ", end="")
     print(f"{different} changed." if different else "no differences.")
     if not compared:
-        return _fail("nothing could be compared, are the dependencies installed?")
+        msg = "nothing could be compared, are the dependencies installed?"
+        return _fail(msg, needs_log=True)
     return 1 if different else 0
 
 
@@ -720,13 +786,30 @@ def _for_each_wheel(
             OSError,
         ) as error:
             reason = error.strerror if isinstance(error, OSError) else None
-            code = _fail(f"{wheel}: {reason or error}")
+            needs_log = isinstance(error, NEEDS_LOG)
+            message = f"{wheel}: {reason or error}"
+            code = _fail(message, error, needs_log=needs_log)
     return results, code
 
 
-def _fail(message: str) -> int:
-    print(f"slimify: {_printable(message)}", file=sys.stderr)
+def _fail(
+    message: str, error: Exception | None = None, *, needs_log: bool = False
+) -> int:
+    print(f"slimify: {_safe_lines(message)}", file=sys.stderr)
+    if error is not None:
+        _LOG.debug("the error came from here", exc_info=error)
+    if needs_log and not _LOG.isEnabledFor(logging.DEBUG):
+        print("Add --verbose to see what slimify did.", file=sys.stderr)
     return 2
+
+
+def _safe_lines(text: str) -> str:
+    """Hide passwords and escape control characters, but keep the lines.
+
+    Every line after the first gets a mark. It shows what belongs together, and
+    GitHub Actions would take a line that starts with `::` for a command.
+    """
+    return "\n  | ".join(map(_printable, redact(text).splitlines()))
 
 
 def _as_dict(

@@ -1,12 +1,13 @@
 """Find out which docstrings and files a package can't do without, and why."""
 
+import logging
 import os
-import subprocess
 import tempfile
 from collections.abc import Callable, Collection, Container, Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
+from slimify._log import run
 from slimify._source import CannotSlimError, find_docstrings
 from slimify.inspection import WheelContents, open_wheel
 from slimify.settings import Settings
@@ -20,6 +21,8 @@ from slimify.verification import (
 )
 
 __all__ = ["Diagnosis", "DiagnosisError", "Need", "Problem", "diagnose_wheel"]
+
+_LOG = logging.getLogger(__name__)
 
 # An error, because a command could still succeed with modules that are only empty.
 EMPTIED = b'raise ImportError("slimify emptied this module")\n'
@@ -162,6 +165,7 @@ class _Trial:
     def remove(self, items: Iterable[Item]) -> None:
         """Remove these things, and put everything else back."""
         wanted = set(items)
+        _LOG.debug("trying without %d of %d things", len(wanted), len(self.items))
         for name in {item.path for item in wanted ^ self.removed}:
             here = self.by_path[name]
             path = self.site / name
@@ -245,23 +249,13 @@ class _Checks:
         if self.command is None:
             return None
         # The user wrote this command, to be run on their own computer.
-        # ruff: ignore[subprocess-popen-with-shell-equals-true]
-        result = subprocess.run(
-            self.command,
-            shell=True,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            env=environment_for(self.trial.site),
-            check=False,
-        )
-        if not result.returncode:
+        code, output = run(self.command, environment_for(self.trial.site))
+        if not code:
             return None
-        output = result.stdout.decode(errors="replace").splitlines()
-        lines = [line.strip() for line in output if line.strip()]
+        lines = [line.strip() for line in output.splitlines() if line.strip()]
         # Pytest names the test that failed on such a line.
         named = [line for line in lines if line.startswith(("FAILED ", "ERROR "))]
-        last = lines[-1:] or [f"exit code {result.returncode}"]
+        last = lines[-1:] or [f"exit code {code}"]
         return Problem((named or last)[0])
 
 
@@ -297,7 +291,9 @@ def _search(trial: _Trial, checks: _Checks) -> Iterator[Need]:
                     fails, problem = middle, found
                 else:
                     works = middle
-            yield Need(left.pop(fails - 1), problem)
+            need = Need(left.pop(fails - 1), problem)
+            _LOG.debug("needed: %s, because of: %s", need.item, need.problem)
+            yield need
             trial.remove(left)
             problem = check()
 

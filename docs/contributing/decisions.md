@@ -81,6 +81,10 @@ The price is that some files stay that could go. That is the right side to be wr
 
 *Working choice.* Working out versions is hard, and users would notice each difference with what they really get. pip can answer without installing anything. The price is that it only answers for the system it runs on.
 
+### Show a log when asked, and don't write files
+
+*Working choice.* Slimify prints its log with `--verbose`, and doesn't keep a log file for each run as npm does. Most failures happen again when the command runs again, and files that nobody asked for are clutter for a tool against clutter. The price is that you have to run a command twice to see why it failed.
+
 ### Leave passwords to pip
 
 *Working choice.* A private index often needs a password. pip can already find one in an address, a `.netrc` file or a keyring, so slimify never looks for one itself. The price is that files are downloaded when the index doesn't tell their size without a password.

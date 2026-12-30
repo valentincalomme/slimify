@@ -9,7 +9,7 @@ from subprocess import PIPE, STDOUT, CompletedProcess
 
 import pytest
 
-from slimify import _build, cli
+from slimify import _log, cli
 from slimify._build import BuildError, build_wheel
 from tests.demo import WHEEL_NAME
 from tests.demo import build_wheel as demo_wheel
@@ -24,13 +24,14 @@ def commands(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
 
     def fake(command: list[str], **options: object) -> CompletedProcess[bytes]:
         # Errors are printed to either of the two, and a failure is handled later.
-        assert options == {"stdout": PIPE, "stderr": STDOUT, "check": False}
+        assert (options["stdout"], options["stderr"]) == (PIPE, STDOUT)
+        assert options["check"] is False
         calls.append(command)
         if "broken" not in command[-1]:
             demo_wheel(Path(command[-2]))
         return CompletedProcess(command, 0, b"some \xff output\n")
 
-    monkeypatch.setattr(_build.subprocess, "run", fake)
+    monkeypatch.setattr(_log.subprocess, "run", fake)
     monkeypatch.setattr(shutil, "which", lambda _: None)
     monkeypatch.setattr(importlib.util, "find_spec", lambda _: None)
     return calls

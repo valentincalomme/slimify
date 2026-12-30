@@ -1,6 +1,7 @@
 """Settings, and where they come from: options, the environment or a file."""
 
 import enum
+import logging
 import os
 import re
 import tomllib
@@ -10,7 +11,11 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
+from slimify._log import redact
+
 __all__ = ["Comments", "Docstrings", "Settings", "SettingsError", "load_settings"]
+
+_LOG = logging.getLogger(__name__)
 
 # The first one with settings counts, so a file for slimify alone wins over
 # pyproject.toml.
@@ -164,7 +169,11 @@ def load_settings(
     values: dict[str, Any] = {}
 
     path = Path(config) if config is not None else _find_config(Path(directory))
-    if path is not None:
+    if path is None:
+        where = Path(directory).resolve()
+        _LOG.debug("no settings in %s of %s", _choices(CONFIG_FILES), where)
+    else:
+        _LOG.debug("reading settings from %s", path.resolve())
         for key, value in (_read_config(path) or {}).items():
             if key not in KEYS:
                 msg = f"{path.name}: unknown setting {key!r}, use {_choices(KEYS)}"
@@ -227,6 +236,8 @@ def _read_config(path: Path) -> dict[str, object] | None:
 
 
 def _convert(key: str, value: object, origin: str) -> object:
+    """Check a value from one of the places, and return it as `Settings` needs it."""
+    _LOG.debug("%s is %s", origin, redact(repr(value)))
     if key in ADDRESSES:
         return _check_address(value, origin)
     if key in SIZES:

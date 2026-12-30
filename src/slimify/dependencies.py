@@ -6,10 +6,10 @@
 import ast
 import importlib.util
 import json
+import logging
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import urllib.parse
@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, TypeVar
 
+from slimify._log import redact, run
 from slimify.inspection import open_wheel
 from slimify.settings import Settings
 
@@ -31,6 +32,8 @@ __all__ = [
     "download_wheel",
     "measure_dependencies",
 ]
+
+_LOG = logging.getLogger(__name__)
 
 TIMEOUT = 60
 REQUIREMENT = re.compile(
@@ -365,6 +368,10 @@ def _ask_pip(
             msg = f"the wheel has no extra called {missing[1]!r}"
             raise DependencyError(msg)
         content: dict[str, Any] = json.loads(report.read_text(encoding="utf-8"))
+    for item in content["install"]:
+        name, version = item["metadata"]["name"], item["metadata"]["version"]
+        url = redact(item["download_info"]["url"])
+        _LOG.debug("pip chose %s %s from %s", name, version, url)
     return content
 
 
@@ -408,25 +415,21 @@ def _run_pip(command: str, *arguments: str, index_url: str | None) -> str:
         # Everyone on the computer can see the arguments of a program, but not its
         # environment. So an address that holds a password doesn't become an option.
         environment["PIP_INDEX_URL"] = index_url
-    result = subprocess.run(
+    code, output = run(
         [
             *pip,
             command,
             # Building a package would run its code.
             "--only-binary=:all:",
             "--disable-pip-version-check",
-            "--quiet",
+            # The rest is about where pip looked, which only the log is for.
+            *([] if _LOG.isEnabledFor(logging.DEBUG) else ["--quiet"]),
             *arguments,
         ],
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        check=False,
-        env=environment,
+        environment,
     )
-    output = result.stdout.decode(errors="replace").strip()
-    if result.returncode:
-        msg = f"pip can't find what is needed:\n{output}"
+    if code:
+        msg = f"pip can't find what is needed:\n{redact(output)}"
         raise DependencyError(msg)
     return output
 
@@ -473,7 +476,9 @@ def _download_size(url: str) -> int | None:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
             # Some servers answer with a page to sign in, instead of an error.
             if response.headers.get_content_type() == "text/html":
+                _LOG.debug("no size for %s: got a web page", redact(url))
                 return None
             return int(response.headers["Content-Length"])
-    except (OSError, TypeError, ValueError):
+    except (OSError, TypeError, ValueError) as error:
+        _LOG.debug("no size for %s: %r", redact(url), error)
         return None
