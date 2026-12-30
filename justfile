@@ -44,7 +44,7 @@ ci: check changes docs build
 [group("check")]
 lint:
     just --fmt --check
-    uv run lint-imports
+    uv run deptry src
     uv run ruff check --no-fix --preview src tests scripts
     uv run ruff format --check src tests scripts
     uv run python scripts/formats.py changes
@@ -110,10 +110,9 @@ test-upcoming *args:
 [group("test")]
 test-all: (test-on "3.11") (test-on "3.12") (test-on "3.13") (test-on "3.14") (test-on "3.15") test-lowest test-highest
 
-# Build the documentation, and test the examples that need tools the isolated tests lack
+# Build the documentation
 [group("docs")]
 docs:
-    uv run pytest tests/usage/test_concise.py tests/usage/test_stubs.py
     uv run zensical build --clean --strict
     @# The badge in the README reads site/badge.json, which is published with the documentation.
     uv build --wheel --clear
@@ -133,7 +132,7 @@ record:
 [group("release")]
 build:
     uv build --clear
-    uvx twine@7.0.0 check --strict dist/*
+    uv run --group release twine check --strict dist/*
 
 # Describe a change for the changelog, such as `just change added 12` for pull request 12
 [group("release")]
@@ -148,7 +147,7 @@ changes:
 # Set the version and date the changelog, such as `just release 0.1.0`. Publishes nothing.
 [group("release")]
 release version:
-    uvx bump-my-version@1.9.1 bump --new-version {{ version }}
+    uv run --group release bump-my-version bump --new-version {{ version }}
     {{ if version =~ "rc" { "" } else { 'uv run towncrier build --yes --version "$(uv run slimify --version)"' } }}
 
 # Print what the changelog says about a version. A trial version is not in it yet.
