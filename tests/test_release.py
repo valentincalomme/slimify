@@ -11,11 +11,10 @@ from slimify import __version__
 ROOT = Path(__file__).parent.parent
 
 
-def test_the_release_tool_knows_the_current_version() -> None:
-    """It replaces the version in pyproject.toml, so an old one is never found."""
+def test_the_package_has_one_version() -> None:
+    """PyPI shows the one in pyproject.toml, and `slimify --version` the other."""
     settings = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    current = settings["tool"]["bumpversion"]["current_version"]
-    assert current == __version__, (
+    assert settings["project"]["version"] == __version__, (
         "pyproject.toml and slimify/__init__.py name different versions, "
         "so change it with `just release` only"
     )

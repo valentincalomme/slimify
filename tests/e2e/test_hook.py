@@ -32,7 +32,7 @@ def test_hook_builds_and_checks_the_wheel(
     hooks, project = tmp_path / "hooks", tmp_path / "project"
     # A repository of its own, so that changes that are not committed count too.
     hooks.mkdir()
-    for name in ("pyproject.toml", "README.md", ".pre-commit-hooks.yaml"):
+    for name in ("pyproject.toml", "README.md", "LICENSE", ".pre-commit-hooks.yaml"):
         shutil.copy(ROOT / name, hooks)
     shutil.copytree(
         ROOT / "src", hooks / "src", ignore=shutil.ignore_patterns("__pycache__")

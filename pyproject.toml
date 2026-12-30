@@ -1,43 +1,10 @@
 [build-system]
-requires = ["hatchling >= 1.12.0"]
-build-backend = "hatchling.build"
+requires = ["uv_build >= 0.14.0, < 0.15"]
+build-backend = "uv_build"
 
-[tool.hatch.version]
-path = "src/slimify/__init__.py"
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/slimify"]
-
-[tool.hatch.build.targets.sdist]
-# Hatchling skips a .gitignore that starts with `*`, and would take every file it finds, such as
-# .env. So this repeats what .gitignore lists for the root folder, and a test compares them.
-only-include = [
-    ".devcontainer",
-    ".gitattributes",
-    ".github",
-    ".pre-commit-config.yaml",
-    ".pre-commit-hooks.yaml",
-    "action.yml",
-    "ast-grep.yml",
-    "CHANGELOG.md",
-    "changes",
-    "CONTRIBUTING.md",
-    "docs",
-    "justfile",
-    "LICENSE",
-    "lychee.toml",
-    "mise.lock",
-    "mise.record.lock",
-    "mise.record.toml",
-    "mise.toml",
-    "pyproject.toml",
-    "README.md",
-    "src",
-    "tests",
-    "uv.lock",
-    "zensical.toml",
-]
-exclude = ["/docs/assets/demo.gif"] # Only the README and the documentation show it
+# Next to the package itself, the source distribution only gets what this lists.
+[tool.uv.build-backend]
+source-include = ["CHANGELOG.md", "tests/**"]
 
 [project]
 name = "slimify"
@@ -45,7 +12,8 @@ description = "Python Build Slimmer: Only What You Need."
 authors = [{ name = "Valentin Calomme", email = "mail@valentincalomme.com" }]
 readme = "README.md"
 license = "MIT"
-dynamic = ["version"]
+license-files = ["LICENSE"]
+version = "0.1.0rc1"
 
 requires-python = ">=3.11"
 dependencies = []
@@ -161,8 +129,8 @@ allowed_prefixes = ["Merge ", 'Revert "', 'Reapply "', "fixup! ", "squash! ", "a
 [tool.commitizen.customize]
 schema_pattern = '(?=.{1,72}(\n|\Z))(feat|fix|perf|refactor|docs|test|build|ci|chore)!?: [a-z].*[^.\s]\s*(\n\n|\Z)'
 
+# This also changes the version above, and starts from it.
 [tool.bumpversion]
-current_version = "0.1.0rc1"
 parse = '(?P<major>\d+)\.(?P<minor>\d+)\.(?P<patch>\d+)(rc(?P<rc>\d+))?'
 serialize = ["{major}.{minor}.{patch}rc{rc}", "{major}.{minor}.{patch}"]
 allow_dirty = true

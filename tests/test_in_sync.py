@@ -76,13 +76,6 @@ class TestPythonVersions:
         assert f"You need Python {self.oldest} or later." in read(page)
 
 
-def test_the_source_distribution_has_what_git_tracks() -> None:
-    """Hatchling ignores our .gitignore, so another list keeps private files out."""
-    settings = tomllib.loads(read("pyproject.toml"))["tool"]["hatch"]["build"]
-    tracked = re.findall(r"^!/([^/*\n]+)/?$", read(".gitignore"), flags=re.MULTILINE)
-    assert sorted(settings["targets"]["sdist"]["only-include"]) == sorted(tracked)
-
-
 def test_the_changelog_has_this_version() -> None:
     """A version that was set without `just release` would have no release notes."""
     assert f"\n## {__version__} (" in read("CHANGELOG.md")

@@ -123,6 +123,10 @@ Slimify refuses a password in a settings file, because those are usually committ
 
 ## How the project is run
 
+### uv builds the package
+
+*Decided.* The build backend is uv's own. It only puts the package in the source distribution, and what `pyproject.toml` lists. Hatchling takes every file that `.gitignore` doesn't rule out, and it skips a `.gitignore` that starts with `*`, as ours does. A `.env` file could then end up on PyPI. The price is that the version is in both `pyproject.toml` and the code. `just release` changes both.
+
 ### Examples are tests
 
 *Decided.* Each example in the documentation is run by the tests. See [Write documentation](documentation.md).

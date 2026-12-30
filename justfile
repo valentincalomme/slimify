@@ -182,6 +182,7 @@ changes:
 [group("release")]
 release version:
     uv run --group release bump-my-version bump --new-version {{ version }}
+    uv lock
     uv run towncrier build --yes --version "$(uv run slimify --version)"
 
 # Print what the changelog says about a version. A final one includes its trial versions.
