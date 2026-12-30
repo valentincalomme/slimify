@@ -66,6 +66,8 @@ LEFTOVER_DIRECTORIES = frozenset(
         ".vscode",
     }
 )
+# Every build backend has its own files, and none of them matter after the build.
+# CMakeLists.txt is absent on purpose: CMake and others read theirs while running.
 LEFTOVER_FILES = (
     "*.bak",
     "*.orig",
@@ -82,15 +84,26 @@ LEFTOVER_FILES = (
     ".gitkeep",
     ".gitmodules",
     ".pre-commit-config.yaml",
+    "Cargo.lock",
+    "Cargo.toml",
     "MANIFEST.in",
     "Makefile",
     "Thumbs.db",
+    "flit.ini",
+    "hatch.toml",
+    "hatch_build.py",
     "meson.build",
+    "meson.options",
+    "meson_options.txt",
     "noxfile.py",
+    "pdm.lock",
+    "pdm_build.py",
+    "poetry.lock",
     "pyproject.toml",
     "setup.cfg",
     "setup.py",
     "tox.ini",
+    "uv.lock",
 )
 
 

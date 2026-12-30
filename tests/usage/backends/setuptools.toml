@@ -1,0 +1,11 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+exclude = ["*.tests", "*.tests.*"]
+
+# Otherwise they can come back as data
+[tool.setuptools.exclude-package-data]
+"*" = ["tests/**"]

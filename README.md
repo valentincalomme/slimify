@@ -20,7 +20,7 @@ Wheels often hold files that their users never need, such as tests, C sources an
 
 ## Install
 
-The first release is being tried out, as version 0.1.0rc1. Give that version when you install it, because without it you get an older, empty package. You need Python 3.11 or later. Slimify has no dependencies.
+The first release is being tried out, as version 0.1.0rc1. Give that version when you install it, because without it you get an older, empty package. You need Python 3.11 or later. Slimify has no dependencies, and works with every build backend.
 
 ```bash
 uv tool install slimify==0.1.0rc1
@@ -106,6 +106,7 @@ Changing docstrings is not safe for every package. For example, `import numpy.ma
 - [See what a wheel is made of](https://valentincalomme.github.io/slimify/makeup/)
 - [Slim a wheel](https://valentincalomme.github.io/slimify/slimming/)
 - [Configuration](https://valentincalomme.github.io/slimify/configuration/)
+- [Use any build backend](https://valentincalomme.github.io/slimify/backends/)
 - [Limit the size](https://valentincalomme.github.io/slimify/limits/)
 - [Compare two wheels](https://valentincalomme.github.io/slimify/verify/)
 - [Find what a package needs](https://valentincalomme.github.io/slimify/diagnose/)

@@ -107,10 +107,11 @@ stubs/shelf/
 ```
 
 - In the wheel, the directory has to be called `shelf-stubs`. [Type checkers look for that name](https://typing.python.org/en/latest/spec/distributing.html#stub-only-packages), and prefer it over types in the library itself.
+- The last table is for Hatchling. With another backend, only the way to give the directory that name differs.
 - Don't call the package `types-shelf`. Names that start with `types-` are for typeshed.
 - The dependency tells which versions of the library the stubs describe.
 
-If the library had `.pyi` files or a `py.typed` marker, leave them out of its wheel. With Hatch:
+If the library had `.pyi` files or a `py.typed` marker, leave them out of its wheel. This is for Hatchling, and [other backends](backends.md#leave-tests-out-from-the-start) have similar settings:
 
 ```toml title="pyproject.toml"
 --8<-- "tests/usage/stubs/library.toml"
