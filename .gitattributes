@@ -13,11 +13,8 @@
 # Made by Ruff from the .before.txt files, except for the one by hand
 /tests/usage/concise/*.after.txt linguist-generated
 /tests/usage/concise/by_hand.after.txt -linguist-generated
-# Recorded by VHS from docs/demo.tape
-/docs/assets/demo.gif linguist-generated
 # Made by stubgen from loans.txt
 /tests/usage/stubs/loans.pyi.txt linguist-generated
 
 # The examples in tests/usage are compared with real output, also on Windows.
 * text=auto eol=lf
-*.gif binary

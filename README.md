@@ -21,7 +21,9 @@ Wheels often hold files that their users never need, such as tests, C sources an
 
 That also helps you to share only what you mean to. Tests can show bugs that are still open, and comments can hold notes that were meant for colleagues. [Keep internal notes private](https://valentincalomme.github.io/slimify/guides/privacy/) shows what slimify removes, and what it can't hide.
 
+<!-- --8<-- [start:demo] -->
 ![A terminal, where slimify inspect lists the tests in a wheel, and slimify slim writes a wheel without them that is 46.3% smaller](https://valentincalomme.github.io/slimify/assets/demo.gif)
+<!-- --8<-- [end:demo] -->
 
 ## Install
 

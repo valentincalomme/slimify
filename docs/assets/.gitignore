@@ -1,5 +1,4 @@
-# Files for the look of the site. demo.gif is made from ../demo.tape by the record workflow,
-# so don't change it by hand.
+# Files for the look of the site, written by hand. What a tool makes goes in site/assets, which
+# git ignores.
 !*.css
-!*.gif
 !*.svg

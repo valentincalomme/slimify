@@ -21,7 +21,7 @@ Keep Python wheels tidy and small. Slimify finds the files that your users never
 
 <div class="demo" markdown>
 
-![A terminal, where slimify inspect lists the tests in a wheel, and slimify slim writes a wheel without them that is 46.3% smaller](assets/demo.gif)
+--8<-- "README.md:demo"
 
 </div>
 

@@ -34,6 +34,19 @@ jobs:
       - name: Build the documentation
         run: just docs
 
+      # Recording takes over a minute, so it is only done again when something changed that
+      # can be seen in it. GitHub removes what isn't used for a week, and then it is made again.
+      - name: Look for a recording of the same version
+        id: recording
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: site/assets/demo.gif
+          key: recording-${{ hashFiles('docs/demo.tape', 'src/**/*.py', 'tests/demo.py', '**/mise.record.*') }}
+
+      - name: Record the terminal
+        if: steps.recording.outputs.cache-hit != 'true'
+        run: just record
+
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site

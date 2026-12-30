@@ -1,9 +1,9 @@
 # The recording at the top of the README and the documentation.
-# VHS runs this and writes docs/assets/demo.gif. The record workflow does that when you push a
-# change to this file, and `just record` does it on your computer.
+# VHS runs this and writes site/assets/demo.gif. That happens when the documentation is
+# published, and `just record` does it on your computer. Git ignores the result.
 # A test compares the commands with the examples in tests/usage.
 
-Output docs/assets/demo.gif
+Output site/assets/demo.gif
 
 Require slimify
 
