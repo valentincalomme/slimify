@@ -42,6 +42,7 @@ If there is a difference, `slim_source` raises `CannotSlimError`, and the module
 
 ## If you add something to remove
 
+- Slimming the result again has to change nothing. Removing one thing can bring another to light, such as a comment that matches a pattern once the `# noqa` behind it is gone. `tests/test_repeatable.py` looks for such cases, so add what you remove to the code that it makes up.
 - Think about who would miss it, and choose a name for the setting that says what goes.
 - It can never be on by default. See [Design decisions](decisions.md#only-unnecessary-files-go-by-default).
 - Add a test with code before and after to `tests/test_source.py`, and an example for the page [Slim a wheel](../guides/slimming.md). A test fails if that example is missing.

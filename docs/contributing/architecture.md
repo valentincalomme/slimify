@@ -23,6 +23,7 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `_source` | Removes comments and docstrings from the source of a module |
 | `_trim` | Shortens the text of one docstring |
 | `_log` | Runs other programs, and hides passwords in what gets logged |
+| `_config` | Shows the settings in use as a settings file, for `slimify config` |
 | `_build` | Builds the wheel of a project, for `--build` |
 
 `__main__` makes `python -m slimify` work, and `__init__` only holds the version.
@@ -31,7 +32,7 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 
 ```mermaid
 flowchart TD
-    cli --> slimming & diagnosis & makeup & comments & dependencies & badge & _build
+    cli --> slimming & diagnosis & makeup & comments & dependencies & badge & _build & _config
     diagnosis --> slimming & verification
     slimming --> inspection & _source
     makeup --> inspection & _source

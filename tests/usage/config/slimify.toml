@@ -1,0 +1,3 @@
+comments = ["directives"]
+keep = ["greetings/tests/public/*"]
+max-size = "500kB"

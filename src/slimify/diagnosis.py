@@ -124,7 +124,7 @@ class _Trial:
         flagged = [file.path for file in contents.report().flagged]
         self.paths: dict[str, PurePosixPath] = {
             name: contents.installed[name]
-            for name in contents.modules.values()
+            for name in contents.python_files
             if name not in contents.kept and name not in flagged
         }
         self.settings: dict[str, Settings] = {
@@ -134,7 +134,7 @@ class _Trial:
             name: contents.archive.read(name) for name in [*self.paths, *flagged]
         }
         self.originals = {
-            name: contents.archive.read(name) for name in contents.modules.values()
+            name: contents.archive.read(name) for name in contents.python_files
         }
         self.items = tuple(
             [Item(name) for name in flagged]

@@ -24,6 +24,7 @@ from typing import TypeVar
 
 from slimify import __version__
 from slimify._build import BuildError, build_wheel
+from slimify._config import format_settings
 from slimify._log import redact
 from slimify.badge import badge_json, badge_markdown
 from slimify.comments import find_comments
@@ -55,6 +56,7 @@ from slimify.settings import (
     Docstrings,
     Settings,
     SettingsError,
+    format_size,
     load_settings,
 )
 from slimify.slimming import COMMENTS, Item, SlimReport, slim_wheel
@@ -65,7 +67,6 @@ Result = TypeVar("Result")
 _LOG = logging.getLogger(__name__)
 
 SHOWN_PER_CATEGORY = 10
-KILOBYTE = 1000
 MESSAGE_LENGTH = 200
 ISSUES = "https://github.com/valentincalomme/slimify/issues"
 
@@ -220,9 +221,46 @@ def build_parser() -> argparse.ArgumentParser:
         "docstrings only, as in `sections,private:all`",
     )
 
+    limits = argparse.ArgumentParser(add_help=False)
+    group = limits.add_argument_group("settings for limits")
+    group.add_argument(
+        "--max-size",
+        metavar="SIZE",
+        help="the largest size allowed, such as `500kB` or `2MB`",
+    )
+    group.add_argument(
+        "--max-total-size",
+        metavar="SIZE",
+        help="the largest size allowed for the wheel and its dependencies together; "
+        "asks pip what it would install here",
+    )
+    group.add_argument(
+        "--include-dependencies",
+        metavar="NAMES",
+        help="count only these for the total, with everything that they need",
+    )
+    group.add_argument(
+        "--exclude-dependencies",
+        metavar="NAMES",
+        help="don't count these for the total, nor what only they need",
+    )
+    group.add_argument(
+        "--forbid-comments",
+        metavar="KINDS",
+        help="fail if modules or type stubs still hold these comments, written like "
+        "`comments`; licence notices are fine, but a TODO next to one is not",
+    )
+    lookup = argparse.ArgumentParser(add_help=False)
+    lookup.add_argument_group("settings").add_argument(
+        "--index-url",
+        metavar="URL",
+        help="look up packages in this index, instead of the one that pip is set up "
+        "for; the address can hold a password in the environment, but not in a file",
+    )
+
     inspect = commands.add_parser(
         "inspect",
-        parents=[files],
+        parents=[files, lookup],
         help="show what wheels are made of, and which files are unnecessary",
         description="Show what takes the space in wheels, list the files that look "
         "unnecessary, and estimate how much smaller each wheel would be without them. "
@@ -240,7 +278,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     check = commands.add_parser(
         "check",
-        parents=[files],
+        parents=[files, limits, lookup],
         help="fail if wheels hold unnecessary files or are too large",
         description="Exit with 1 if a wheel holds unnecessary files or comments that "
         "you forbid, or is too large, by itself or with its dependencies.",
@@ -272,10 +310,22 @@ def build_parser() -> argparse.ArgumentParser:
     badge = commands.add_parser(
         "badge",
         parents=[code],
-        help="make a badge that shows how much smaller a wheel is",
-        description="Print a badge that shows how much smaller a wheel is.",
+        help="make a badge with the size of a wheel, and how much smaller it is",
+        description="Print a badge with the size of a wheel, and how much it shrank.",
     )
     _set_up_badge(badge)
+
+    config = commands.add_parser(
+        "config",
+        parents=[code, limits, lookup],
+        help="show which settings are used, and where they come from",
+        description="Print every setting with its value, and the option, variable or "
+        "file that it comes from. This has the format of `slimify.toml`, so someone "
+        "else can use the same settings. Only the server of an address is shown, "
+        "because the rest can hold a password. To see the settings of another command, "
+        "give its options for settings to this one.",
+    )
+    config.set_defaults(run=_config)
 
     return parser
 
@@ -301,7 +351,7 @@ def _set_up_inspect(parser: argparse.ArgumentParser) -> None:
         help="show how much is downloaded along with each wheel, and because of which "
         "dependency; asks pip what it would install here",
     )
-    _add_lookup_options(parser)
+    _add_extras(parser)
 
 
 def _set_up_slim(parser: argparse.ArgumentParser) -> None:
@@ -325,35 +375,8 @@ def _set_up_slim(parser: argparse.ArgumentParser) -> None:
 def _set_up_check(parser: argparse.ArgumentParser) -> None:
     parser.set_defaults(run=_check)
     _add_wheels(parser)
-    parser.add_argument(
-        "--max-size",
-        metavar="SIZE",
-        help="the largest size allowed, such as `500kB` or `2MB`",
-    )
-    parser.add_argument(
-        "--max-total-size",
-        metavar="SIZE",
-        help="the largest size allowed for the wheel and its dependencies together; "
-        "asks pip what it would install here",
-    )
-    parser.add_argument(
-        "--include-dependencies",
-        metavar="NAMES",
-        help="count only these for the total, with everything that they need",
-    )
-    parser.add_argument(
-        "--exclude-dependencies",
-        metavar="NAMES",
-        help="don't count these for the total, nor what only they need",
-    )
-    parser.add_argument(
-        "--forbid-comments",
-        metavar="KINDS",
-        help="fail if modules or type stubs still hold these comments, written like "
-        "`comments`; licence notices are fine, but a TODO next to one is not",
-    )
     parser.add_argument("--all", action="store_true", help="list every comment found")
-    _add_lookup_options(parser)
+    _add_extras(parser)
 
 
 def _set_up_verify(parser: argparse.ArgumentParser) -> None:
@@ -412,17 +435,11 @@ def _add_wheels(parser: argparse.ArgumentParser) -> None:
     )
 
 
-def _add_lookup_options(parser: argparse.ArgumentParser) -> None:
+def _add_extras(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--extras",
         metavar="NAMES",
         help="count the dependencies of these extras too, separated by commas",
-    )
-    parser.add_argument(
-        "--index-url",
-        metavar="URL",
-        help="look up packages in this index, instead of the one that pip is set up "
-        "for; the address can hold a password in the environment, but not in a file",
     )
 
 
@@ -532,10 +549,10 @@ def _check_wheel(
     report = inspect_wheel(wheel, settings)
     problems: list[str] = []
     details: list[str] = []
-    size = _format_size(report.size)
+    size = format_size(report.size)
     if settings.max_size is not None and report.size > settings.max_size:
-        limit = _format_size(settings.max_size)
-        excess = _format_size(report.size - settings.max_size)
+        limit = format_size(settings.max_size)
+        excess = format_size(report.size - settings.max_size)
         problems.append(f"{excess} over the limit of {limit}")
         details = ["", *_makeup_section(measure_wheel(wheel, settings))]
     if settings.max_total_size is not None:
@@ -547,10 +564,10 @@ def _check_wheel(
         total = report.size + dependencies.counted_size
         some = len(dependencies.counted) < len(dependencies.packages)
         which = "the dependencies that count" if some else "dependencies"
-        size = f"{size}, {_format_size(total)} with {which}"
+        size = f"{size}, {format_size(total)} with {which}"
         if total > settings.max_total_size:
-            limit = _format_size(settings.max_total_size)
-            excess = _format_size(total - settings.max_total_size)
+            limit = format_size(settings.max_total_size)
+            excess = format_size(total - settings.max_total_size)
             problems.append(f"{excess} over the total limit of {limit}")
             section = _dependencies_section(dependencies, report.size, show_all=False)
             details += ["", *section]
@@ -558,7 +575,7 @@ def _check_wheel(
             names = _printable(", ".join(missing))
             details += ["", f"Not among the dependencies here: {names}"]
     if report.flagged:
-        count, savings = _count(report.flagged), _format_size(report.savings)
+        count, savings = _count(report.flagged), format_size(report.savings)
         problems.append(f"{count} to remove ({savings}), see slimify inspect")
     if settings.forbids_comments:
         found, sections = _check_comments(wheel, settings, show_all=show_all)
@@ -638,6 +655,11 @@ def _diagnose(options: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def _config(_: argparse.Namespace, settings: Settings) -> int:
+    print(format_settings(settings))
+    return 0
+
+
 def _describe(item: Item) -> str:
     if item.line is None:
         return item.path
@@ -649,7 +671,7 @@ def _describe(item: Item) -> str:
 def _diagnosis_as_text(diagnosis: Diagnosis, *, show_all: bool) -> str:
     report = diagnosis.report
     lines = [
-        f"{_printable(report.wheel.name)} ({_format_size(report.size)})",
+        f"{_printable(report.wheel.name)} ({format_size(report.size)})",
         "",
         f"Tried to remove {_count_items(diagnosis.tried)}.",
     ]
@@ -669,12 +691,12 @@ def _diagnosis_as_text(diagnosis: Diagnosis, *, show_all: bool) -> str:
         lines += [*_shortened(diagnosis.not_importable, show_all=show_all), ""]
     if not diagnosis.needs:
         lines.append("Nothing breaks.")
-    size = _format_size(report.new_size)
+    size = format_size(report.new_size)
     rest = " without the rest" if diagnosis.needs else ""
     verb = "Would be" if report.output is None else "Now"
     lines.append(f"{verb} {size}{rest}, {report.savings_percent:.1f}% smaller.")
     if extra := report.new_size - diagnosis.size_without_needs:
-        lines.append(f"What is needed takes {_format_size(extra)}.")
+        lines.append(f"What is needed takes {format_size(extra)}.")
     if report.output is not None:
         lines.append(f"Written to {_printable(str(report.output))}")
     return "\n".join(lines)
@@ -926,7 +948,7 @@ def _slim_as_dict(report: SlimReport) -> dict[str, object]:
 
 
 def _slim_as_text(report: SlimReport, *, show_all: bool) -> str:
-    size, new_size = _format_size(report.size), _format_size(report.new_size)
+    size, new_size = format_size(report.size), format_size(report.new_size)
     lines = [f"{_printable(report.wheel.name)} ({size})", ""]
     if report.removed:
         lines += [f"Removed {_count(report.removed)}:"]
@@ -936,7 +958,7 @@ def _slim_as_text(report: SlimReport, *, show_all: bool) -> str:
         saved = sum(file.size - file.new_size for file in report.changed)
         lines += [
             (
-                f"Shortened {_count(report.changed)} by {_format_size(saved)} "
+                f"Shortened {_count(report.changed)} by {format_size(saved)} "
                 "before compression."
             ),
             "",
@@ -950,11 +972,14 @@ def _slim_as_text(report: SlimReport, *, show_all: bool) -> str:
         lines += _shortened(report.reads_docstrings, show_all=show_all)
         lines += [""]
 
-    if not report.savings:
+    if not report.removed and not report.changed:
         lines.append("Nothing to remove.")
     else:
         verb = "Would be" if report.output is None else "Now"
-        lines.append(f"{verb} {new_size}, {report.savings_percent:.1f}% smaller.")
+        # Another program can have compressed the original better than Python does.
+        difference = "smaller" if report.savings >= 0 else "larger"
+        percent = f"{abs(report.savings_percent):.1f}%"
+        lines.append(f"{verb} {new_size}, {percent} {difference}.")
     if report.output is None:
         lines.append("This was a dry run, so nothing was written.")
     else:
@@ -977,7 +1002,7 @@ def _as_text(
     *,
     show_all: bool,
 ) -> str:
-    size, installed = _format_size(report.size), _format_size(makeup.installed_size)
+    size, installed = format_size(report.size), format_size(makeup.installed_size)
     lines = [f"{_printable(report.wheel.name)} ({size}, {installed} installed)", ""]
     lines += [*_makeup_section(makeup), ""]
     if dependencies is not None:
@@ -999,7 +1024,7 @@ def _as_text(
     if report.flagged:
         lines.append(
             f"Without {_count(report.flagged)}, the wheel would be about "
-            f"{_format_size(report.savings)} ({report.savings_percent:.1f}%) smaller."
+            f"{format_size(report.savings)} ({report.savings_percent:.1f}%) smaller."
         )
     else:
         lines.append("No unnecessary files found.")
@@ -1010,10 +1035,10 @@ def _makeup_section(makeup: Makeup) -> list[str]:
     lines = ["Made of:"]
     for part in makeup.parts:
         share = f"{100 * part.size / makeup.size:.1f}%"
-        lines.append(f"  {_format_size(part.size):>9}  {share:>6}  {_title(part.kind)}")
+        lines.append(f"  {format_size(part.size):>9}  {share:>6}  {_title(part.kind)}")
     lines += ["", "Largest files:"]
     lines += [
-        f"  {_format_size(file.size):>9}  {_printable(file.path)}"
+        f"  {format_size(file.size):>9}  {_printable(file.path)}"
         for file in makeup.largest
     ]
     return lines
@@ -1026,19 +1051,19 @@ def _dependencies_section(
         return [f"No dependencies, for {dependencies.environment}."]
     lines = [f"With {_dependencies_summary(dependencies, size)}."]
     if skipped := len(dependencies.packages) - len(dependencies.counted):
-        counted = _format_size(size + dependencies.counted_size)
+        counted = format_size(size + dependencies.counted_size)
         lines.append(f"Without the {skipped} that you don't count, it is {counted}.")
     lines.append("")
     lines += ["  Brings in  Saves if dropped"]
     rows = [
-        f"  {_format_size(d.total):>9}  {_format_size(d.freed):>16}  "
+        f"  {format_size(d.total):>9}  {format_size(d.freed):>16}  "
         f"{_name_package(d.package)}"
         for d in dependencies.direct
     ]
     lines += _limited(rows, show_all=show_all)
     lines += ["", "Largest packages:"]
     rows = [
-        f"  {_format_size(package.size):>9}  {_name_package(package)}, "
+        f"  {format_size(package.size):>9}  {_name_package(package)}, "
         f"needed by {_printable(', '.join(package.needed_by))}"
         f"{'' if package in dependencies.counted else ' (not counted)'}"
         for package in dependencies.packages
@@ -1050,7 +1075,7 @@ def _dependencies_summary(dependencies: Dependencies, size: int) -> str:
     count = len(dependencies.packages)
     return (
         f"{count} {'dependency' if count == 1 else 'dependencies'}, it is "
-        f"{_format_size(size + dependencies.size)} to download "
+        f"{format_size(size + dependencies.size)} to download "
         f"for {dependencies.environment}"
     )
 
@@ -1068,7 +1093,7 @@ def _limited(rows: Sequence[str], *, show_all: bool) -> list[str]:
 def _as_markdown(
     report: Report, makeup: Makeup, dependencies: Dependencies | None
 ) -> str:
-    size, installed = _format_size(report.size), _format_size(makeup.installed_size)
+    size, installed = format_size(report.size), format_size(makeup.installed_size)
     lines = [
         f"### {_markdown_code(report.wheel.name)}",
         "",
@@ -1078,14 +1103,14 @@ def _as_markdown(
         "| --- | ---: | ---: | ---: |",
     ]
     lines += [
-        f"| {_title(part.kind)} | {_format_size(part.size)} "
+        f"| {_title(part.kind)} | {format_size(part.size)} "
         f"| {100 * part.size / makeup.size:.1f}% "
-        f"| {_format_size(part.installed_size)} |"
+        f"| {format_size(part.installed_size)} |"
         for part in makeup.parts
     ]
     lines += ["", "| Largest files | Download |", "| --- | ---: |"]
     lines += [
-        f"| {_markdown_code(file.path)} | {_format_size(file.size)} |"
+        f"| {_markdown_code(file.path)} | {format_size(file.size)} |"
         for file in makeup.largest
     ]
     if dependencies is not None and dependencies.packages:
@@ -1098,7 +1123,7 @@ def _as_markdown(
         ]
         lines += [
             f"| {_markdown_code(_name_package(direct.package))} "
-            f"| {_format_size(direct.total)} | {_format_size(direct.freed)} |"
+            f"| {format_size(direct.total)} | {format_size(direct.freed)} |"
             for direct in dependencies.direct
         ]
     if report.flagged:
@@ -1126,33 +1151,17 @@ def _title(kind: Kind | Category) -> str:
 
 def _section(title: str, files: Sequence[FlaggedFile], *, show_all: bool) -> list[str]:
     shown = files if show_all else files[:SHOWN_PER_CATEGORY]
-    total = _format_size(sum(file.savings for file in files))
+    total = format_size(sum(file.savings for file in files))
     lines = [f"{title}: {_count(files)}, {total}"]
-    lines += [f"  {_format_size(f.savings):>9}  {_printable(f.path)}" for f in shown]
+    lines += [f"  {format_size(f.savings):>9}  {_printable(f.path)}" for f in shown]
     if hidden := files[len(shown) :]:
-        size = _format_size(sum(file.savings for file in hidden))
+        size = format_size(sum(file.savings for file in hidden))
         lines.append(f"  {size:>9}  in {len(hidden)} more (use --all to list them)")
     return lines
 
 
 def _count(files: Sized) -> str:
     return f"{len(files)} file{'' if len(files) == 1 else 's'}"
-
-
-def _format_size(size: int) -> str:
-    """Format a number of bytes, in the decimal units that PyPI uses.
-
-    >>> _format_size(999), _format_size(17_710_292)
-    ('999 B', '17.7 MB')
-    """
-    if size < KILOBYTE:
-        return f"{size} B"
-    value = size / KILOBYTE
-    for unit in ("kB", "MB"):
-        if round(value, 1) < KILOBYTE:
-            return f"{value:.1f} {unit}"
-        value /= KILOBYTE
-    return f"{value:.1f} GB"
 
 
 def _printable(text: str) -> str:

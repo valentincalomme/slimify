@@ -99,7 +99,7 @@ coverage:
 # Run the property tests with thousands of new examples
 [group("test")]
 explore:
-    uv run {{ pytest }} --hypothesis-profile=explore tests/test_properties.py
+    uv run {{ pytest }} --hypothesis-profile=explore tests/test_properties.py tests/test_repeatable.py
 
 # Run the tests on one Python version, such as 3.14
 [group("test")]
@@ -182,9 +182,9 @@ changes:
 [group("release")]
 release version:
     uv run --group release bump-my-version bump --new-version {{ version }}
-    {{ if version =~ "rc" { "" } else { 'uv run towncrier build --yes --version "$(uv run slimify --version)"' } }}
+    uv run towncrier build --yes --version "$(uv run slimify --version)"
 
-# Print what the changelog says about a version. A trial version is not in it yet.
+# Print what the changelog says about a version. A final one includes its trial versions.
 [group("release")]
 notes version:
-    @{{ if version =~ "rc" { "uv run towncrier build --draft --version " + version } else { "cat CHANGELOG.md" } }} | awk '/^## / { found = $2 == "{{ version }}"; next } found { print; lines++ } END { exit !lines }'
+    @awk '/^## / { found = index($2 "rc", "{{ version }}rc") == 1; if (found && $2 != "{{ version }}") print; next } found { print; lines++ } END { exit !lines }' CHANGELOG.md

@@ -14,7 +14,7 @@ If it fails before PyPI, the version number is still free. Merge a fix, open the
 
 Before 1.0, a new middle number (0.2.0) can break things, and a new last number (0.1.1) only fixes them. From 1.0 on, only a new first number breaks things.
 
-To let people try a version first, release `0.2.0rc0` in the same way. `pip install slimify` ignores it. Its changes stay in `changes` until `0.2.0` itself.
+To let people try a version first, release `0.2.0rc0` in the same way. `pip install slimify` ignores it. It gets its own part in the changelog, with what is new since the version before it. The changelog of `0.2.0` itself then only has what came after the last trial version, and its release notes on GitHub repeat the parts of the trial versions.
 
 To see what a release would look like, run `just release 0.2.0`, `just build` and `just notes 0.2.0`, and then `git restore --staged --worktree .` to undo it. Commit your own work first.
 

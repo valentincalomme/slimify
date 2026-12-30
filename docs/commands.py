@@ -7,13 +7,14 @@ what slimify makes of its own wheel and code, worked out each time the site is b
 import argparse
 import ast
 import difflib
+import json
 import os
 import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from functools import partial
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
@@ -57,6 +58,7 @@ def define_env(env: "MacroEnv") -> None:
     ]
     env.variables["comments"] = tuple(Comments)
     env.variables["docstrings"] = tuple(Docstrings)
+    env.variables["recipes"] = _find_recipes()
     env.macro(tables)
     env.macro(run_on_itself)
     env.macro(change_itself)
@@ -141,6 +143,38 @@ def measure_itself(comments: str = "none", docstrings: str = "none") -> str:
     settings = _settings(comments, docstrings)
     report = slim_wheel(_find_wheel(), settings=settings)
     return f"{1 - report.new_size / report.size:.1%}"
+
+
+def _find_recipes() -> dict[str, dict[str, str]]:
+    """Return the commands in the justfile with their descriptions, for each group."""
+    recipes = json.loads(_run_just("--dump", "--dump-format=json"))["recipes"]
+    groups: dict[str, dict[str, str]] = {}
+    # The JSON is sorted by name, and the justfile starts with what people need first.
+    for name in _run_just("--summary", "--unsorted").split():
+        recipe = recipes[name]
+        needed = [
+            parameter["name"].upper()
+            for parameter in recipe["parameters"]
+            if parameter["kind"] == "singular" and parameter["default"] is None
+        ]
+        for attribute in recipe["attributes"]:
+            if isinstance(attribute, Mapping) and "group" in attribute:
+                rows = groups.setdefault(attribute["group"], {})
+                rows[" ".join(["just", name, *needed])] = recipe["doc"]
+    return groups
+
+
+def _run_just(*options: str) -> str:
+    result = subprocess.run(
+        # The one that builds the site, wherever it is installed.
+        # ruff: ignore[start-process-with-partial-path]
+        ["just", *options],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        encoding="utf-8",
+        check=True,
+    )
+    return result.stdout
 
 
 def _settings(comments: str, docstrings: str) -> Settings:

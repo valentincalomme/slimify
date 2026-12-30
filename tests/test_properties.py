@@ -20,15 +20,23 @@ from hypothesis import strategies as st
 from pip._vendor.packaging.markers import Marker
 
 from slimify import dependencies
+from slimify._config import format_settings, hide_address
 from slimify._source import CannotSlimError, is_same_program, slim_source, split_source
 from slimify._trim import trim_docstring, trim_text
 from slimify.badge import badge_json
-from slimify.cli import _format_size, _printable
+from slimify.cli import _printable
 from slimify.dependencies import _applies, measure_dependencies
 from slimify.diagnosis import Problem, _Checks, _search, _Trial
 from slimify.inspection import InvalidWheelError, inspect_wheel
 from slimify.makeup import measure_wheel
-from slimify.settings import Docstrings, Settings, load_settings, parse_size
+from slimify.settings import (
+    Docstrings,
+    Override,
+    Settings,
+    format_size,
+    load_settings,
+    parse_size,
+)
 from slimify.slimming import Item, slim_wheel
 from tests.demo import build_package, build_wheel, digest, read_wheel
 
@@ -333,6 +341,10 @@ OPTIONS = st.fixed_dictionaries(
 )
 
 
+TEXTS = st.lists(st.text(st.characters(exclude_categories=["Cs"]))).map(tuple)
+PATTERNS = st.lists(st.text(st.characters(exclude_categories=["Cs"])).map("#{}".format))
+
+
 class TestSettings:
     """There are three ways to write a setting, and no difference between them."""
 
@@ -367,21 +379,61 @@ class TestSettings:
 class TestOutput:
     """What slimify prints can be trusted."""
 
+    @same_directory
+    @given(
+        keep=TEXTS,
+        comments=PATTERNS.map(tuple),
+        size=st.none() | st.integers(0),
+        files=TEXTS.filter(bool),
+    )
+    def test_shown_settings_can_be_used_again(
+        self,
+        tmp_path: Path,
+        keep: tuple[str, ...],
+        comments: tuple[str, ...],
+        size: int | None,
+        files: tuple[str, ...],
+    ) -> None:
+        """Whatever is in them, `slimify config` makes a file with the same settings."""
+        override = Override(files=files, comments=comments)
+        original = Settings(comments, keep=keep, max_size=size, overrides=(override,))
+        # Addresses lose their password, so these are not the same afterwards.
+        assume("://" not in repr(original))
+        path = tmp_path / "slimify.toml"
+        path.write_text(format_settings(original), encoding="utf-8")
+        assert load_settings(config=path, environ={}) == original, (
+            "the output gives other settings"
+        )
+
+    @given(st.text())
+    @example("a/b")
+    @example("[")
+    @example("a@b/c@d")
+    def test_a_password_never_shows(self, password: str) -> None:
+        """Also when someone forgot to encode it, which makes the address ambiguous."""
+        address = f"https://ann:{password}@example.org/simple"
+        assert hide_address(address) in {
+            "https://example.org/****",
+            "https://****/****",
+        }
+
     @given(st.integers(0, 10**11))
     def test_sizes_can_be_read_back(self, size: int) -> None:
         """What slimify prints can be used as a limit, and is close to the real size."""
-        text = _format_size(size)
+        text = format_size(size)
         assert parse_size(text) == pytest.approx(size, rel=0.051)
         assert len(text) <= len("999.9 MB"), "the text is too long for a table"
 
     @given(st.integers(1, 10**9), st.integers(0, 10**9))
     def test_badge_never_promises_too_much(self, size: int, new_size: int) -> None:
-        """The number on it is at most what was saved, and less than one percent off."""
+        """The percentage is at most what was saved, and less than one percent off."""
         message = json.loads(badge_json(size, new_size))["message"]
-        if message == "nothing to remove":
+        shown_size, savings = message.removesuffix(")").split(" (")
+        assert shown_size == format_size(new_size), "the badge shows another size"
+        if savings == "nothing to remove":
             assert new_size >= size, "the badge hides what was saved"
             return
-        percent = 0 if message.startswith("<1%") else int(message.split("%")[0])
+        percent = 0 if savings.startswith("<1%") else int(savings.split("%")[0])
         assert percent <= 100 * (size - new_size) / size < percent + 1, (
             f"the badge says {message!r}"
         )

@@ -4,13 +4,15 @@ render_macros: true
 
 # Make a badge
 
-`slimify badge` prints a badge to paste in your README:
+`slimify badge` prints a badge to paste in your README. It shows the size of your slimmed wheel, and how much smaller slimify made it:
 
 ```console
 --8<-- "tests/usage/badge.console"
 ```
 
-With one wheel, slimify works out what it would save with your settings. If you have both wheels, pass them both: `slimify badge old.whl new.whl`. The percentage is rounded down.
+With one wheel, slimify works out the size it would have with your settings. If you have both wheels, pass them both: `slimify badge old.whl new.whl`. Don't pass only a wheel that is slimmed already, because the badge then says that there is nothing to remove.
+
+The size is that of the wheel itself, which is what people download, without its dependencies. The percentage is rounded down.
 
 ## A badge that updates itself
 

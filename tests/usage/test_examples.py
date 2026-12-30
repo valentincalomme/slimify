@@ -29,7 +29,7 @@ EXAMPLES = sorted(HERE.glob("*.console"))
 # Sizes differ a little between versions of the library that compresses.
 NUMBER = re.compile(r"\d+(?:\.\d+)?(?= k?B\b|%| in )")
 
-ENVIRONMENT = re.compile(r"Python 3\.\d+ on \w+ \w+")
+ENVIRONMENT = re.compile(r"Python 3\.\d+ on \w+ \w+|^# slimify .+", re.MULTILINE)
 
 
 def run(command: str, capsys: pytest.CaptureFixture[str]) -> str:
@@ -136,6 +136,20 @@ def test_configuration_examples(tmp_path: Path) -> None:
     assert one.comments == ("directives", "todos")
     text = (HERE / "slimify.toml").read_text(encoding="utf-8")
     assert re.findall(r"^[\w-]+", text, flags=re.MULTILINE) == list(KEYS)
+
+
+def test_config_example(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The output names each of the places that a setting comes from."""
+    prepare(tmp_path, "config/slimify.toml")
+    monkeypatch.chdir(tmp_path)
+    example = HERE / "config" / "config.console"
+    actual = check(example.read_text(encoding="utf-8"), capsys)
+    for place in ("slimify.toml", "SLIMIFY_DOCSTRINGS", "--comments"):
+        assert f"  # from {place}\n" in actual
+    if "UPDATE_EXAMPLES" in os.environ:
+        example.write_text(actual, encoding="utf-8", newline="\n")
 
 
 def test_overrides_example(tmp_path: Path) -> None:

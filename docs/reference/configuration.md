@@ -39,6 +39,22 @@ A key or value that slimify doesn't know is an error, so a typing mistake never 
 
 Separate values with commas, as in `SLIMIFY_KEEP="greetings/tests/*,greetings/docs"`.
 
+## See which settings are used
+
+`slimify config` shows every setting that slimify uses here, and where it comes from:
+
+```toml title="slimify.toml"
+--8<-- "tests/usage/config/slimify.toml"
+```
+
+```console
+--8<-- "tests/usage/config/config.console"
+```
+
+To see the settings of another command, give its options for settings to `config` too.
+
+The output is a settings file itself. Whoever saves it as `slimify.toml` has the same settings, which is why [bug reports](../guides/problems.md#report-a-bug) ask for it. Of `index-url` it only shows the server, because the rest can hold a password.
+
 ## All settings
 
 Each setting is also an option with the same name, and this is what the option does. By default none of them is set, so only unnecessary files go and there is no limit on the size.

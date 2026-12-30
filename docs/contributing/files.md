@@ -44,6 +44,8 @@ Rules for names alone go wrong with real packages. `django.test` is part of Djan
 | Sources | Another source file of the same package is in use, as in Cython, which compiles them for its users |
 | Bytecode, and files that the user chose | Never |
 
+Docstrings don't count as strings here, because they are for people. If they did, a file could become unnecessary once the docstring that names it is gone, and slimming twice would remove more than slimming once.
+
 The word "test" in a string does not save the tests, because many programs use it for something else. A full name such as `"greetings.tests.run"` does count, as an import.
 
 ## What the user says wins

@@ -7,7 +7,7 @@ import re
 import tomllib
 import urllib.parse
 from collections.abc import Container, Iterable, Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
 from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -32,7 +32,8 @@ CONFIG_FILES = ("slimify.toml", ".slimify.toml", "pyproject.toml")
 # counts as one that isn't set.
 NONE = "none"
 # PyPI shows sizes in these units, so a limit means the same here and there.
-UNITS = {"b": 1, "kb": 1000, "mb": 1000**2, "gb": 1000**3}
+KILOBYTE = 1000
+UNITS = {"b": 1, "kb": KILOBYTE, "mb": KILOBYTE**2, "gb": KILOBYTE**3}
 
 
 class SettingsError(Exception):
@@ -90,6 +91,15 @@ class Override:
         _check_kinds(comments, self.docstrings or ())
 
 
+# How the value of a setting is written, as the metadata of its field in Settings. The
+# key, option and variable follow from the name of that field, so nothing lists them.
+CHOICES = {"written": "choices"}
+PATTERNS = {"written": "patterns"}
+NAMES = {"written": "names"}
+SIZE = {"written": "size"}
+ADDRESS = {"written": "address"}
+
+
 @dataclass(frozen=True)
 class Settings:
     """What to remove from a wheel. The defaults only remove unnecessary files."""
@@ -97,32 +107,35 @@ class Settings:
     # Tuples and not lists, so that nothing can change after the check in __post_init__.
     # Why the defaults leave the code alone:
     # https://valentincalomme.github.io/slimify/contributing/decisions/#only-unnecessary-files-go-by-default
-    comments: tuple[str, ...] = ()
+    comments: tuple[str, ...] = field(default=(), metadata=CHOICES)
     """Kinds from `Comments`, or patterns such as `# region*`."""
-    docstrings: tuple[str, ...] = ()
+    docstrings: tuple[str, ...] = field(default=(), metadata=CHOICES)
     """Parts from `Docstrings`, for all docstrings or for a scope: `private:all`."""
-    keep: tuple[str, ...] = ()
+    keep: tuple[str, ...] = field(default=(), metadata=PATTERNS)
     """Patterns of files to leave alone, such as `demo/tests/public/*`."""
-    remove: tuple[str, ...] = ()
+    remove: tuple[str, ...] = field(default=(), metadata=PATTERNS)
     """Patterns of extra files to remove."""
-    max_size: int | None = None
+    max_size: int | None = field(default=None, metadata=SIZE)
     """The largest size that `slimify check` accepts, in bytes."""
-    max_total_size: int | None = None
+    max_total_size: int | None = field(default=None, metadata=SIZE)
     """The same for the wheel and its dependencies together."""
-    include_dependencies: tuple[str, ...] = ()
+    include_dependencies: tuple[str, ...] = field(default=(), metadata=NAMES)
     """If given, only these count for the total, with everything that they need."""
-    exclude_dependencies: tuple[str, ...] = ()
+    exclude_dependencies: tuple[str, ...] = field(default=(), metadata=NAMES)
     """These don't count for the total, and neither does what only they need."""
-    forbid_comments: tuple[str, ...] = ()
+    forbid_comments: tuple[str, ...] = field(default=(), metadata=CHOICES)
     """Comments that `slimify check` doesn't accept, written like `comments`."""
     # Left out of the repr, because the address can hold a password.
-    index_url: str | None = field(default=None, repr=False)
+    index_url: str | None = field(default=None, repr=False, metadata=ADDRESS)
     """The package index to look up packages in, instead of the one pip is set up for.
 
     With a password in it, this is as secret as the password.
     """
     overrides: tuple[Override, ...] = ()
     """Exceptions for some files. If several set the same thing, the last one wins."""
+    # Two settings with the same values are equal, wherever these come from.
+    origins: Mapping[str, str] = field(default_factory=dict, compare=False, repr=False)
+    """Where `load_settings` found each value: `slimify.toml` or `--keep`, by key."""
 
     def __post_init__(self) -> None:
         """Refuse kinds that don't exist, since they would do nothing."""
@@ -173,26 +186,28 @@ class Settings:
         return any(part.forbid_comments for part in (self, *self.overrides))
 
 
-KEYS = {
-    "comments": "comments",
-    "docstrings": "docstrings",
-    "keep": "keep",
-    "remove": "remove",
-    "max-size": "max_size",
-    "max-total-size": "max_total_size",
-    "include-dependencies": "include_dependencies",
-    "exclude-dependencies": "exclude_dependencies",
-    "forbid-comments": "forbid_comments",
-    "index-url": "index_url",
-}
-SIZES = frozenset({"max-size", "max-total-size"})
-PATTERNS = frozenset({"keep", "remove"})
-NAMES = frozenset({"include-dependencies", "exclude-dependencies"})
-ADDRESSES = frozenset({"index-url"})
+def _find_keys(*written: Mapping[str, str]) -> dict[str, str]:
+    """Return the settings that are written like this, by the key that a file uses."""
+    return {
+        setting.name.replace("_", "-"): setting.name
+        for setting in fields(Settings)
+        if setting.metadata in written
+    }
+
+
+KEYS = _find_keys(CHOICES, PATTERNS, NAMES, SIZE, ADDRESS)
+SIZES = _find_keys(SIZE).keys()
+ADDRESSES = _find_keys(ADDRESS).keys()
+LISTS_OF_PATTERNS = _find_keys(PATTERNS).keys()
+LISTS_OF_NAMES = _find_keys(NAMES).keys()
 # Not in KEYS, because only a file can hold it. An option or a variable has one value,
 # and an override needs several that belong together.
 OVERRIDES = "overrides"
-OVERRIDABLE = {key: KEYS[key] for key in ("comments", "docstrings", "forbid-comments")}
+OVERRIDABLE = {
+    key: name
+    for key, name in KEYS.items()
+    if name in {setting.name for setting in fields(Override)}
+}
 
 
 def load_settings(
@@ -212,6 +227,7 @@ def load_settings(
     """
     environ = os.environ if environ is None else environ
     values: dict[str, Any] = {}
+    origins: dict[str, str] = {}
 
     path = Path(config) if config is not None else _find_config(Path(directory))
     if path is None:
@@ -223,6 +239,7 @@ def load_settings(
         if OVERRIDES in content:
             origin = f"{path.name}: {OVERRIDES}"
             values[OVERRIDES] = _convert_overrides(content.pop(OVERRIDES), origin)
+            origins[OVERRIDES] = path.name
         for key, value in content.items():
             if key not in KEYS:
                 choices = _choices([*KEYS, OVERRIDES])
@@ -230,6 +247,7 @@ def load_settings(
                 raise SettingsError(msg)
             origin = f"{path.name}: {key}"
             values[KEYS[key]] = converted = _convert(key, value, origin)
+            origins[key] = path.name
             # These files are usually committed, and often end up in a public place.
             if key in ADDRESSES and urllib.parse.urlsplit(str(converted)).password:
                 msg = (
@@ -242,10 +260,12 @@ def load_settings(
         variable = f"SLIMIFY_{name.upper()}"
         if text := environ.get(variable):
             values[name] = _convert(key, _split(key, text), variable)
+            origins[key] = variable
 
     for key, value in (options or {}).items():
         values[KEYS[key]] = _convert(key, value, f"--{key}")
-    return Settings(**values)
+        origins[key] = f"--{key}"
+    return Settings(**values, origins=origins)
 
 
 def parse_size(text: str) -> int:
@@ -259,6 +279,22 @@ def parse_size(text: str) -> int:
         msg = f"{text!r} is not a size, use for example 500kB or 2MB"
         raise ValueError(msg)
     return int(float(found[1]) * UNITS[found[2] or "b"])
+
+
+def format_size(size: int) -> str:
+    """Format a number of bytes, in the decimal units that PyPI uses.
+
+    >>> format_size(999), format_size(17_710_292)
+    ('999 B', '17.7 MB')
+    """
+    if size < KILOBYTE:
+        return f"{size} B"
+    value = size / KILOBYTE
+    for unit in ("kB", "MB"):
+        if round(value, 1) < KILOBYTE:
+            return f"{value:.1f} {unit}"
+        value /= KILOBYTE
+    return f"{value:.1f} GB"
 
 
 def matches(path: PurePosixPath, patterns: Iterable[str]) -> bool:
@@ -371,15 +407,15 @@ def _convert_size(value: object, origin: str) -> int:
 
 
 def _convert_list(key: str, value: object, origin: str) -> tuple[str, ...]:
-    if isinstance(value, str) and key not in PATTERNS:
+    if isinstance(value, str) and key not in LISTS_OF_PATTERNS:
         value = _split(key, value)
     if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
         msg = f"{origin}: expected a list of strings, not {value!r}"
         raise SettingsError(msg)
-    if key in PATTERNS:
+    if key in LISTS_OF_PATTERNS:
         return tuple(value)
     chosen = tuple(v for v in value if v != NONE)
-    if key not in NAMES:
+    if key not in LISTS_OF_NAMES:
         try:
             replace(Settings(), **{KEYS[key]: chosen})
         except SettingsError as error:

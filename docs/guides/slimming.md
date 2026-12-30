@@ -10,7 +10,7 @@ render_macros: true
 - `--in-place` replaces the wheel.
 - `--dry-run` writes nothing, and reports what would change.
 
-You can pass several wheels. A wheel that can't be made smaller is copied as it is.
+You can pass several wheels. A wheel with nothing to remove is copied as it is. You always [get the same result](safety.md#the-same-result-every-time), also when you slim a wheel again.
 
 ## Try it first
 
