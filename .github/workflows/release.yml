@@ -61,13 +61,17 @@ jobs:
           path: notes.md
           if-no-files-found: error
 
-  # The same checks as for every pull request, on every system and version of Python
+  # The same checks as for every pull request
   ci:
     uses: ./.github/workflows/ci.yml
 
+  # Every test on every system and version of Python
+  full-tests:
+    uses: ./.github/workflows/full-tests.yml
+
   pypi:
     name: publish to PyPI
-    needs: [build, ci]
+    needs: [build, ci, full-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:

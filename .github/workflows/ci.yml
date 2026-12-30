@@ -10,13 +10,8 @@ on:
       - main
       - "releases/**"
 
-  # A release and the weekly run do these checks too, and then `full` is on
+  # A release runs these checks too
   workflow_call:
-    inputs:
-      full:
-        description: Run every test on every system and version of Python.
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -68,8 +63,6 @@ jobs:
       fail-fast: false
       matrix:
         os:
-          - macos
-          - windows
           - ubuntu
         python:
           - "3.11"
@@ -77,17 +70,13 @@ jobs:
           - "3.13"
           - "3.14"
           - "3.15"
-        # Most bugs show up on any system or on any version, so pull requests only combine
-        # macOS and Windows with the oldest and newest version
-        exclude: >-
-          ${{ fromJSON(inputs.full && '[]' || '[
-            {"os": "macos", "python": "3.12"},
-            {"os": "macos", "python": "3.13"},
-            {"os": "macos", "python": "3.14"},
-            {"os": "windows", "python": "3.12"},
-            {"os": "windows", "python": "3.13"},
-            {"os": "windows", "python": "3.14"}
-          ]') }}
+        # Most bugs show up on any system or on any version, so the other systems only test
+        # the oldest and newest version. full-tests.yml tests every combination.
+        include:
+          - { os: macos, python: "3.11" }
+          - { os: macos, python: "3.15" }
+          - { os: windows, python: "3.11" }
+          - { os: windows, python: "3.15" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -97,7 +86,7 @@ jobs:
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
 
       - name: Run tests
-        run: just ${{ inputs.full && 'test-on' || 'test-quick' }} ${{ matrix.python }}
+        run: just test-quick ${{ matrix.python }}
 
   # These also run the slow tests, on the oldest and newest version of Python
   dependencies:

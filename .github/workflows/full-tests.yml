@@ -1,0 +1,47 @@
+name: full-tests
+# Every test on every system and version of Python, which takes too long for every pull
+# request. A failure is a bug that was there already. GitHub sends an email when the weekly
+# run fails.
+on:
+  schedule:
+    - cron: "17 4 * * 6"
+  workflow_dispatch:
+
+  # A release runs these tests too
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  # Fail when uv.lock doesn't match pyproject.toml, instead of updating it
+  UV_LOCKED: "1"
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}-latest
+    timeout-minutes: 20
+    strategy:
+      # One failure should not hide the others
+      fail-fast: false
+      matrix:
+        os:
+          - macos
+          - windows
+          - ubuntu
+        python:
+          - "3.11"
+          - "3.12"
+          - "3.13"
+          - "3.14"
+          - "3.15"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs uv and just, with the versions in mise.toml
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+
+      - name: Run tests
+        run: just test-on ${{ matrix.python }}

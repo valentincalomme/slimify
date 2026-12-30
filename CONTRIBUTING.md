@@ -124,7 +124,7 @@ Commits and pull requests describe a moment. Documentation, this guide and specs
 ## When a new Python comes out
 
 1. In the `justfile`, add the version to `test-all`, change `newest`, and set `upcoming` to the next one.
-2. Add it to the classifiers in `pyproject.toml` and to the versions in `.github/workflows/ci.yml`. In `exclude` there, replace the version that is no longer the newest.
+2. Add it to the classifiers in `pyproject.toml`, and to the versions in `ci.yml` and `full-tests.yml` in `.github/workflows`. In `ci.yml`, macOS and Windows should test the new version instead of the one before it.
 
 ## Changelog
 
