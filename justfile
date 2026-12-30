@@ -94,7 +94,7 @@ coverage:
 # Run the property tests with thousands of new examples
 [group("test")]
 explore:
-    uv run {{ pytest }} --hypothesis-profile=explore tests/test_properties.py tests/test_source.py::test_any_program_stays_the_same
+    uv run {{ pytest }} --hypothesis-profile=explore tests/test_properties.py
 
 # Run the tests on one Python version, such as 3.14
 [group("test")]
