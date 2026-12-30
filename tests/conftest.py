@@ -34,6 +34,15 @@ def make_wheel(tmp_path: Path) -> MakeWheel:
     return make
 
 
+@pytest.fixture
+def index(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Return a directory where pip finds packages, and nowhere else."""
+    monkeypatch.setenv("PIP_NO_INDEX", "1")
+    monkeypatch.setenv("PIP_FIND_LINKS", str(tmp_path / "index"))
+    monkeypatch.setenv("PIP_CONFIG_FILE", str(tmp_path / "none"))
+    return tmp_path / "index"
+
+
 @pytest.fixture(autouse=True)
 def pip_prefix(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep pip away from the environment of the tests.
