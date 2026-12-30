@@ -21,10 +21,10 @@ Wheels often hold files that their users never need, such as tests, C sources an
 
 ## Install
 
-The first release is being tried out, as version 0.1.0rc1. Give that version when you install it, because without it you get an older, empty package. You need Python 3.11 or later. Slimify has no dependencies, and works with every build backend.
+The first release is still being tried out. Until it is final, you need `--prerelease allow`, because without it you get an older, empty package. You need Python 3.11 or later. Slimify has no dependencies, and works with every build backend.
 
 ```bash
-uv tool install slimify==0.1.0rc1
+uv tool install --prerelease allow slimify
 ```
 
 ## Quick start
