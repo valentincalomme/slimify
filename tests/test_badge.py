@@ -8,10 +8,10 @@ from slimify.badge import badge_json, badge_markdown
 
 
 class TestBadgeMessage:
-    """The badge tells visitors of a project how much smaller its wheel became."""
+    """The badge tells how large a wheel is, and how much smaller it became."""
 
     @pytest.mark.parametrize(
-        ("size", "new_size", "message"),
+        ("size", "new_size", "savings"),
         [
             pytest.param(1000, 770, "23% smaller", id="whole percentage"),
             pytest.param(1000, 761, "23% smaller", id="23.9% is rounded down"),
@@ -22,10 +22,16 @@ class TestBadgeMessage:
         ],
     )
     def test_never_promises_too_much(
-        self, size: int, new_size: int, message: str
+        self, size: int, new_size: int, savings: str
     ) -> None:
         """The percentage is rounded down, and a wheel that didn't shrink has none."""
-        assert json.loads(badge_json(size, new_size))["message"] == message
+        message = json.loads(badge_json(size, new_size))["message"]
+        assert message.endswith(f" ({savings})")
+
+    def test_starts_with_the_size_after_slimming(self) -> None:
+        """That is what people download, so not the size of the original."""
+        message = json.loads(badge_json(100_000, 77_000))["message"]
+        assert message == "77.0 kB (23% smaller)"
 
 
 class TestBadgeFormats:
@@ -36,14 +42,14 @@ class TestBadgeFormats:
         assert json.loads(badge_json(1000, 770)) == {
             "schemaVersion": 1,
             "label": "slimify",
-            "message": "23% smaller",
+            "message": "770 B (23% smaller)",
             "color": "brightgreen",
         }
 
-    def test_markdown_escapes_the_percent_sign(self) -> None:
+    def test_markdown_escapes_what_a_url_cannot_hold(self) -> None:
         """Otherwise the URL is broken."""
         assert badge_markdown(100, 77) == (
-            "[![slimify: 23% smaller]"
-            "(https://img.shields.io/badge/slimify-23%25%20smaller-brightgreen)]"
+            "[![slimify: 77 B (23% smaller)]"
+            "(https://img.shields.io/badge/slimify-77%20B%20%2823%25%20smaller%29-brightgreen)]"
             "(https://github.com/valentincalomme/slimify)"
         )

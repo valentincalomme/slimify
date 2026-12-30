@@ -21,12 +21,18 @@ from slimify import dependencies
 from slimify._source import CannotSlimError, slim_source, split_source
 from slimify._trim import trim_docstring, trim_text
 from slimify.badge import badge_json
-from slimify.cli import _format_size, _printable
+from slimify.cli import _printable
 from slimify.dependencies import _applies, measure_dependencies
 from slimify.diagnosis import Problem, _Checks, _search, _Trial
 from slimify.inspection import InvalidWheelError, inspect_wheel
 from slimify.makeup import measure_wheel
-from slimify.settings import Docstrings, Settings, load_settings, parse_size
+from slimify.settings import (
+    Docstrings,
+    Settings,
+    format_size,
+    load_settings,
+    parse_size,
+)
 from slimify.slimming import Item, slim_wheel
 from tests.demo import build_package, build_wheel, digest, read_wheel
 
@@ -290,19 +296,21 @@ def test_settings_mean_the_same_everywhere(
 @given(st.integers(0, 10**11))
 def test_sizes_can_be_read_back(size: int) -> None:
     """What slimify prints can be used as a limit, and is close to the real size."""
-    text = _format_size(size)
+    text = format_size(size)
     assert parse_size(text) == pytest.approx(size, rel=0.051)
     assert len(text) <= len("999.9 MB")
 
 
 @given(st.integers(1, 10**9), st.integers(0, 10**9))
 def test_badge_never_promises_too_much(size: int, new_size: int) -> None:
-    """The number on it is at most what was saved, and less than one percent off."""
+    """The percentage on it is at most what was saved, and less than one percent off."""
     message = json.loads(badge_json(size, new_size))["message"]
-    if message == "nothing to remove":
+    shown_size, savings = message.removesuffix(")").split(" (")
+    assert shown_size == format_size(new_size)
+    if savings == "nothing to remove":
         assert new_size >= size
         return
-    percent = 0 if message.startswith("<1%") else int(message.split("%")[0])
+    percent = 0 if savings.startswith("<1%") else int(savings.split("%")[0])
     assert percent <= 100 * (size - new_size) / size < percent + 1
 
 
