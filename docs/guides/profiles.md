@@ -1,3 +1,7 @@
+---
+render_macros: true
+---
+
 # Choose your settings
 
 Without settings, slimify only removes unnecessary files. That is a good place to start for every package. This page helps you to decide whether to go further.
@@ -53,6 +57,21 @@ If you build a wheel only to install it in your own image, no one reads it. Use 
 ## A package from a private repository
 
 Tests and comments can tell outsiders about open bugs, customers and plans. Then size isn't the main reason to remove them. [Keep internal notes private](privacy.md) has the settings, and what else to look at, such as the source distribution.
+
+## On slimify itself
+
+This is how much smaller slimify's own wheel gets with each choice:
+
+| Setting | Smaller by |
+| --- | ---: |
+{% for value in comments -%}
+| `--comments {{ value }}` | {{ measure_itself(comments=value) }} |
+{% endfor -%}
+{% for value in docstrings -%}
+| `--docstrings {{ value }}` | {{ measure_itself(docstrings=value) }} |
+{% endfor -%}
+| `--docstrings private:all` | {{ measure_itself(docstrings="private:all") }} |
+| `--comments all --docstrings all` | {{ measure_itself(comments="all", docstrings="all") }} |
 
 ## When you are not sure
 

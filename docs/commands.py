@@ -1,15 +1,35 @@
-"""Gives the reference pages what the command line interface knows about itself."""
+"""Gives the pages what they can't get from a file.
+
+The reference gets what the command line interface knows about itself. The guides get
+what slimify makes of its own wheel and code, worked out each time the site is built.
+"""
 
 import argparse
+import ast
+import difflib
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
 from collections.abc import Iterator
 from functools import partial
+from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
+from slimify._source import slim_source
 from slimify.cli import build_parser
-from slimify.settings import KEYS
+from slimify.settings import KEYS, Comments, Docstrings, Settings, load_settings
+from slimify.slimming import slim_wheel
 
 if TYPE_CHECKING:
     from zensical.extensions.macros import MacroEnv
+
+ROOT = Path(__file__).parent.parent
+
+# A shorter function rarely shows enough of the code around a change
+SHORTEST_EXAMPLE = 10
 
 
 def define_env(env: "MacroEnv") -> None:
@@ -35,7 +55,12 @@ def define_env(env: "MacroEnv") -> None:
         (key, f"SLIMIFY_{name.upper()}", options[f"--{key}"])
         for key, name in KEYS.items()
     ]
+    env.variables["comments"] = tuple(Comments)
+    env.variables["docstrings"] = tuple(Docstrings)
     env.macro(tables)
+    env.macro(run_on_itself)
+    env.macro(change_itself)
+    env.macro(measure_itself)
 
 
 def tables(command: argparse.ArgumentParser) -> Iterator[tuple[str, dict[str, str]]]:
@@ -49,3 +74,100 @@ def tables(command: argparse.ArgumentParser) -> Iterator[tuple[str, dict[str, st
         }
         if rows:
             yield str(group.title).capitalize(), rows
+
+
+def run_on_itself(*commands: str) -> str:
+    """Run commands on the wheel of slimify, and show them with their output.
+
+    They run in an empty directory, so the settings of this repository don't count.
+    """
+    # What the options do should not depend on who builds the site
+    environ = {k: v for k, v in os.environ.items() if not k.startswith("SLIMIFY_")}
+    shown = []
+    with tempfile.TemporaryDirectory() as name:
+        directory = Path(name)
+        (directory / "dist").mkdir()
+        shutil.copy(_find_wheel(), directory / "dist")
+        for command in commands:
+            program, *words = shlex.split(command)
+            if program != "slimify":
+                message = f"only slimify can run here, not {program}"
+                raise ValueError(message)
+            result = subprocess.run(
+                [sys.executable, "-m", "slimify", *_expand(words, directory)],
+                cwd=directory,
+                env=environ,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                encoding="utf-8",
+                check=False,
+            )
+            # 1 is an answer, for example that a wheel is too large
+            if result.returncode not in {0, 1}:
+                message = f"{command} failed:\n{result.stdout}"
+                raise RuntimeError(message)
+            shown.append(f"$ {command}\n{result.stdout.strip()}\n")
+    return "```console\n" + "\n".join(shown) + "```"
+
+
+def change_itself(comments: str = "none", docstrings: str = "none") -> str:
+    """Show what a setting changes in the shortest suitable function of slimify.
+
+    The function is looked up, and not named in the page, so nobody has to change the
+    page when they change the code.
+    """
+    settings = _settings(comments, docstrings)
+    examples = []
+    for path in sorted((ROOT / "src" / "slimify").glob("*.py")):
+        source = path.read_bytes()
+        before = source.decode().splitlines()
+        installed = PurePosixPath("slimify", path.name)
+        after = slim_source(source, settings, installed).decode().splitlines()
+        examples += [
+            (end - start, path.name, start, before[start:end], after[start:end])
+            for start, end in _functions(source)
+            if before[start:end] != after[start:end] and end - start >= SHORTEST_EXAMPLE
+        ]
+    if not examples:
+        return "No function of slimify has anything that this removes."
+    length, name, _, old, new = min(examples)
+    # The first three lines are the names of the files, and the position
+    changes = list(difflib.unified_diff(old, new, n=length, lineterm=""))[3:]
+    return "\n".join([f'```diff title="src/slimify/{name}"', *changes, "```"])
+
+
+def measure_itself(comments: str = "none", docstrings: str = "none") -> str:
+    """Say how much smaller a setting makes the wheel of slimify."""
+    settings = _settings(comments, docstrings)
+    report = slim_wheel(_find_wheel(), settings=settings)
+    return f"{1 - report.new_size / report.size:.1%}"
+
+
+def _settings(comments: str, docstrings: str) -> Settings:
+    """Read the values as the command line does, where `none` changes nothing."""
+    environ = {"SLIMIFY_COMMENTS": comments, "SLIMIFY_DOCSTRINGS": docstrings}
+    return load_settings(directory=ROOT / "docs", environ=environ)
+
+
+def _find_wheel() -> Path:
+    """Return the wheel of slimify, which the recipes in the justfile build first."""
+    wheels = list((ROOT / "dist").glob("*.whl"))
+    if len(wheels) != 1:
+        message = "dist has to hold one wheel. Use `just docs` or `just serve-docs`."
+        raise FileNotFoundError(message)
+    return wheels[0]
+
+
+def _expand(words: list[str], directory: Path) -> Iterator[str]:
+    """Fill in patterns such as `dist/*.whl`, as a shell does."""
+    for word in words:
+        found = sorted(directory.glob(word)) if "*" in word else []
+        yield from [path.relative_to(directory).as_posix() for path in found] or [word]
+
+
+def _functions(source: bytes) -> Iterator[tuple[int, int]]:
+    """Yield the lines of each function, from the first decorator on."""
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+            first = min([node, *node.decorator_list], key=lambda part: part.lineno)
+            yield first.lineno - 1, node.end_lineno or node.lineno

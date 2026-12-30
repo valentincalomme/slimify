@@ -31,13 +31,27 @@ git diff tests/usage
 
 The README is also shown on GitHub and PyPI, which can't include files. Its examples are copies, and a test fails when they differ from the files.
 
+## What slimify does to itself
+
+Guides also show each feature on slimify's own wheel and code. No file holds that output, because it changes with every commit. It is worked out each time the site is built, by these macros in `docs/commands.py`:
+
+| Macro | What it shows |
+| --- | --- |
+| `run_on_itself("slimify inspect dist/*.whl")` | Commands with their output, for the wheel of slimify |
+| `change_itself(comments="all")` | What a setting changes in a function of slimify. It picks the shortest one that fits |
+| `measure_itself(comments="all")` | How much smaller a setting makes the wheel |
+
+A page that uses them starts with `render_macros: true`, as the reference does. A command that fails also fails `just docs`, so CI finds it. Don't write numbers or names from the output in the text around it, because those do get old.
+
+When you add a command, show it this way in its guide. A test fails if you forget. The examples in `tests/usage` are still needed, because they show what slimify itself doesn't have, such as tests in its wheel.
+
 ## The reference
 
 [Commands](../reference/commands.md) is made from the code each time the site is built. The commands, options and their descriptions are only in `build_parser` in `src/slimify/cli.py`, and `--help` shows the same texts. So to change the reference, change the code. The table with settings in [Configuration](../reference/configuration.md) takes its texts from the options with the same names.
 
 The texts are Markdown in the reference and plain text in the terminal. Put values and names in backticks, which read well in both, and leave out links.
 
-Both pages are templates for the layout, and `docs/commands.py` hands them the parser. Zensical fills them in with [macros](https://zensical.org/docs/compatibility/mkdocs/plugins/), which are off for all other pages. On GitHub you only see the templates. `just serve-docs` shows a change in `cli.py` after a restart.
+Both pages are templates for the layout, and `docs/commands.py` hands them the parser. Zensical fills them in with [macros](https://zensical.org/docs/compatibility/mkdocs/plugins/), which are only on for pages that ask for them. On GitHub you only see the templates. `just serve-docs` shows a change in `cli.py` after a restart.
 
 ## Tests that guard the documentation
 
@@ -49,6 +63,7 @@ Tests also fail when the documentation is incomplete:
 - a module that is missing from [How slimify is built](architecture.md)
 - a page that isn't in the navigation
 - an example that no page shows
+- a command that no guide shows on slimify itself
 
 ## Add a page
 

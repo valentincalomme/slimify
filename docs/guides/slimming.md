@@ -1,3 +1,7 @@
+---
+render_macros: true
+---
+
 # Slim a wheel
 
 `slimify slim` writes a smaller copy of a wheel, under the same name. Say where it goes with one of these:
@@ -81,6 +85,15 @@ Lines are left empty rather than removed, so that line numbers in tracebacks sti
     --8<-- "tests/usage/code/comments-all.txt"
     ```
 
+This is what each of them does to a function of slimify itself. A line with `-` is the old one, and `+` the new one:
+
+{% for value in comments -%}
+=== "{{ value }}"
+
+    {{ change_itself(comments=value) | indent(4) }}
+
+{% endfor %}
+
 For anything else, use a pattern that starts with `#`. For example, `--comments "todos,# region*"` also removes comments that start with `# region`.
 
 These always stay:
@@ -123,6 +136,15 @@ These always stay:
     --8<-- "tests/usage/code/docstrings-all.txt"
     ```
 
+And in slimify itself:
+
+{% for value in docstrings -%}
+=== "{{ value }}"
+
+    {{ change_itself(docstrings=value) | indent(4) }}
+
+{% endfor %}
+
 Your documentation site is built from the repository, so it stays complete.
 
 ### Choose whose docstrings
@@ -132,6 +154,10 @@ Put a scope and a colon in front of a part to remove it from some docstrings onl
 ```python
 --8<-- "tests/usage/code/docstrings-private.txt"
 ```
+
+In slimify itself, that changes functions such as this one:
+
+{{ change_itself(docstrings="private:all") }}
 
 These are the scopes:
 
@@ -208,6 +234,14 @@ A comment in the code itself can also tell slimify what to leave alone. Then the
 The last three work anywhere in a file, but are easiest to find at the top. All of them can follow another comment, as in `# noqa  # slimify: keep`, and you can put a reason behind them, as in `# slimify: keep, our tests read this`.
 
 These comments always win over the settings. Slimify never removes them, so slimming a wheel again doesn't remove more.
+
+## On slimify itself
+
+This is what is left of slimify's own wheel without comments and docstrings:
+
+{{ run_on_itself("slimify slim dist/*.whl -o slimmed --comments all --docstrings all") }}
+
+[Choose your settings](profiles.md#on-slimify-itself) shows what each choice saves.
 
 ## When to slim
 

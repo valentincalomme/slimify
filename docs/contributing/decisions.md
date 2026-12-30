@@ -113,6 +113,12 @@ Slimify refuses a password in a settings file, because those are usually committ
 
 *Decided.* Each example in the documentation is run by the tests. See [Write documentation](documentation.md).
 
+### Slimify shows its features on itself
+
+*Decided.* Where possible, the guides show what a feature does to slimify's own wheel and code. A *working choice* that this is worked out when the site is built, so it is always right and no pull request has to update it.
+
+The price is that these parts can't be read on GitHub, and that a change in slimify can change a page without anyone looking at it.
+
 ### The code is the source of the reference
 
 *Decided.* The descriptions of commands, options and settings are written once, in the code, and the reference is made from them when the site is built. A second text would get old, and no test can tell whether a description is still true to the code.
