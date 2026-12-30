@@ -20,6 +20,8 @@
 !/lychee.toml
 !/justfile
 !/mise.lock
+!/mise.record.lock
+!/mise.record.toml
 !/mise.toml
 !/pyproject.toml
 !/README.md

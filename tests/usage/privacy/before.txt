@@ -1,0 +1,17 @@
+"""Keep track of who is signed in."""
+
+import time
+
+MAX_HOURS = 24  # Acme wants 72, sales promised it for March
+
+
+def is_signed_in(token: str) -> bool:
+    """Tell whether a token is still valid."""
+    # TODO: a token still works after a password change, fix before the audit
+    return _age(token) < MAX_HOURS
+
+
+def _age(token: str) -> float:
+    """Return the age in hours. Nobody checks yet that the time is real."""
+    issued, _, _ = token.partition(".")
+    return (time.time() - float(issued)) / 3600

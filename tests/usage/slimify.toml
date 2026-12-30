@@ -6,3 +6,4 @@ max-size = "500kB"
 max-total-size = "5MB"
 include-dependencies = ["payments", "reports"]
 exclude-dependencies = ["tables"]
+forbid-comments = ["todos"]

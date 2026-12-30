@@ -1,0 +1,17 @@
+"""Keep track of who is signed in."""
+
+import time
+
+MAX_HOURS = 24
+
+
+def is_signed_in(token: str) -> bool:
+    """Tell whether a token is still valid."""
+
+    return _age(token) < MAX_HOURS
+
+
+def _age(token: str) -> float:
+
+    issued, _, _ = token.partition(".")
+    return (time.time() - float(issued)) / 3600

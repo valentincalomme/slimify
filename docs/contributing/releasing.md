@@ -24,5 +24,4 @@ If the environment has a required reviewer, a release waits for their approval b
 
 ## When a new Python comes out
 
-1. In the `justfile`, add the version to `test-all`, change `newest`, and set `upcoming` to the next one.
-2. Add it to the classifiers in `pyproject.toml`, and to the versions in `ci.yml` and `full-tests.yml` in `.github/workflows`. In `ci.yml`, macOS and Windows should test the new version instead of the one before it.
+Add it to the classifiers in `pyproject.toml`, and run `just test tests/test_in_sync.py`. The tests fail for each other place that has to change: the `justfile`, `ci.yml` and `full-tests.yml`.

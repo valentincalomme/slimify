@@ -83,10 +83,12 @@ class Settings:
     """If given, only these count for the total, with everything that they need."""
     exclude_dependencies: tuple[str, ...] = ()
     """These don't count for the total, and neither does what only they need."""
+    forbid_comments: tuple[str, ...] = ()
+    """Comments that `slimify check` doesn't accept, written like `comments`."""
 
     def __post_init__(self) -> None:
         """Refuse kinds that don't exist, since they would do nothing."""
-        for value in self.comments:
+        for value in (*self.comments, *self.forbid_comments):
             if value not in list(Comments) and not value.startswith("#"):
                 msg = (
                     f"{value!r} is not one of {_choices(Comments)}, "
@@ -127,6 +129,7 @@ KEYS = {
     "max-total-size": "max_total_size",
     "include-dependencies": "include_dependencies",
     "exclude-dependencies": "exclude_dependencies",
+    "forbid-comments": "forbid_comments",
 }
 SIZES = frozenset({"max-size", "max-total-size"})
 PATTERNS = frozenset({"keep", "remove"})
