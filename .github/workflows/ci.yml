@@ -16,6 +16,13 @@ on:
 permissions:
   contents: read
 
+# A new commit on main or in a pull request stops the run of the one before it, because
+# only a few macOS jobs can run at the same time. A release starts from a tag, and nothing
+# stops that run.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
 env:
   # Fail when uv.lock doesn't match pyproject.toml, instead of updating it
   UV_LOCKED: "1"
