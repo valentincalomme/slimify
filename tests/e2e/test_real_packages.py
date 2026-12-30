@@ -114,7 +114,7 @@ def download(file: tuple[str, str], directory: Path) -> Path:
             if attempt == 2:
                 raise
             time.sleep(5)
-    assert hashlib.sha256(data).hexdigest() == expected
+    assert hashlib.sha256(data).hexdigest() == expected, f"{location} is another file"
     path = directory / location.rsplit("/", 1)[1]
     path.write_bytes(data)
     return path
@@ -146,16 +146,22 @@ def run_tests(package: Package, site: Path, source: Path) -> dict[str, str]:
 @pytest.mark.network
 @pytest.mark.parametrize("package", PACKAGES, ids=lambda package: package.module)
 def test_own_tests_give_the_same_result(
-    tmp_path: Path, environment: Environment, package: Package
+    tmp_path: Path,
+    environment: Environment,
+    package: Package,
+    subtests: pytest.Subtests,
 ) -> None:
     """With everything removed that slimify can remove, each test does the same."""
     wheel = download(package.wheel, tmp_path)
     settings = Settings(comments=("all",), docstrings=("all",))
     report = slim_wheel(wheel, tmp_path / "slimmed", settings)
-    assert report.output is not None
-    assert report.savings_percent > 10
-    assert report.skipped == ()
-    assert verify_wheel(wheel, report.output).differences == ()
+    assert report.output is not None, "no wheel was written"
+    with subtests.test("the wheel is much smaller"):
+        assert report.savings_percent > 10
+    with subtests.test("no module was skipped"):
+        assert report.skipped == ()
+    with subtests.test("every module does the same"):
+        assert verify_wheel(wheel, report.output).differences == ()
 
     with tarfile.open(download(package.source, tmp_path)) as archive:
         archive.extractall(tmp_path / "source", filter="data")
@@ -166,5 +172,5 @@ def test_own_tests_give_the_same_result(
         environment.pip("install", "--no-deps", "--target", site, file)
     with ThreadPoolExecutor() as pool:
         before, after = pool.map(lambda site: run_tests(package, site, source), sites)
-    assert after == before
-    assert list(before.values()).count("") > 100
+    assert list(before.values()).count("") > 100, "too few tests pass to compare"
+    assert after == before, "these tests give another result after slimming"

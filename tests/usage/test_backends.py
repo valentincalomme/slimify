@@ -44,7 +44,9 @@ def find_tests(wheel: Path) -> list[str]:
 
 @pytest.mark.network
 @pytest.mark.parametrize("example", EXAMPLES, ids=lambda path: path.stem)
-def test_slims_the_wheel_of_any_backend(tmp_path: Path, example: Path) -> None:
+def test_slims_the_wheel_of_any_backend(
+    tmp_path: Path, example: Path, subtests: pytest.Subtests
+) -> None:
     """Without settings the tests are in the wheel, and slimify removes them."""
     system = tomllib.loads(example.read_text(encoding="utf-8"))["build-system"]
     # A list of texts looks the same in TOML and in Python.
@@ -56,31 +58,43 @@ build-backend = "{system["build-backend"]}"
     dist = tmp_path / "dist"
     dist.mkdir()
     wheel = build_wheel(write_project(tmp_path / "project", settings), dist)
-    assert "greetings/tests/test_core.py" in find_tests(wheel)
+    with subtests.test("the backend adds the tests"):
+        assert "greetings/tests/test_core.py" in find_tests(wheel)
 
     slimmed = tmp_path / "slimmed"
     report = slim_wheel(wheel, slimmed, Settings(comments=("all",)))
-    assert report.output is not None
-    assert report.new_size < report.size
-    assert inspect_wheel(report.output).flagged == ()
-    assert verify_wheel(wheel, report.output).differences == ()
+    assert report.output is not None, "no wheel was written"
+    with subtests.test("the new wheel is smaller"):
+        assert report.new_size < report.size
+    with subtests.test("the new wheel has no unnecessary files"):
+        assert inspect_wheel(report.output).flagged == ()
+    with subtests.test("every module does the same"):
+        assert verify_wheel(wheel, report.output).differences == ()
 
 
 @pytest.mark.network
 @pytest.mark.parametrize("example", EXAMPLES, ids=lambda path: path.stem)
-def test_settings_leave_the_tests_out(tmp_path: Path, example: Path) -> None:
+def test_settings_leave_the_tests_out(
+    tmp_path: Path, example: Path, subtests: pytest.Subtests
+) -> None:
     """The settings on the page work, for Flit only by way of the sdist."""
     settings = example.read_text(encoding="utf-8")
     project = write_project(tmp_path / "project", settings)
 
     released = tmp_path / "released"
     uv = shutil.which("uv")
-    assert uv is not None
+    assert uv is not None, "this test builds with uv"
     # Without --wheel, uv builds an sdist, and then the wheel from that sdist.
     run([uv, "build", "--out-dir", released, project])
     [wheel] = released.glob("*.whl")
-    assert find_tests(wheel) == []
+    with subtests.test("wheel from an sdist"):
+        assert find_tests(wheel) == []
 
     direct = tmp_path / "direct"
     direct.mkdir()
-    assert bool(find_tests(build_wheel(project, direct))) is (example.stem == "flit")
+    tests = find_tests(build_wheel(project, direct))
+    with subtests.test("wheel without an sdist"):
+        if example.stem == "flit":
+            assert tests, "the page can leave out the exception for Flit"
+        else:
+            assert tests == []

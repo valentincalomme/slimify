@@ -20,6 +20,10 @@ ignore = [
     # These fixtures protect tests that don't know they need it
     "pytest-fixture-autouse",
 
+    # pytest fills these in by name, so nobody has to remember their order
+    "too-many-parameters",
+    "too-many-positional-parameters",
+
     # .gitignore says what the folders are for
     "undocumented-public-package",
 ]

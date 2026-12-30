@@ -37,8 +37,10 @@ def read(name: str) -> str:
 
 
 @pytest.mark.network
-def test_two_wheels(tmp_path: Path) -> None:
-    """The types are only in the wheel with the stubs, where type checkers look."""
+def test_types_are_in_a_wheel_of_their_own(
+    tmp_path: Path, subtests: pytest.Subtests
+) -> None:
+    """Only those who check types have to download them."""
     package, stubs = tmp_path / "src" / "shelf", tmp_path / "stubs"
     files = {
         tmp_path / "pyproject.toml": LIBRARY + read("library.toml"),
@@ -68,16 +70,18 @@ def test_two_wheels(tmp_path: Path) -> None:
     def installed(name: str) -> set[str]:
         return {path.name for path in (environment.site / name).glob("*.*")}
 
-    assert installed("shelf") == {"__init__.py", "loans.py"}
-    assert installed("shelf-stubs") == {"__init__.pyi", "loans.pyi"}
+    with subtests.test("the package has only code"):
+        assert installed("shelf") == {"__init__.py", "loans.py"}
+    with subtests.test("the stubs are where type checkers look"):
+        assert installed("shelf-stubs") == {"__init__.pyi", "loans.pyi"}
 
 
-def test_typing_dependency(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The example runs without typing_extensions."""
+def test_types_need_no_package_at_runtime(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The example uses typing_extensions, but runs without it."""
     monkeypatch.setitem(sys.modules, "typing_extensions", None)
     names: dict[str, object] = {}
     exec(read("isbn.txt"), names)
     is_isbn = names["is_isbn"]
-    assert callable(is_isbn)
-    assert is_isbn("978-0-14-143958-7")
-    assert not is_isbn(9780141439587)
+    assert callable(is_isbn), "the example defines another function"
+    assert is_isbn("978-0-14-143958-7"), "a text can be an ISBN"
+    assert not is_isbn(9780141439587), "a number is not an ISBN"
