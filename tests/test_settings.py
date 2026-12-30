@@ -19,144 +19,212 @@ def write(path: Path, text: str) -> Path:
     return path
 
 
-def test_defaults(tmp_path: Path) -> None:
-    """Without settings, only files are removed."""
-    settings = load_settings(directory=tmp_path, environ={})
-    assert settings == Settings((), (), (), (), None)
+class TestSources:
+    """Settings come from options, the environment or a file, in that order."""
 
+    def test_nothing_is_set_by_default(self, tmp_path: Path) -> None:
+        """Then only files are removed, and no code changes."""
+        settings = load_settings(directory=tmp_path, environ={})
+        assert settings == Settings(
+            comments=(), docstrings=(), keep=(), remove=(), max_size=None
+        )
 
-@pytest.mark.parametrize(
-    ("name", "header"),
-    [("slimify.toml", ""), (".slimify.toml", ""), ("pyproject.toml", "[tool.slimify]")],
-)
-def test_reads_every_key_from_a_file(tmp_path: Path, name: str, header: str) -> None:
-    """All files take the same keys."""
-    write(
-        tmp_path / name,
-        f'{header}\ncomments = ["todos", "# region*"]\ndocstrings = "private:all"\n'
-        'keep = ["a/*"]\n'
-        'remove = ["b", "c"]\nmax-size = "1.5 MB"\n',
+    @pytest.mark.parametrize(
+        ("name", "header"),
+        [
+            pytest.param("slimify.toml", "", id="slimify.toml"),
+            pytest.param(".slimify.toml", "", id=".slimify.toml"),
+            pytest.param("pyproject.toml", "[tool.slimify]", id="pyproject.toml"),
+        ],
     )
-    assert load_settings(directory=tmp_path, environ={}) == Settings(
-        comments=("todos", "# region*"),
-        docstrings=("private:all",),
-        keep=("a/*",),
-        remove=("b", "c"),
-        max_size=1_500_000,
+    def test_every_file_takes_the_same_keys(
+        self, tmp_path: Path, name: str, header: str
+    ) -> None:
+        """Only pyproject.toml needs a header, since other tools use it too."""
+        write(
+            tmp_path / name,
+            f"""
+            {header}
+            comments = ["todos", "# region*"]
+            docstrings = "private:all"
+            keep = ["a/*"]
+            remove = ["b", "c"]
+            max-size = "1.5 MB"
+            """,
+        )
+        assert load_settings(directory=tmp_path, environ={}) == Settings(
+            comments=("todos", "# region*"),
+            docstrings=("private:all",),
+            keep=("a/*",),
+            remove=("b", "c"),
+            max_size=1_500_000,
+        )
+
+    def test_environment_takes_lists_with_commas(self, tmp_path: Path) -> None:
+        """Each setting has a variable of its own."""
+        environ = {
+            "SLIMIFY_COMMENTS": "todos, # region*",
+            "SLIMIFY_DOCSTRINGS": "sections,init-modules:all",
+            "SLIMIFY_KEEP": "a/*, b",
+            "SLIMIFY_REMOVE": "c",
+            "SLIMIFY_MAX_SIZE": "500kB",
+        }
+        assert load_settings(directory=tmp_path, environ=environ) == Settings(
+            comments=("todos", "# region*"),
+            docstrings=("sections", "init-modules:all"),
+            keep=("a/*", "b"),
+            remove=("c",),
+            max_size=500_000,
+        )
+
+    def test_options_win_over_environment_over_file(self, tmp_path: Path) -> None:
+        """Each source only replaces what it sets."""
+        write(
+            tmp_path / "slimify.toml",
+            'comments = "todos"\ndocstrings = "all"\nkeep = ["a"]',
+        )
+        settings = load_settings(
+            {"comments": "all"},
+            directory=tmp_path,
+            environ={"SLIMIFY_COMMENTS": "directives", "SLIMIFY_DOCSTRINGS": "none"},
+        )
+        assert settings == Settings(comments=("all",), docstrings=(), keep=("a",))
+
+    def test_only_the_first_file_counts(
+        self, tmp_path: Path, subtests: pytest.Subtests
+    ) -> None:
+        """Files are not merged, so there is one place to look."""
+        write(tmp_path / "pyproject.toml", '[project]\nname = "x"\n')
+        with subtests.test("a pyproject.toml without settings for slimify"):
+            assert load_settings(directory=tmp_path, environ={}) == Settings()
+        write(tmp_path / "pyproject.toml", '[tool.slimify]\nkeep = ["a"]\n')
+        write(tmp_path / ".slimify.toml", 'comments = "all"\n')
+        with subtests.test("a file for slimify comes before pyproject.toml"):
+            settings = load_settings(directory=tmp_path, environ={})
+            assert settings == Settings(comments=("all",))
+
+    def test_config_replaces_the_search(
+        self, tmp_path: Path, subtests: pytest.Subtests
+    ) -> None:
+        """The file can have any name, but it has to exist."""
+        write(tmp_path / "slimify.toml", 'comments = "all"')
+        other = write(tmp_path / "other.toml", 'docstrings = "sections"')
+        with subtests.test("another name"):
+            settings = load_settings(config=other, directory=tmp_path, environ={})
+            assert settings == Settings(docstrings=("sections",))
+        with subtests.test("missing"), pytest.raises(FileNotFoundError):
+            load_settings(config=tmp_path / "missing.toml", environ={})
+
+
+class TestSizes:
+    """A limit is a number of bytes, or text with a unit."""
+
+    def test_numbers_are_bytes(self, tmp_path: Path) -> None:
+        """Zero is a limit too, and not the same as no limit."""
+        write(tmp_path / "slimify.toml", "max-size = 0\nmax-total-size = 2000")
+        settings = load_settings(directory=tmp_path, environ={})
+        assert settings == Settings(max_size=0, max_total_size=2000)
+
+    def test_refuses_a_negative_number(self, tmp_path: Path) -> None:
+        """No wheel would ever pass."""
+        write(tmp_path / "slimify.toml", "max-size = -1")
+        with pytest.raises(SettingsError, match="expected a size, not -1"):
+            load_settings(directory=tmp_path, environ={})
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            pytest.param("", id="empty"),
+            pytest.param("kB", id="no number"),
+            pytest.param("-1", id="negative"),
+            pytest.param("1 TB", id="unknown unit"),
+            pytest.param("1,5 MB", id="decimal comma"),
+        ],
     )
+    def test_refuses_other_text(self, text: str) -> None:
+        """Guessing could make a limit a thousand times too high."""
+        with pytest.raises(ValueError, match="is not a size"):
+            parse_size(text)
 
 
-def test_reads_every_key_from_the_environment(tmp_path: Path) -> None:
-    """Lists are separated by commas."""
-    environ = {
-        "SLIMIFY_COMMENTS": "todos, # region*",
-        "SLIMIFY_DOCSTRINGS": "sections,init-modules:all",
-        "SLIMIFY_KEEP": "a/*, b",
-        "SLIMIFY_REMOVE": "c",
-        "SLIMIFY_MAX_SIZE": "500kB",
-    }
-    assert load_settings(directory=tmp_path, environ=environ) == Settings(
-        comments=("todos", "# region*"),
-        docstrings=("sections", "init-modules:all"),
-        keep=("a/*", "b"),
-        remove=("c",),
-        max_size=500_000,
-    )
-
-
-def test_options_win_over_environment_over_file(tmp_path: Path) -> None:
-    """Each source only replaces what it sets."""
-    write(
-        tmp_path / "slimify.toml",
-        'comments = "todos"\ndocstrings = "all"\nkeep = ["a"]',
-    )
-    settings = load_settings(
-        {"comments": "all"},
-        directory=tmp_path,
-        environ={"SLIMIFY_COMMENTS": "directives", "SLIMIFY_DOCSTRINGS": "none"},
-    )
-    assert settings == Settings(comments=("all",), docstrings=(), keep=("a",))
-
-
-def test_uses_the_first_file_only(tmp_path: Path) -> None:
-    """Files are not merged, and one without settings for slimify does not count."""
-    write(tmp_path / "pyproject.toml", '[project]\nname = "x"\n')
-    assert load_settings(directory=tmp_path, environ={}) == Settings()
-    write(tmp_path / "pyproject.toml", '[tool.slimify]\nkeep = ["a"]\n')
-    write(tmp_path / ".slimify.toml", 'comments = "all"\n')
-    settings = load_settings(directory=tmp_path, environ={})
-    assert settings == Settings(comments=("all",))
-
-
-def test_config_replaces_the_search(tmp_path: Path) -> None:
-    """The file can have any name."""
-    write(tmp_path / "slimify.toml", 'comments = "all"')
-    other = write(tmp_path / "other.toml", 'docstrings = "sections"')
-    settings = load_settings(config=other, directory=tmp_path, environ={})
-    assert settings == Settings(docstrings=("sections",))
-    with pytest.raises(FileNotFoundError):
-        load_settings(config=tmp_path / "missing.toml", environ={})
-
-
-@pytest.mark.parametrize(
-    ("text", "message"),
-    [
-        ('coments = "all"', "unknown setting 'coments', use comments, docstrings"),
-        ('comments = ["todo"]', "comments: 'todo' is not one of all, directives"),
-        ('docstrings = "trim"', "docstrings: 'trim' is not one of all, details"),
-        ('docstrings = "hidden:all"', "'hidden' is not one of modules, classes"),
-        ('docstrings = "private"', "'private' is not one of all, details"),
-        ("comments = 1", "comments: expected a list of strings, not 1"),
-        ("max-size = []", "max-size: expected a size"),
-        ('keep = "a"', "keep: expected a list of strings, not 'a'"),
-        ("remove = [1]", "remove: expected a list"),
-        ('max-size = "big"', "'big' is not a size"),
-        ("max-size = true", "max-size: expected a size"),
-        ("comments = ", "slimify.toml: "),
-    ],
-)
-def test_explains_mistakes(tmp_path: Path, text: str, message: str) -> None:
+class TestMistakes:
     """A mistake never passes in silence, and the message says where it is."""
-    write(tmp_path / "slimify.toml", text)
-    with pytest.raises(SettingsError, match=r"slimify\.toml") as error:
-        load_settings(directory=tmp_path, environ={})
-    assert message in str(error.value)
 
+    @pytest.mark.parametrize(
+        ("text", "message"),
+        [
+            pytest.param(
+                'coments = "all"',
+                "unknown setting 'coments', use comments, docstrings",
+                id="unknown setting",
+            ),
+            pytest.param(
+                'comments = ["todo"]',
+                "comments: 'todo' is not one of all, directives",
+                id="unknown kind of comment",
+            ),
+            pytest.param(
+                'docstrings = "trim"',
+                "docstrings: 'trim' is not one of all, details",
+                id="unknown part of a docstring",
+            ),
+            pytest.param(
+                'docstrings = "hidden:all"',
+                "'hidden' is not one of modules, classes",
+                id="unknown scope",
+            ),
+            pytest.param(
+                'docstrings = "private"',
+                "'private' is not one of all, details",
+                id="scope without a part",
+            ),
+            pytest.param(
+                "comments = 1",
+                "comments: expected a list of strings, not 1",
+                id="number instead of a list",
+            ),
+            pytest.param(
+                'keep = "a"',
+                "keep: expected a list of strings, not 'a'",
+                id="text instead of a list",
+            ),
+            pytest.param(
+                "remove = [1]", "remove: expected a list", id="list of numbers"
+            ),
+            pytest.param(
+                "max-size = []", "max-size: expected a size", id="list as size"
+            ),
+            pytest.param('max-size = "big"', "'big' is not a size", id="word as size"),
+            pytest.param(
+                "max-size = true", "max-size: expected a size", id="true as size"
+            ),
+            pytest.param("comments = ", "slimify.toml: ", id="broken file"),
+        ],
+    )
+    def test_in_a_file(self, tmp_path: Path, text: str, message: str) -> None:
+        """The message names the file, the setting, and often what is possible."""
+        write(tmp_path / "slimify.toml", text)
+        with pytest.raises(SettingsError, match=r"slimify\.toml") as error:
+            load_settings(directory=tmp_path, environ={})
+        assert message in str(error.value)
 
-def test_explains_a_table_that_is_not_one(tmp_path: Path) -> None:
-    """Other tools have a single value in that place."""
-    write(tmp_path / "pyproject.toml", "[tool]\nslimify = true\n")
-    with pytest.raises(SettingsError, match=r"pyproject\.toml: tool\.slimify is not a"):
-        load_settings(directory=tmp_path, environ={})
+    def test_in_pyproject(self, tmp_path: Path) -> None:
+        """Other tools have a single value in that place."""
+        write(tmp_path / "pyproject.toml", "[tool]\nslimify = true\n")
+        with pytest.raises(
+            SettingsError, match=r"pyproject\.toml: tool\.slimify is not a"
+        ):
+            load_settings(directory=tmp_path, environ={})
 
+    def test_in_an_option(self) -> None:
+        """The message names the option."""
+        with pytest.raises(SettingsError, match=r"^--comments: 'x' is not one of"):
+            load_settings({"comments": "x"}, environ={})
 
-def test_explains_mistakes_in_options() -> None:
-    """The message names the option."""
-    with pytest.raises(SettingsError, match=r"^--comments: 'x' is not one of"):
-        load_settings({"comments": "x"}, environ={})
-
-
-def test_sizes_can_be_numbers(tmp_path: Path) -> None:
-    """Then they are in bytes, and they can't be negative."""
-    write(tmp_path / "slimify.toml", "max-size = 0\nmax-total-size = 2000")
-    settings = load_settings(directory=tmp_path, environ={})
-    assert settings == Settings(max_size=0, max_total_size=2000)
-    write(tmp_path / "slimify.toml", "max-size = -1")
-    with pytest.raises(SettingsError, match="expected a size, not -1"):
-        load_settings(directory=tmp_path, environ={})
-
-
-def test_explains_mistakes_in_the_environment(tmp_path: Path) -> None:
-    """The message names the variable."""
-    with pytest.raises(SettingsError, match="SLIMIFY_COMMENTS: 'x' is not one of"):
-        load_settings(directory=tmp_path, environ={"SLIMIFY_COMMENTS": "x"})
-
-
-@pytest.mark.parametrize("text", ["", "kB", "-1", "1 TB", "1,5 MB"])
-def test_rejects_sizes(text: str) -> None:
-    """Only decimal units are understood."""
-    with pytest.raises(ValueError, match="is not a size"):
-        parse_size(text)
+    def test_in_the_environment(self, tmp_path: Path) -> None:
+        """The message names the variable."""
+        with pytest.raises(SettingsError, match="SLIMIFY_COMMENTS: 'x' is not one of"):
+            load_settings(directory=tmp_path, environ={"SLIMIFY_COMMENTS": "x"})
 
 
 class TestOverrides:

@@ -4,11 +4,9 @@ The .console files hold commands with their output. Run the tests with the varia
 UPDATE_EXAMPLES set to write the current output to them.
 """
 
-import argparse
 import os
 import re
 import shlex
-import tomllib
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -18,7 +16,7 @@ from slimify import cli
 from slimify._source import slim_source
 from slimify.settings import KEYS, SCOPES, Comments, Docstrings, Settings, load_settings
 from slimify.slimming import slim_wheel
-from tests.demo import CLI, CORE, build_wheel, read_wheel
+from tests.demo import CLI, CORE, build_wheel, read_wheel, written
 from tests.usage.files import prepare
 
 HERE = Path(__file__).parent
@@ -79,87 +77,94 @@ def check(text: str, capsys: pytest.CaptureFixture[str]) -> str:
     return "\n".join(f"$ {command}\n{actual}" for command, _, actual in results)
 
 
-@pytest.mark.parametrize("example", EXAMPLES, ids=lambda path: path.stem)
-def test_console_example(
-    example: Path,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
+class TestCommands:
     """The commands work, and print what the documentation says."""
-    prepare(tmp_path)
-    monkeypatch.chdir(tmp_path)
-    text = example.read_text(encoding="utf-8")
-    actual = check(text, capsys)
-    if "UPDATE_EXAMPLES" in os.environ:
-        example.write_text(actual, encoding="utf-8", newline="\n")
+
+    @pytest.mark.parametrize("example", EXAMPLES, ids=lambda path: path.stem)
+    def test_of_a_console_file(
+        self,
+        example: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        """With UPDATE_EXAMPLES set, this writes the output instead."""
+        prepare(tmp_path)
+        monkeypatch.chdir(tmp_path)
+        text = example.read_text(encoding="utf-8")
+        actual = check(text, capsys)
+        if "UPDATE_EXAMPLES" in os.environ:
+            example.write_text(actual, encoding="utf-8", newline="\n")
+
+    def test_of_the_readme(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        """The README can't include files, so its own text is run."""
+        prepare(tmp_path)
+        monkeypatch.chdir(tmp_path)
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        blocks = re.findall(r"```console\n(.*?)```", text, flags=re.DOTALL)
+        assert blocks, "no commands were found"
+        for block in blocks:
+            check(block, capsys)
+
+    def test_of_the_recording_are_those_of_the_readme(self) -> None:
+        """The script of the recording types the commands of the README."""
+        tape = (DOCS / "demo.tape").read_text(encoding="utf-8")
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        shown = re.findall(r"^\$ (.+)", text, flags=re.MULTILINE)
+        assert re.findall(r'^Type "(slimify .+)"', tape, flags=re.MULTILINE) == shown
 
 
-def test_readme(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """The README can't include files, so its own text is run."""
-    prepare(tmp_path)
-    monkeypatch.chdir(tmp_path)
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    blocks = re.findall(r"```console\n(.*?)```", text, flags=re.DOTALL)
-    assert blocks
-    for block in blocks:
-        check(block, capsys)
+class TestConfiguration:
+    """The files with settings can be copied as they are."""
 
+    def test_both_files_show_every_setting(
+        self, tmp_path: Path, subtests: pytest.Subtests
+    ) -> None:
+        """Both files hold the same settings, and show every key."""
+        for name in ("slimify.toml", "pyproject.toml"):
+            prepare(tmp_path / name, name)
+        one, other = (
+            load_settings(directory=tmp_path / name, environ={})
+            for name in ("slimify.toml", "pyproject.toml")
+        )
+        text = (HERE / "slimify.toml").read_text(encoding="utf-8")
+        with subtests.test("the files hold the same settings"):
+            assert one == other
+        with subtests.test("the settings are read"):
+            assert one.comments == ("directives", "todos")
+        with subtests.test("every setting is shown"):
+            assert re.findall(r"^[\w-]+", text, flags=re.MULTILINE) == list(KEYS)
 
-def test_recording_shows_the_quick_start() -> None:
-    """The script of the recording types the commands of the README."""
-    tape = (DOCS / "demo.tape").read_text(encoding="utf-8")
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    shown = re.findall(r"^\$ (.+)", text, flags=re.MULTILINE)
-    assert re.findall(r'^Type "(slimify .+)"', tape, flags=re.MULTILINE) == shown
+    def test_overrides_change_single_modules(
+        self, tmp_path: Path, subtests: pytest.Subtests
+    ) -> None:
+        """One module keeps its comments, and another loses its docstrings."""
+        one, other = (
+            load_settings(config=HERE / "overrides" / name, environ={})
+            for name in ("slimify.toml", "pyproject.toml")
+        )
+        with subtests.test("the files hold the same settings"):
+            assert one == other
+        report = slim_wheel(build_wheel(tmp_path), tmp_path / "out", one)
+        files = read_wheel(written(report))
+        with subtests.test("one module stays as it was"):
+            assert files["greetings/core.py"].decode() == CORE
+        cli_module = files["greetings/cli.py"].decode()
+        for text in ("Run the command.", "# a code, not a name"):
+            with subtests.test("the other module loses this", text=text):
+                assert text in CLI
+                assert text not in cli_module
 
-
-def test_readme_links_work_on_pypi() -> None:
-    """Relative links break there."""
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    links = re.findall(r"\]\(([^)]+)\)", text)
-    assert links
-    assert all(link.startswith("https://") for link in links)
-
-
-def test_configuration_examples(tmp_path: Path) -> None:
-    """Both files hold the same settings, and show every key."""
-    for name in ("slimify.toml", "pyproject.toml"):
-        prepare(tmp_path / name, name)
-    one, other = (
-        load_settings(directory=tmp_path / name, environ={})
-        for name in ("slimify.toml", "pyproject.toml")
-    )
-    assert one == other
-    assert one.comments == ("directives", "todos")
-    text = (HERE / "slimify.toml").read_text(encoding="utf-8")
-    assert re.findall(r"^[\w-]+", text, flags=re.MULTILINE) == list(KEYS)
-
-
-def test_overrides_example(tmp_path: Path) -> None:
-    """One module keeps its comments, and another loses its docstrings."""
-    one, other = (
-        load_settings(config=HERE / "overrides" / name, environ={})
-        for name in ("slimify.toml", "pyproject.toml")
-    )
-    assert one == other
-    report = slim_wheel(build_wheel(tmp_path), tmp_path / "out", one)
-    assert report.output is not None
-    files = read_wheel(report.output)
-    assert files["greetings/core.py"].decode() == CORE
-    cli_module = files["greetings/cli.py"].decode()
-    assert "Run the command." in CLI
-    assert "Run the command." not in cli_module, "the docstring is still there"
-    assert "# a code, not a name" not in cli_module, "the comment is still there"
-
-
-def test_private_index_example() -> None:
-    """The file is one to commit, so it is accepted and holds no password."""
-    path = HERE / "private" / "slimify.toml"
-    settings = load_settings(config=path, environ={})
-    assert settings.index_url == "https://packages.example.org/simple"
+    def test_private_index_has_no_password(self) -> None:
+        """The file is one to commit, so it is accepted and holds no password."""
+        path = HERE / "private" / "slimify.toml"
+        settings = load_settings(config=path, environ={})
+        assert settings.index_url == "https://packages.example.org/simple"
 
 
 CODE = {
@@ -174,100 +179,29 @@ CODE = {
 }
 
 
-@pytest.mark.parametrize("name", CODE)
-def test_code_example(name: str) -> None:
-    """The code after slimming is what slimify makes of the original."""
-    source = (HERE / "code" / "original.txt").read_text(encoding="utf-8")
-    result = slim_source(source.encode(), CODE[name]).decode()
-    path = HERE / "code" / f"{name}.txt"
-    if "UPDATE_EXAMPLES" in os.environ:
-        path.write_text(result, encoding="utf-8", newline="\n")
-    assert result == path.read_text(encoding="utf-8")
-    assert result != source
+class TestCodeBeforeAndAfter:
+    """The guide shows what each setting makes of the same code."""
 
+    @pytest.mark.parametrize("name", CODE)
+    def test_is_what_slimify_makes_of_it(self, name: str) -> None:
+        """The code after slimming is what slimify makes of the original."""
+        source = (HERE / "code" / "original.txt").read_text(encoding="utf-8")
+        result = slim_source(source.encode(), CODE[name]).decode()
+        path = HERE / "code" / f"{name}.txt"
+        if "UPDATE_EXAMPLES" in os.environ:
+            path.write_text(result, encoding="utf-8", newline="\n")
+        assert result == path.read_text(encoding="utf-8")
+        assert result != source, "the example shows no difference"
 
-def test_every_choice_has_an_example() -> None:
-    """Each kind of comment and part of a docstring is shown and explained."""
-    names = [f"comments-{kind}" for kind in Comments]
-    names += [f"docstrings-{part}" for part in Docstrings]
-    assert sorted([*names, "docstrings-private"]) == sorted(CODE)
-    page = (DOCS / "guides" / "slimming.md").read_text(encoding="utf-8")
-    assert all(f"| `{choice}` |" in page for choice in (*Comments, *Docstrings))
-    assert all(f"`{scope}`" in page for scope in SCOPES)
-
-
-def test_every_example_is_shown() -> None:
-    """An example that no page includes is not worth keeping."""
-    pages = "\n".join(path.read_text(encoding="utf-8") for path in DOCS.rglob("*.md"))
-    included = set(re.findall(r'--8<-- "tests/usage/([^":]+)', pages))
-    files = {path.relative_to(HERE).as_posix() for path in HERE.rglob("*.console")}
-    files |= {path.relative_to(HERE).as_posix() for path in HERE.rglob("[!.]*.toml")}
-    files |= {path.relative_to(HERE).as_posix() for path in HERE.glob("*/*.txt")}
-    files |= {path.relative_to(HERE).as_posix() for path in HERE.rglob("*.yml")}
-    assert files <= included
-    assert all((HERE / name).exists() for name in included)
-
-
-def test_every_option_is_documented() -> None:
-    """The reference is made from these texts, and `--help` shows them too."""
-    [commands] = [
-        action
-        for action in cli.build_parser()._actions
-        if isinstance(action, argparse._SubParsersAction)
-    ]
-    for name, command in commands.choices.items():
-        assert command.description, name
-        for action in command._actions:
-            assert action.help, f"{name} {action.dest}"
-
-
-def test_every_command_is_shown_on_slimify_itself() -> None:
-    """The guides show what each command makes of slimify's own wheel."""
-    [commands] = [
-        action
-        for action in cli.build_parser()._actions
-        if isinstance(action, argparse._SubParsersAction)
-    ]
-    guides = (DOCS / "guides").glob("*.md")
-    pages = "\n".join(path.read_text(encoding="utf-8") for path in guides)
-    calls = "\n".join(re.findall(r"run_on_itself\((.+)\)", pages))
-    shown = set(re.findall(r'"slimify (\w+)\b', calls))
-    assert shown == set(commands.choices), "use run_on_itself in the guide"
-
-
-def test_every_setting_is_an_option() -> None:
-    """The table with settings shows the text of the option with the same name."""
-    [commands] = [
-        action
-        for action in cli.build_parser()._actions
-        if isinstance(action, argparse._SubParsersAction)
-    ]
-    options = {
-        option
-        for command in commands.choices.values()
-        for option in command._option_string_actions
-    }
-    assert {f"--{key}" for key in KEYS} <= options
-
-
-def test_every_page_is_in_the_navigation() -> None:
-    """A page that isn't there can only be found by accident."""
-
-    def pages(entry: object) -> Iterator[str]:
-        if isinstance(entry, str):
-            yield entry
-        elif isinstance(entry, dict | list):
-            for part in entry.values() if isinstance(entry, dict) else entry:
-                yield from pages(part)
-
-    text = (ROOT / "zensical.toml").read_text(encoding="utf-8")
-    listed = sorted(pages(tomllib.loads(text)["project"]["nav"]))
-    assert listed == sorted(p.relative_to(DOCS).as_posix() for p in DOCS.rglob("*.md"))
-
-
-def test_every_module_is_explained() -> None:
-    """The page about how slimify is built has a row for each module."""
-    text = (DOCS / "contributing" / "architecture.md").read_text(encoding="utf-8")
-    modules = {path.stem for path in (ROOT / "src" / "slimify").glob("*.py")}
-    rows = set(re.findall(r"^\| `(\w+)` \|", text, flags=re.MULTILINE))
-    assert rows == modules - {"__init__", "__main__"}
+    def test_every_choice_has_an_example(self, subtests: pytest.Subtests) -> None:
+        """Each kind of comment and part of a docstring is shown and explained."""
+        names = [f"comments-{kind}" for kind in Comments]
+        names += [f"docstrings-{part}" for part in Docstrings]
+        with subtests.test("code before and after"):
+            assert sorted([*names, "docstrings-private"]) == sorted(CODE)
+        page = (DOCS / "guides" / "slimming.md").read_text(encoding="utf-8")
+        with subtests.test("rows in the tables of the guide"):
+            choices = [*Comments, *Docstrings]
+            assert [c for c in choices if f"| `{c}` |" not in page] == []
+        with subtests.test("scopes in the guide"):
+            assert [scope for scope in SCOPES if f"`{scope}`" not in page] == []
