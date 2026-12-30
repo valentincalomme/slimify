@@ -17,6 +17,9 @@ ignore = [
     # These fixtures protect tests that don't know they need it
     "pytest-fixture-autouse",
 
+    # Classes group the tests of one subject, also those that share nothing else
+    "unused-self",
+
     # .gitignore says what the folders are for
     "undocumented-public-package",
 ]

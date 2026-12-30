@@ -32,6 +32,10 @@ Each guide answers one question. If slimify is new to you, [get started](../star
 
     Stop wheels that are too large, with a GitHub Action or a hook.
 
+- **[Use a private index](private-index.md)**
+
+    Look up packages that are not on PyPI, and keep the password safe.
+
 - **[Make a badge](badge.md)**
 
     Show in your README how much you saved.

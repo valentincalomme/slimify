@@ -177,7 +177,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="show how much is downloaded along with each wheel, and because of which "
         "dependency; asks pip what it would install here",
     )
-    _add_extras(inspect)
+    _add_lookup_options(inspect)
 
     slim = commands.add_parser(
         "slim",
@@ -231,7 +231,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="NAMES",
         help="don't count these for the total, nor what only they need",
     )
-    _add_extras(check)
+    _add_lookup_options(check)
 
     verify = commands.add_parser(
         "verify",
@@ -308,11 +308,17 @@ def _add_wheels(parser: argparse.ArgumentParser) -> None:
     )
 
 
-def _add_extras(parser: argparse.ArgumentParser) -> None:
+def _add_lookup_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--extras",
         metavar="NAMES",
         help="count the dependencies of these extras too, separated by commas",
+    )
+    parser.add_argument(
+        "--index-url",
+        metavar="URL",
+        help="look up packages in this index, instead of the one that pip is set up "
+        "for; the address can hold a password in the environment, but not in a file",
     )
 
 
@@ -331,13 +337,15 @@ def _add_output_options(
 
 def _inspect(options: argparse.Namespace, settings: Settings) -> int:
     extras = _read_extras(options, "--dependencies", needed=options.dependencies)
-    with _find_wheels(options) as wheels:
+    with _find_wheels(options, settings) as wheels:
         reports, code = _for_each_wheel(
             wheels,
             lambda wheel: (
                 inspect_wheel(wheel, settings),
                 measure_wheel(wheel, settings),
-                measure_dependencies(wheel, extras) if options.dependencies else None,
+                measure_dependencies(wheel, extras, index_url=settings.index_url)
+                if options.dependencies
+                else None,
             ),
         )
     if options.json:
@@ -358,7 +366,9 @@ def _read_extras(options: argparse.Namespace, other: str, *, needed: bool) -> li
 
 
 @contextmanager
-def _find_wheels(options: argparse.Namespace) -> Generator[list[str]]:
+def _find_wheels(
+    options: argparse.Namespace, settings: Settings
+) -> Generator[list[str]]:
     """Return the wheels that were given, or make one that is removed afterwards."""
     package = getattr(options, "package", None)
     if [bool(options.wheels), options.build, package is not None].count(True) != 1:
@@ -371,7 +381,8 @@ def _find_wheels(options: argparse.Namespace) -> Generator[list[str]]:
         return
     with TemporaryDirectory(prefix="slimify-") as directory:
         if package is not None:
-            yield [str(download_wheel(package, Path(directory)))]
+            index_url = settings.index_url
+            yield [str(download_wheel(package, Path(directory), index_url=index_url))]
             return
         yield [str(build_wheel(Path.cwd(), Path(directory)))]
 
@@ -400,7 +411,7 @@ def _slim(options: argparse.Namespace, settings: Settings) -> int:
 def _check(options: argparse.Namespace, settings: Settings) -> int:
     has_total = settings.max_total_size is not None
     extras = _read_extras(options, "--max-total-size", needed=has_total)
-    with _find_wheels(options) as wheels:
+    with _find_wheels(options, settings) as wheels:
         results, code = _for_each_wheel(
             wheels, lambda wheel: _check_wheel(wheel, settings, extras)
         )
@@ -425,7 +436,9 @@ def _check_wheel(
     if settings.max_total_size is not None:
         included = settings.include_dependencies
         excluded = settings.exclude_dependencies
-        dependencies = measure_dependencies(wheel, extras, included, excluded)
+        dependencies = measure_dependencies(
+            wheel, extras, included, excluded, index_url=settings.index_url
+        )
         total = report.size + dependencies.counted_size
         some = len(dependencies.counted) < len(dependencies.packages)
         which = "the dependencies that count" if some else "dependencies"
