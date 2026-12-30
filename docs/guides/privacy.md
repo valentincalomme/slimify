@@ -1,3 +1,7 @@
+---
+render_macros: true
+---
+
 # Keep internal notes private
 
 A wheel shares more than your program. Anyone who can download it can open it, because a wheel is a zip file. If you develop in private and publish on PyPI, or send a wheel to customers, outsiders can read everything in it.
@@ -62,6 +66,10 @@ It is easy to forget a setting, and then the notes are published. `--forbid-comm
 ```console
 --8<-- "tests/usage/forbid_comments.console"
 ```
+
+Slimify's own wheel holds comments too. Its repository is public, so that is fine here:
+
+{{ run_on_itself("slimify check dist/*.whl --forbid-comments all") }}
 
 It takes the same kinds as [`--comments`](slimming.md#comments), so `todos` only refuses those. It also looks at what slimming leaves alone:
 

@@ -1,3 +1,7 @@
+---
+render_macros: true
+---
+
 # Compare two wheels
 
 `slimify verify` imports every module of both wheels, and exits with 1 if a module stops working or loses a name.
@@ -5,6 +9,14 @@
 ```console
 --8<-- "tests/usage/verify.console"
 ```
+
+## On slimify itself
+
+Slimify's own wheel, without its comments and docstrings, against the original:
+
+{{ run_on_itself("slimify slim dist/*.whl -o slimmed --comments all --docstrings all", "slimify verify dist/*.whl slimmed/*.whl") }}
+
+## What it needs
 
 This runs the code of the package, so its dependencies have to be installed in the same environment as slimify. Modules that can't be imported from the first wheel either are listed, and don't count.
 

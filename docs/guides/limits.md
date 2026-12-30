@@ -1,3 +1,7 @@
+---
+render_macros: true
+---
+
 # Limit the size
 
 Packages grow a little with every change, and nobody notices. Set a limit, and let your tools tell you when a wheel goes over it.
@@ -16,6 +20,10 @@ max-size = "500kB"
 ```console
 --8<-- "tests/usage/check.console"
 ```
+
+This is slimify's own wheel, with a limit that is far too low:
+
+{{ run_on_itself("slimify check dist/*.whl --max-size 10kB") }}
 
 ## Limit the total with dependencies
 

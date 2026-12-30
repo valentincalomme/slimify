@@ -129,12 +129,16 @@ test-upcoming *args:
 [group("test")]
 test-all: (test-on "3.11") (test-on "3.12") (test-on "3.13") (test-on "3.14") (test-on "3.15") test-lowest test-highest
 
+# Build the wheel of slimify, because the documentation shows what slimify makes of it
+[private]
+docs-wheel:
+    uv build --wheel --clear
+
 # Build the documentation
 [group("docs")]
-docs:
+docs: docs-wheel
     uv run zensical build --clean --strict
     @# The badge in the README reads site/badge.json, which is published with the documentation.
-    uv build --wheel --clear
     uv run slimify badge dist/*.whl --format json -o site/badge.json
 
 # Find dead links in the documentation, the README and the code, on the internet too
@@ -144,7 +148,7 @@ links: docs
 
 # Show the documentation while you work on it
 [group("docs")]
-serve-docs:
+serve-docs: docs-wheel
     uv run zensical serve
 
 # Record the terminal for the README and the documentation. Needs mise, which gets the rest.

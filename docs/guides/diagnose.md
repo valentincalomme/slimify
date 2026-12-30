@@ -1,3 +1,7 @@
+---
+render_macros: true
+---
+
 # Find what a package needs
 
 Most packages work without their docstrings, but often a few of them are used while the code runs. `slimify diagnose` finds exactly those, and shows which line needs them. You can then remove all the others, or change that line so that these can go too.
@@ -9,6 +13,10 @@ Most packages work without their docstrings, but often a few of them are used wh
 It takes the same settings as [`slimify slim`](slimming.md), and tries everything that those would remove: unnecessary files, comments and docstrings. The original wheel is not changed.
 
 For example, NumPy 2.6.0 can't be imported without docstrings. Diagnosing it takes about a minute, and shows that only 3 of 1,634 docstrings are needed, all by one `assert` in `numpy/ma/core.py`.
+
+## On slimify itself
+
+{{ run_on_itself("slimify diagnose dist/*.whl --comments all --docstrings all") }}
 
 ## Run your tests too
 

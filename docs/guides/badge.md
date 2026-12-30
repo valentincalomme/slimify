@@ -1,3 +1,7 @@
+---
+render_macros: true
+---
+
 # Make a badge
 
 `slimify badge` prints a badge to paste in your README:
@@ -23,3 +27,9 @@ https://img.shields.io/endpoint?url=https://example.com/badge.json
 ```
 
 Slimify's own README has such a badge. The [recipe that builds this documentation](https://github.com/valentincalomme/slimify/blob/main/justfile) also builds the wheel and writes `badge.json`.
+
+## On slimify itself
+
+This is the badge for slimify's own wheel, if it left out comments and docstrings:
+
+{{ run_on_itself("slimify badge dist/*.whl --comments all --docstrings all") }}

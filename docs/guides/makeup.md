@@ -1,3 +1,7 @@
+---
+render_macros: true
+---
+
 # See what a wheel is made of
 
 `slimify inspect` shows what takes the space in a wheel, and which files it could do without. The wheel is not changed.
@@ -17,6 +21,10 @@ Add `--build` instead of a wheel to build the project in the current directory a
 - "Unnecessary" marks files that `slimify slim` removes. [Slim a wheel](slimming.md#unnecessary-files) explains how it finds them.
 
 Comments and docstrings count in full here, licences included. What `slimify slim` can save is a little less, because it keeps some of them.
+
+### On slimify itself
+
+{{ run_on_itself("slimify inspect dist/*.whl") }}
 
 ## Count the dependencies too
 

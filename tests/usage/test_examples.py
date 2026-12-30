@@ -202,6 +202,20 @@ def test_every_option_is_documented() -> None:
             assert action.help, f"{name} {action.dest}"
 
 
+def test_every_command_is_shown_on_slimify_itself() -> None:
+    """The guides show what each command makes of slimify's own wheel."""
+    [commands] = [
+        action
+        for action in cli.build_parser()._actions
+        if isinstance(action, argparse._SubParsersAction)
+    ]
+    guides = (DOCS / "guides").glob("*.md")
+    pages = "\n".join(path.read_text(encoding="utf-8") for path in guides)
+    calls = "\n".join(re.findall(r"run_on_itself\((.+)\)", pages))
+    shown = set(re.findall(r'"slimify (\w+) ', calls))
+    assert shown == set(commands.choices), "use run_on_itself in the guide"
+
+
 def test_every_setting_is_an_option() -> None:
     """The table with settings shows the text of the option with the same name."""
     [commands] = [
