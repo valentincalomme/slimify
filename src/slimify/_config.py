@@ -63,7 +63,12 @@ def hide_address(address: str) -> str:
     >>> hide_address("https://me:secret@example.org/token/simple")
     'https://example.org/****'
     """
-    parts = urllib.parse.urlsplit(address)
+    try:
+        parts = urllib.parse.urlsplit(address)
+    except ValueError:
+        # Python 3.16 refuses more of these than older versions. The error is not shown,
+        # because it can hold a part of the password.
+        return f"https://{HIDDEN}/{HIDDEN}"
     server = parts.netloc.rpartition("@")[2]
     if address.count("@") > 1 or address.count("@") != parts.netloc.count("@"):
         server = HIDDEN
