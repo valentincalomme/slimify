@@ -48,6 +48,6 @@ Each setting is also an option with the same name, and this is what the option d
 {% for key, variable, help in settings -%}
 | `{{ key }}` | `{{ variable }}` | {{ help }} |
 {% endfor %}
-[Slim a wheel](../guides/slimming.md) explains the first four, [Limit the size](../guides/limits.md) those about size and dependencies, and [Keep internal notes private](../guides/privacy.md#let-slimify-guard-it) the last one.
+[Slim a wheel](../guides/slimming.md) explains the first four, [Limit the size](../guides/limits.md) those about size and dependencies, [Keep internal notes private](../guides/privacy.md#let-slimify-guard-it) `forbid-comments`, and [Use a private index](../guides/private-index.md) the last one.
 
 A list replaces the list from a lower place, it does not add to it. Use `none` to empty one, as in `--comments none`. In a file, a list with one value can also be written as text, as in `comments = "all"`.

@@ -40,6 +40,7 @@ class TestPasswordsStayHidden:
             pytest.param(
                 "git+ssh://me:secret@host/x", "git+ssh://****@host/x", id="git"
             ),
+            pytest.param("'me:secret@host/x'", "'****@host/x'", id="no scheme"),
             pytest.param(
                 "'https://host/a.whl?sig=secret#sha256=1'",
                 "'https://host/a.whl?****#sha256=1'",

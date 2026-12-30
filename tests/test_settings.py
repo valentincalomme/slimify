@@ -156,3 +156,48 @@ def test_rejects_sizes(text: str) -> None:
     """Only decimal units are understood."""
     with pytest.raises(ValueError, match="is not a size"):
         parse_size(text)
+
+
+class TestIndexUrl:
+    """The address of a private index can hold a password, so it gets special care."""
+
+    ADDRESS = "https://ann:s3cret@example.org/simple"
+
+    def test_comes_from_a_file_without_a_password(self, tmp_path: Path) -> None:
+        """A user name is fine, since pip needs it to find the password."""
+        address = "https://ann@example.org/simple"
+        write(tmp_path / ".slimify.toml", f'index-url = "{address}"')
+        assert load_settings(directory=tmp_path, environ={}).index_url == address
+
+    def test_environment_adds_the_password(self, tmp_path: Path) -> None:
+        """The file has the address for everyone, and CI has one with the password."""
+        write(tmp_path / ".slimify.toml", 'index-url = "https://example.org/simple"')
+        environ = {"SLIMIFY_INDEX_URL": self.ADDRESS}
+        settings = load_settings(directory=tmp_path, environ=environ)
+        assert settings.index_url == self.ADDRESS
+
+    def test_refuses_a_password_in_a_file(self, tmp_path: Path) -> None:
+        """The file is usually committed. The message says where the password can go."""
+        write(tmp_path / ".slimify.toml", f'index-url = "{self.ADDRESS}"')
+        with pytest.raises(SettingsError, match="set SLIMIFY_INDEX_URL to") as error:
+            load_settings(directory=tmp_path, environ={})
+        assert "s3cret" not in str(error.value), "the message shows the password"
+
+    def test_is_not_shown_with_the_other_settings(self) -> None:
+        """Settings end up in logs and tracebacks."""
+        assert "s3cret" not in repr(Settings(index_url=self.ADDRESS))
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            pytest.param("ann:s3cret@example.org/simple", id="no-scheme"),
+            pytest.param("ftp://ann:s3cret@example.org", id="unknown-scheme"),
+            pytest.param("https://ann:s3cret@[example", id="broken-address"),
+            pytest.param(["https://ann:s3cret@example.org"], id="list"),
+        ],
+    )
+    def test_refuses_what_is_not_an_address(self, value: object) -> None:
+        """The value is not in the message, since it can hold a password."""
+        with pytest.raises(SettingsError, match="--index-url: expected an") as error:
+            load_settings({"index-url": value}, environ={})
+        assert "s3cret" not in str(error.value), "the message shows the password"

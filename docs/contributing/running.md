@@ -34,10 +34,12 @@ Two things to know before you change this:
 `measure_dependencies` asks pip what it would install in an empty environment, with `pip install --dry-run --report`. This has a few advantages over working it out ourselves:
 
 - pip knows the rules for versions, extras and systems.
-- It uses the index that the user has set up, also a private one.
+- It uses the index that the user has set up, also a private one, and finds the password for it.
 - Nothing is installed, and `--only-binary=:all:` makes sure that no package is built. Building would run its code.
 
 The answer lists what gets installed, but not how large it is. Slimify asks the index for the size of each file with a `HEAD` request, which downloads nothing.
+
+A private index often refuses that request, because it has no password. pip removes the password from its report, and it can come from places that only pip knows, such as a keyring. So slimify lets `pip download` fetch the files that it has no size for, and measures those. `index-url` goes to pip in an environment variable, because everyone on a computer can see the arguments of a program.
 
 The rest is a graph, with a package and one of its extras in each node. "Brings in" is everything that can be reached from a dependency. "Saves if dropped" is what can't be reached any more without it.
 

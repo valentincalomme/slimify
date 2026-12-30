@@ -11,7 +11,11 @@ _LOG = logging.getLogger(__name__)
 HIDDEN = "****"
 # A password can hold any of these characters if someone forgot to encode it, so this
 # hides too much rather than too little.
-USER = re.compile(r"(?<=://)(?:[^\s/@]*:\S*|[^\s/]*)@")
+USER = re.compile(
+    r"(?<=://)(?:[^\s/@]*:\S*|[^\s/]*)@"
+    # The same for an address where someone forgot https://. The limits keep this fast.
+    r"|\b[^\s/:@'\"]{1,100}:[^\s/@'\"][^\s@'\"]{0,2000}@"
+)
 QUERY = re.compile(r"(://[^\s?#'\"<>]*\?)[^\s#'\"<>]+")
 
 
