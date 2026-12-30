@@ -212,7 +212,7 @@ def test_every_command_is_shown_on_slimify_itself() -> None:
     guides = (DOCS / "guides").glob("*.md")
     pages = "\n".join(path.read_text(encoding="utf-8") for path in guides)
     calls = "\n".join(re.findall(r"run_on_itself\((.+)\)", pages))
-    shown = set(re.findall(r'"slimify (\w+) ', calls))
+    shown = set(re.findall(r'"slimify (\w+)\b', calls))
     assert shown == set(commands.choices), "use run_on_itself in the guide"
 
 
