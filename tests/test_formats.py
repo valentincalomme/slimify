@@ -22,6 +22,7 @@ SCRIPT = Path(formats.__file__)
     ],
 )
 def test_headline_is_accepted(headline: str) -> None:
+    """Titles in the format, and the ones that git writes."""
     assert formats.check_headline(headline) == []
 
 
@@ -42,10 +43,12 @@ def test_headline_is_accepted(headline: str) -> None:
     ],
 )
 def test_headline_is_refused(headline: str) -> None:
+    """One thing is wrong with each of these."""
     assert formats.check_headline(headline)
 
 
 def test_second_line_of_a_message_is_empty() -> None:
+    """Git reads everything before the first empty line as the title."""
     assert formats.check_message("feat: add limits\n\nWheels grow unnoticed.\n") == []
     assert formats.check_message("feat: add limits\nWheels grow unnoticed.\n") == [
         "leave the second line empty"
@@ -63,6 +66,7 @@ def test_second_line_of_a_message_is_empty() -> None:
     ],
 )
 def test_change_is_accepted(name: str, text: str) -> None:
+    """The name and the text follow the rules for each kind of change."""
     assert formats.check_change(name, text) == []
 
 
@@ -82,6 +86,7 @@ def test_change_is_accepted(name: str, text: str) -> None:
     ],
 )
 def test_change_is_refused(name: str, text: str, problem: str) -> None:
+    """A mistake gives one message, which says what to do."""
     problems = formats.check_change(name, text)
     assert len(problems) == 1
     assert problem in problems[0]
@@ -110,7 +115,8 @@ def run(
         ("feat: add a badge\n# Please enter the commit message\n", 0),
         (
             (
-                "feat: add a badge\n# ------------------------ >8 ------------------------\n"
+                "feat: add a badge\n"
+                "# ------------------------ >8 ------------------------\n"
                 "diff --git a/a b/a\n"
             ),
             0,
@@ -122,6 +128,7 @@ def run(
     ],
 )
 def test_hook_reads_the_message_of_git(tmp_path: Path, message: str, code: int) -> None:
+    """What git adds is not part of the message, and its own messages are fine."""
     file = tmp_path / "COMMIT_EDITMSG"
     file.write_text(message, encoding="utf-8")
     assert run("message", str(file), cwd=tmp_path).returncode == code
@@ -137,6 +144,7 @@ def repository(tmp_path: Path) -> Path:
 
 
 def git(repository: Path, *args: str) -> None:
+    """Run git with a name and an address, which commits need."""
     options = ("user.name=Test", "user.email=test@example.com", "commit.gpgsign=false")
     settings = [part for option in options for part in ("-c", option)]
     subprocess.run(
@@ -145,10 +153,12 @@ def git(repository: Path, *args: str) -> None:
 
 
 def commit(repository: Path, message: str) -> None:
+    """Make a commit without any files."""
     git(repository, "commit", "--allow-empty", f"--message={message}")
 
 
 def test_branch_is_checked_without_its_base_and_merges(repository: Path) -> None:
+    """Only new messages have to follow the format."""
     commit(repository, "feat: add a badge\n\nMaintainers can show it.")
     git(repository, "switch", "base")
     commit(repository, "Another old message")
@@ -159,6 +169,7 @@ def test_branch_is_checked_without_its_base_and_merges(repository: Path) -> None
 
 
 def test_branch_reports_every_problem(repository: Path) -> None:
+    """The title and the commits are all in one report."""
     commit(repository, "Add a badge")
     commit(repository, "feat: add a badge")
     commit(repository, "fixup! feat: add a badge")
@@ -171,9 +182,11 @@ def test_branch_reports_every_problem(repository: Path) -> None:
 
 
 def test_an_empty_title_is_refused(repository: Path) -> None:
+    """An empty title is not the same as no title."""
     assert run("branch", "base", cwd=repository, title="").returncode == 1
 
 
 def test_changes_of_this_repository_have_the_format(tmp_path: Path) -> None:
+    """It finds the entries from any directory."""
     result = run("changes", cwd=tmp_path)
     assert (result.returncode, result.stderr) == (0, "")

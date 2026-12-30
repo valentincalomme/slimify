@@ -266,6 +266,8 @@ def _update_record(
             continue
         if (data := changed.get(row[0])) is not None:
             digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest())
-            row = [row[0], f"sha256={digest.decode().rstrip('=')}", str(len(data))]
-        writer.writerow(row)
+            checksum = f"sha256={digest.decode().rstrip('=')}"
+            writer.writerow([row[0], checksum, str(len(data))])
+        else:
+            writer.writerow(row)
     return output.getvalue().encode()

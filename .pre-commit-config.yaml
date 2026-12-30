@@ -48,7 +48,7 @@ repos:
         name: lint
         entry: just lint
         language: system
-        files: (\.py|^justfile|^pyproject\.toml|^changes/.+)$
+        files: (\.py|^justfile|^pyproject\.toml|\.ruff\.toml|^changes/.+)$
         pass_filenames: false
 
       - id: typecheck

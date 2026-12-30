@@ -34,7 +34,8 @@ def index(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return tmp_path / "index"
 
 
-def test_no_dependencies(tmp_path: Path, index: Path) -> None:
+@pytest.mark.usefixtures("index")
+def test_no_dependencies(tmp_path: Path) -> None:
     """The wheel itself is not one of them."""
     result = measure_dependencies(build_package(tmp_path, "app", 10))
     assert (result.packages, result.direct, result.size) == ((), (), 0)
@@ -101,7 +102,8 @@ def test_extras_and_conditions(tmp_path: Path, index: Path) -> None:
     assert {d.package.name for d in more.direct} == {"web", "tool"}
 
 
-def test_errors(tmp_path: Path, index: Path) -> None:
+@pytest.mark.usefixtures("index")
+def test_errors(tmp_path: Path) -> None:
     """What goes wrong is said in one sentence, with what pip says about it."""
     app = build_package(tmp_path, "app", 10, ["missing"])
     with pytest.raises(DependencyError, match=r"(?s)pip can.t find .*missing"):
@@ -217,6 +219,8 @@ def server() -> Iterator[str]:
             self.send_header("Content-Length", "1234")
             self.end_headers()
 
+        # The base class chose the name.
+        # ruff: ignore[builtin-parameter-shadowing]
         def log_message(self, format: str, *args: object) -> None:
             """Stay quiet."""
 

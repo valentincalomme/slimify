@@ -1078,7 +1078,7 @@ dev = [
     { name = "pytest", specifier = ">=8.3.2" },
     { name = "pytest-cov", specifier = ">=7.0.0" },
     { name = "pytest-xdist", specifier = ">=3.6.1" },
-    { name = "ruff", specifier = ">=0.6.3" },
+    { name = "ruff", specifier = ">=0.17.0" },
     { name = "towncrier", specifier = ">=25.8.0" },
     { name = "ty", specifier = ">=1.5.0" },
     { name = "vulture", specifier = ">=2.14" },
@@ -1091,7 +1091,7 @@ docs = [
 ]
 lint = [
     { name = "import-linter", specifier = ">=2.0" },
-    { name = "ruff", specifier = ">=0.6.3" },
+    { name = "ruff", specifier = ">=0.17.0" },
     { name = "ty", specifier = ">=1.5.0" },
 ]
 test = [

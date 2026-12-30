@@ -1,0 +1,8 @@
+# Added to the settings in pyproject.toml
+extend = "../pyproject.toml"
+
+[lint]
+ignore = [
+    # These are scripts, not a package
+    "implicit-namespace-package",
+]

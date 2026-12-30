@@ -45,7 +45,7 @@ ci: check changes docs build
 lint:
     just --fmt --check
     uv run lint-imports
-    uv run ruff check --no-fix --preview src tests scripts
+    uv run ruff check --no-fix pyproject.toml src tests scripts
     uv run ruff format --check src tests scripts
     uv run python scripts/formats.py changes
 
@@ -58,7 +58,7 @@ typecheck:
 [group("check")]
 fix:
     just --fmt
-    uv run ruff check --fix --preview src tests scripts
+    uv run ruff check --fix pyproject.toml src tests scripts
     uv run ruff format src tests scripts
 
 # Check the messages of the commits that are not on main yet

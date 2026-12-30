@@ -42,6 +42,17 @@ The tests have to cover every line and every branch, and `just coverage` fails b
 
 **Property tests** are in `tests/test_properties.py`. [Hypothesis](https://hypothesis.readthedocs.io) makes up input and looks for an example that breaks a rule. Add one when you can say what is always true, such as "a slimmed wheel holds everything that the report doesn't mention", or when there is something to compare with, such as pip. When it finds a bug, add that example to an ordinary test too. Pull requests use the same examples each time, so they never fail by chance. `just explore` tries 5,000 new examples for each test. Run it after you change what they test. CI runs it every week.
 
+## Linting
+
+[Ruff](https://docs.astral.sh/ruff/) runs with every rule on, except those that `pyproject.toml` turns off and gives a reason for. When it reports something, try these in order:
+
+1. Change the code. `just fix` does it for you where it can.
+2. If the rule is wrong about this line, say why in a comment, and put `# ruff: ignore[name-of-the-rule]` on the line below it.
+3. If the rule doesn't fit a whole folder, turn it off in the `.ruff.toml` of that folder, with the reason. `tests`, `tests/usage` and `scripts` have one. Each adds to the settings of the folder above it. `src/slimify` can't have one, because it would end up in the wheel.
+4. If it doesn't fit anywhere, turn it off in `pyproject.toml`.
+
+A new version of Ruff can bring new rules, which are on from the start. `uv.lock` has the version, so they only show up in the pull request that upgrades it.
+
 ## The terminal recording
 
 `docs/demo.gif` is at the top of the README and the documentation. [VHS](https://github.com/charmbracelet/vhs) makes it from the script `scripts/demo.tape`.

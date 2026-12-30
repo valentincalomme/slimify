@@ -8,7 +8,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from xml.etree import ElementTree
+from xml.etree import ElementTree as ET
 
 import pytest
 
@@ -133,7 +133,7 @@ def run_tests(package: Package, site: Path, source: Path) -> dict[str, str]:
         f"{case.get('classname')}::{case.get('name')}": ",".join(
             child.tag for child in case if child.tag in {"failure", "error", "skipped"}
         )
-        for case in ElementTree.parse(report).iter("testcase")
+        for case in ET.parse(report).iter("testcase")
     }
 
 

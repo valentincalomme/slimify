@@ -1,0 +1,6 @@
+# Added to the settings in tests/.ruff.toml
+extend = "../.ruff.toml"
+
+[lint.per-file-ignores]
+# The documentation shows these examples, each with its own imports and output
+"test_api.py" = ["import-outside-top-level", "print"]

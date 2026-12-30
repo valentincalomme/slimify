@@ -133,7 +133,9 @@ def test_only_what_the_settings_ask(tmp_path: Path) -> None:
         tmp_path,
         {
             "greetings/a.py": source,
-            "greetings/b.py": "import greetings.a\nassert 'Args' in greetings.a.__doc__",
+            "greetings/b.py": (
+                "import greetings.a\nassert 'Args' in greetings.a.__doc__"
+            ),
         },
     )
     settings = Settings(docstrings=("sections",), keep=("*/tests/*",))

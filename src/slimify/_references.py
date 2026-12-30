@@ -14,7 +14,7 @@ class References:
     """What a module mentions."""
 
     modules: set[str] = field(default_factory=set)
-    """Dotted names that are imported, or written in a string such as "demo.tests.run"."""
+    """Dotted names that are imported, or in a string such as "demo.tests.run"."""
     path_parts: set[str] = field(default_factory=set)
     """Words in strings that could be the name of a file or directory."""
 

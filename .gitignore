@@ -41,6 +41,9 @@
 # Changes for the next release
 !/changes/*.md
 
+# Settings of Ruff for a folder
+!.ruff.toml
+
 # Documentation
 !/docs/**/
 !/docs/**/*.md
