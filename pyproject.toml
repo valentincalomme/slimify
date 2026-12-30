@@ -148,6 +148,7 @@ type = [
 [tool.pytest.ini_options]
 addopts = "--strict-markers"
 testpaths = ["src", "tests"]
+xfail_strict = true # A test that is expected to fail, but passes, is a failure
 pythonpath = ["scripts"]
 markers = ["network: downloads packages from PyPI"]
 

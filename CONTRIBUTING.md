@@ -42,6 +42,18 @@ The tests have to cover every line and every branch, and `just coverage` fails b
 
 **Property tests** are in `tests/test_properties.py`. [Hypothesis](https://hypothesis.readthedocs.io) makes up input and looks for an example that breaks a rule. Add one when you can say what is always true, such as "a slimmed wheel holds everything that the report doesn't mention", or when there is something to compare with, such as pip. When it finds a bug, add that example to an ordinary test too. Pull requests use the same examples each time, so they never fail by chance. `just explore` tries 5,000 new examples for each test. Run it after you change what they test. CI runs it every week.
 
+**Expected failures** describe what slimify should do but doesn't do yet. Write the test first, and mark it:
+
+```python
+@pytest.mark.xfail(raises=AssertionError, reason="the badge rounds 99.6% to 100%, see #12")
+```
+
+- When you find a bug, add a test that shows it, even if you don't fix it now. Without a fix, that is a pull request of its own, with a link to the issue in `reason`.
+- When you build something new, you can commit the marked tests first. The checks then pass on every commit.
+- When the test passes, pytest fails until you remove the mark. So remove it in the commit that makes the test pass, and keep the test.
+
+`raises` makes sure that the test fails for the reason you expect. Any other error is still a failure. For a crash, name the exception instead of `AssertionError`.
+
 ## Linting
 
 [Ruff](https://docs.astral.sh/ruff/) runs with every rule on, except those that `pyproject.toml` turns off and gives a reason for. When it reports something, try these in order:
