@@ -1,6 +1,6 @@
 name: record
 # Records the terminal and adds the result to the branch. This only runs when a push
-# changes a .tape file or the output of the commands in it, or by hand.
+# changes a .tape file, or the output of the commands in it or its colours, or by hand.
 on:
   push:
     branches-ignore:
@@ -10,6 +10,9 @@ on:
       # What the recording shows. The tests fail when these differ from the real output.
       - tests/usage/inspect.console
       - tests/usage/slim.console
+      # Its colours, which are not in those files
+      - src/slimify/_as_text.py
+      - src/slimify/_terminal.py
 
   workflow_dispatch:
 
@@ -37,8 +40,9 @@ jobs:
         id: compare
         run: |
           git fetch --depth=1 origin main
-          if git diff --quiet FETCH_HEAD HEAD -- "*.tape" tests/usage/{inspect,slim}.console; then
-            echo "The scripts and their output are the same as on main."
+          if git diff --quiet FETCH_HEAD HEAD -- "*.tape" tests/usage/{inspect,slim}.console \
+            src/slimify/_{as_text,terminal}.py; then
+            echo "The scripts, their output and its colours are the same as on main."
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi

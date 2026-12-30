@@ -103,7 +103,7 @@ If a link works in a browser but not in the check, add it to `exclude` in `lyche
 
 `docs/assets/demo.gif` is at the top of the README and the documentation. [VHS](https://github.com/charmbracelet/vhs) makes it from the script `docs/demo.tape`.
 
-When you push a change to a `.tape` file, or to the output of its commands in `tests/usage/inspect.console` and `slim.console`, the `record` workflow makes the recording again and adds it to your branch as a commit. So you don't need VHS yourself. Run `git pull` before you continue, and look at the new recording in the pull request. If a command in the script fails, so does the workflow. In a fork, turn on Actions first, or run `just record`.
+When you push a change to a `.tape` file, to the output of its commands in `tests/usage/inspect.console` and `slim.console`, or to the modules with the text and colours, `_as_text` and `_terminal`, the `record` workflow makes the recording again and adds it to your branch as a commit. So you don't need VHS yourself. Run `git pull` before you continue, and look at the new recording in the pull request. If a command in the script fails, so does the workflow. In a fork, turn on Actions first, or run `just record`.
 
 You can also start the [workflow](https://github.com/valentincalomme/slimify/actions/workflows/record.yml) by hand on your branch.
 

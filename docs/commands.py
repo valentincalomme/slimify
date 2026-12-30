@@ -88,6 +88,7 @@ def run_on_itself(*commands: str) -> str:
     """
     # What the options do should not depend on who builds the site
     environ = {k: v for k, v in os.environ.items() if not k.startswith("SLIMIFY_")}
+    environ["NO_COLOR"] = "1"
     shown = []
     with tempfile.TemporaryDirectory() as name:
         directory = Path(name)

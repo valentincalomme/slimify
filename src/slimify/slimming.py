@@ -16,6 +16,7 @@ from collections.abc import Collection, Container, Iterable, Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 
+from slimify._progress import track
 from slimify._references import parse
 from slimify._source import CannotSlimError, slim_source
 from slimify.inspection import (
@@ -177,7 +178,11 @@ def _edit_modules(
             needed_lines.setdefault(item.path, set()).add(item.line)
     if not settings.changes_code:
         return edits
-    for name in contents.python_files:
+    for name in track(
+        contents.python_files,
+        "Shortening modules",
+        lambda name: contents.files[name].file_size,
+    ):
         if name in removed or name in contents.kept:
             continue
         source = contents.archive.read(name)
@@ -238,7 +243,9 @@ def _write(
     changed: Mapping[str, bytes],
 ) -> None:
     with zipfile.ZipFile(path, "w") as archive:
-        for name, info in contents.files.items():
+        for name, info in track(
+            contents.files.items(), "Writing files", lambda file: file[1].file_size
+        ):
             if name in removed:
                 continue
             if name == record:

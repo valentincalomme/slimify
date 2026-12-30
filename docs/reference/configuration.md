@@ -39,6 +39,18 @@ A key or value that slimify doesn't know is an error, so a typing mistake never 
 
 Separate values with commas, as in `SLIMIFY_KEEP="greetings/tests/*,greetings/docs"`.
 
+## Colour and progress
+
+In a terminal, slimify prints in colour, and shows how far it is when something takes longer than a moment. Both are left out when the output goes to a file or another program, and `--json`, `--markdown` and badges never have colours.
+
+| Variable | What it does |
+| --- | --- |
+| [`NO_COLOR=1`](https://no-color.org) | Never use colours |
+| [`FORCE_COLOR=1`](https://force-color.org) | Use colours everywhere, for example in the log of a GitHub workflow |
+| `TERM=dumb` | Use no colours and show no progress, for a terminal that only prints text |
+
+If both of the first two are set, `NO_COLOR` wins. With `--verbose`, the log takes the place of the progress. Progress goes to stderr, so it never ends up in a report.
+
 ## See which settings are used
 
 `slimify config` shows every setting that slimify uses here, and where it comes from:

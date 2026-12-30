@@ -5,7 +5,7 @@ reader depends on, and not every word.
 """
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import replace
 from pathlib import Path, PurePosixPath
 from typing import cast
@@ -13,6 +13,7 @@ from typing import cast
 import pytest
 
 from slimify import cli
+from slimify._terminal import COLOR, green, plain, red, yellow
 from slimify.cli import main
 from slimify.dependencies import Dependencies, DirectDependency, Package
 from slimify.diagnosis import Diagnosis, Need, Problem
@@ -362,17 +363,19 @@ class TestDiagnose:
     ) -> None:
         """It is next to the report instead of in it, so the report can go to a file."""
 
-        def fake(*_: object, on_need: Callable[[Need], None] | None) -> Diagnosis:
-            if on_need is not None:
-                for need in NEEDS[:3]:
-                    on_need(need)
+        def fake(*_: object, on_need: Callable[[Need], None]) -> Diagnosis:
+            for need in NEEDS[:3]:
+                on_need(need)
             return DIAGNOSIS
 
         monkeypatch.setattr(cli, "diagnose_wheel", fake)
         with subtests.test("not in the log of a build"):
             assert main(["diagnose", "w"]) == 0
             assert capsys.readouterr().err == ""
-        monkeypatch.setattr("sys.stderr.isatty", lambda: True)
+        monkeypatch.setattr(cli, "is_terminal", lambda _: True)
+        with subtests.test("not next to the log, which says the same"):
+            assert main(["diagnose", "w", "--verbose"]) == 0
+            assert "Needed:" not in capsys.readouterr().err
         with subtests.test("on a terminal"):
             assert main(["diagnose", "w"]) == 0
             assert capsys.readouterr().err.splitlines() == [
@@ -380,3 +383,83 @@ class TestDiagnose:
                 "Needed: demo/c.py (comments)",
                 "Needed: demo/c.py:3 f",
             ]
+
+
+class TestColors:
+    """They help to find the important part, and are only for people."""
+
+    REPORTS: Mapping[str, object] = {
+        "inspect_wheel": REPORT,
+        "measure_dependencies": DEPENDENCIES,
+        "slim_wheel": SLIMMED,
+        "diagnose_wheel": DIAGNOSIS,
+        "verify_wheel": Verification(("demo",), ("x",), (Difference("demo", "no"),)),
+    }
+
+    @pytest.mark.parametrize(
+        ("command", "important"),
+        [
+            pytest.param(
+                "inspect w --dependencies", green("520 B (13.0%)"), id="inspect"
+            ),
+            pytest.param("slim w --dry-run", green("25.0% smaller"), id="slim"),
+            pytest.param("check w", "\x1b[31m3 files to remove", id="check"),
+            pytest.param("verify a b", red("1 changed"), id="verify"),
+            pytest.param("diagnose w", yellow("Problem:"), id="diagnose"),
+        ],
+    )
+    def test_only_add_to_the_text(
+        self,
+        command: str,
+        important: str,
+        replaced: Replace,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        subtests: pytest.Subtests,
+    ) -> None:
+        """Whoever can't see them misses nothing."""
+        replaced(**self.REPORTS)
+        main(command.split())
+        without = capsys.readouterr().out
+        monkeypatch.setenv("FORCE_COLOR", "1")
+        main(command.split())
+        colored = capsys.readouterr().out
+        with subtests.test("the result stands out"):
+            assert important in colored
+        with subtests.test("the text is the same"):
+            assert without == plain(colored)
+
+    @pytest.mark.parametrize(
+        "command",
+        ["inspect w --json", "inspect w --markdown", "slim w --dry-run --json"],
+    )
+    def test_are_not_in_what_programs_read(
+        self,
+        command: str,
+        replaced: Replace,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        """Not even if someone forces them for every program."""
+        monkeypatch.setenv("FORCE_COLOR", "1")
+        replaced(**self.REPORTS)
+        assert main(command.split()) == 0
+        assert "\x1b" not in capsys.readouterr().out
+
+    def test_bars_leave_room_for_the_longest_title(
+        self,
+        replaced: Replace,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        """A line that wraps in a window of 80 columns is hard to read."""
+        monkeypatch.setenv("FORCE_COLOR", "1")
+        docs = Part(Category.DOCS, 4000, 4000, 1)
+        replaced(inspect_wheel=REPORT, measure_wheel=replace(MAKEUP, parts=(docs,)))
+        assert main(["inspect", "w"]) == 0
+        [line] = [
+            COLOR.sub("", line)
+            for line in capsys.readouterr().out.splitlines()
+            if "Documentation, examples and benchmarks (unnecessary)" in line
+        ]
+        assert len(line) == 80, line

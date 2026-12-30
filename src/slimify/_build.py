@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from slimify._log import run
+from slimify._progress import step
 
 
 class BuildError(Exception):
@@ -27,6 +28,7 @@ def build_wheel(project: Path, directory: Path) -> Path:
         msg = "--build needs a tool to build with, install build or uv"
         raise BuildError(msg)
 
+    step("Building the wheel")
     code, output = run([*command, str(project)])
     wheels = list(directory.glob("*.whl"))
     if code or len(wheels) != 1:

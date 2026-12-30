@@ -43,6 +43,10 @@ What someone chose to keep is accepted. A module that can't be read is not, beca
 
 The price is that slimify reads the conditions in requirements, such as `python_version < "3.12"`, with a small piece of code of its own.
 
+### Colours of our own instead of Rich
+
+*Decided* that the command line has colour and shows progress, and a *working choice* to write the codes for that ourselves. Rich looks better, but with the packages that it needs it is a download of about 1.7 MB, more than 30 times as large as slimify. The little that slimify needs is in `_terminal`. The price is that there are no tables or boxes, and that we have to look after consoles on Windows ourselves.
+
 ### Python 3.11 and later
 
 *Decided.* Every version that is supported is tested, and the next one is tried early.

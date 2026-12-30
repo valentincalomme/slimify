@@ -164,8 +164,9 @@ def test_the_drawing_of_the_modules_is_right() -> None:
         for used in targets.strip("[]").split("; ")
         if used
     }
-    # The page says that it leaves these two out.
-    imports = {pair for pair in find_imports() if pair[1] not in {"settings", "_log"}}
+    # The page says that it leaves these out.
+    left_out = {"settings", "_log", "_progress"}
+    imports = {pair for pair in find_imports() if pair[1] not in left_out}
     assert arrows <= imports, "an arrow without an import"
 
     ways = set(arrows)

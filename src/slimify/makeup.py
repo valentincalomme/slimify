@@ -7,6 +7,7 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
+from slimify._progress import track
 from slimify._source import split_source
 from slimify.inspection import Category, WheelContents, entry_size, open_wheel
 from slimify.settings import Settings
@@ -85,7 +86,9 @@ def _measure(contents: WheelContents) -> Makeup:
     installed: Counter[Kind | Category] = Counter()
     files: Counter[Kind | Category] = Counter()
 
-    for name, info in contents.files.items():
+    for name, info in track(
+        contents.files.items(), "Measuring files", lambda file: file[1].file_size
+    ):
         kind = flagged.get(name) or _kind(name, contents.installed.get(name))
         size, installed_size = entry_size(info), info.file_size
         if kind is Kind.CODE and (split := split_source(contents.archive.read(name))):
