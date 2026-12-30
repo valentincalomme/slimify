@@ -104,6 +104,8 @@ Then something happened that slimify didn't expect. It prints where that was, an
 
 ## Report a bug
 
+If the bug could help someone do harm, [report it privately](https://github.com/valentincalomme/slimify/security/policy) instead of in an issue.
+
 Look for your problem in the [issues](https://github.com/valentincalomme/slimify/issues) first. If it isn't there, open a new one. The form asks for:
 
 - the command, and everything that it prints with `--verbose`

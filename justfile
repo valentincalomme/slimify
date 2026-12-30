@@ -145,7 +145,7 @@ docs: docs-wheel
 # Find dead links in the documentation, the README and the code, on the internet too
 [group("docs")]
 links: docs
-    uv run lychee --remap "^https://valentincalomme.github.io/slimify file://{{ justfile_directory() }}/site" site README.md CONTRIBUTING.md 'src/slimify/*.py'
+    uv run lychee --remap "^https://valentincalomme.github.io/slimify file://{{ justfile_directory() }}/site" site README.md CONTRIBUTING.md .github/SECURITY.md 'src/slimify/*.py'
 
 # Show the documentation while you work on it
 [group("docs")]
