@@ -72,6 +72,12 @@ test = [
     "towncrier >= 25.8.0",
 ]
 
+# `just build` slims the wheel with these, and the documentation shows them.
+# --8<-- [start:slimify]
+[tool.slimify]
+comments = "all"
+# --8<-- [end:slimify]
+
 # Folders with other needs have a .ruff.toml, which adds to these settings.
 [tool.ruff]
 src = [".", "src"] # Otherwise, the folders with a .ruff.toml take slimify for a dependency

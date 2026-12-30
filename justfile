@@ -156,10 +156,16 @@ serve-docs: docs-wheel
 record:
     mise --env record exec -- uv run vhs docs/demo.tape
 
-# Build the package, and check how PyPI will show it
+# Build the package, slim the wheel, and check how PyPI will show it
 [group("release")]
 build:
-    uv build --clear
+    @# The wheel is made from the source distribution, so this fails if a file is missing there
+    uv build --clear --out-dir built
+    uv build --sdist --clear
+    uv run slimify slim built/*.whl -o dist
+    uv run slimify verify built/*.whl dist/*.whl
+    @# This fails if the wheel in dist was not slimmed
+    uv run slimify check dist/*.whl --forbid-comments all
     uv run --group release twine check --strict dist/*
 
 # Describe a change for the changelog, such as `just change added 12` for pull request 12

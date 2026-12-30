@@ -8,6 +8,8 @@
 
 The `release` workflow does the rest. It runs CI, publishes to PyPI, and then makes the tag and the GitHub release. It stops if the version already has a tag, or has no release notes.
 
+The wheel on PyPI is slimmed by slimify itself, with the settings in `pyproject.toml`. `just build` does that, and fails if the small wheel doesn't work or still has comments. The original stays in `built`, and what gets published is in `dist`. The source distribution is not changed.
+
 If it fails before PyPI, the version number is still free. Merge a fix, open the [release workflow](https://github.com/valentincalomme/slimify/actions/workflows/release.yml), and press **Run workflow**. If it fails after PyPI, re-run only the failed job.
 
 Before 1.0, a new middle number (0.2.0) can break things, and a new last number (0.1.1) only fixes them. From 1.0 on, only a new first number breaks things.
