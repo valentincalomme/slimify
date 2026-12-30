@@ -156,13 +156,14 @@ def draw(source: str, *_: object, **__: object) -> str:
     """
     # D2 drops the other layout engines after version 0.12, including its default.
     options = ["--layout=tala", "--pad=2", "--background=transparent", "--no-xml-tag"]
+    # mise has the version in mise.docs.toml. Without mise, use what someone installed.
+    mise = ["mise", "--env", "docs", "exec", "--"] if shutil.which("mise") else []
     # Two drawings on one page may not share the names that their styles use.
     salt = hashlib.sha256(source.encode()).hexdigest()
     try:
         result = subprocess.run(
-            # The one in .venv, which `uv run` puts first.
-            # ruff: ignore[start-process-with-partial-path]
-            ["d2", *options, f"--salt={salt}", "--stdout-format=svg", "-"],
+            [*mise, "d2", *options, f"--salt={salt}", "--stdout-format=svg", "-"],
+            cwd=ROOT,
             input=source,
             capture_output=True,
             encoding="utf-8",
@@ -171,7 +172,8 @@ def draw(source: str, *_: object, **__: object) -> str:
     except (OSError, subprocess.CalledProcessError) as error:
         # After any other exception, the page shows the source and the build succeeds.
         reason = getattr(error, "stderr", None) or error
-        message = f"d2 can't draw this:\n{source}\n{reason}"
+        hint = "To install D2, see docs/contributing/setup.md."
+        message = f"D2 can't draw this:\n{source}\n{reason}\n{hint}"
         raise SuperFencesException(message) from error
     return f'<div class="d2">{result.stdout}</div>'
 

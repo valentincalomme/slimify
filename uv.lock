@@ -539,19 +539,6 @@ wheels = [
 ]
 
 [[package]]
-name = "d2lang"
-version = "0.12.1"
-source = { registry = "https://pypi.org/simple" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/0c/31/37ccae4b6a70292958f5a73b99bd8119a6a12169c8f2d67412410bda0481/d2lang-0.12.1-py3-none-macosx_13_0_arm64.whl", hash = "sha256:ec2e413306cfd4e18463ff1ec03ffa191861f8b5311084a7eb757de0b0dd765d", size = 19850682, upload-time = "2026-12-26T10:43:35.374Z" },
-    { url = "https://files.pythonhosted.org/packages/8c/d7/88a7c2c4b6f2cd95a1fb6a657a1a9e10f4ff121a6275ecc4306c540527be/d2lang-0.12.1-py3-none-macosx_13_0_x86_64.whl", hash = "sha256:c7e34942db6fe319eed3185cb1d182db64591ff9222facd9462c1db02fdda2b9", size = 21682676, upload-time = "2026-12-26T10:43:37.603Z" },
-    { url = "https://files.pythonhosted.org/packages/a7/63/03ad74218992a4d31c20729b060f08473b1b9a3677e50f58e69019507efd/d2lang-0.12.1-py3-none-manylinux_2_17_aarch64.musllinux_1_2_aarch64.whl", hash = "sha256:dc699415f5a572c261777269760590a5618a51a344a4e9f1fedebe03634ea266", size = 19233240, upload-time = "2026-12-26T10:43:39.645Z" },
-    { url = "https://files.pythonhosted.org/packages/c2/95/e8229358c7197fd3d4f23a80b297b71bac24f11cd88d75c0867893404a2d/d2lang-0.12.1-py3-none-manylinux_2_17_x86_64.musllinux_1_2_x86_64.whl", hash = "sha256:4c7238f34570d86afc275ededec2d60f3b10c2e3b86917910f3e171259129bb8", size = 21411614, upload-time = "2026-12-26T10:43:41.699Z" },
-    { url = "https://files.pythonhosted.org/packages/fb/cc/2ee9f6772240679781ea469d7df1cba602c774bedf4163031c134b836441/d2lang-0.12.1-py3-none-win_amd64.whl", hash = "sha256:cbb69d5c24b70252b8a36759ea399b221a64735f53a30ad48b48248482b94618", size = 21661922, upload-time = "2026-12-26T10:43:43.823Z" },
-    { url = "https://files.pythonhosted.org/packages/a8/93/38c7a07547c4a9aa74592e3845250ba5d0f6a9a3531f91a78e36532d8242/d2lang-0.12.1-py3-none-win_arm64.whl", hash = "sha256:ec5254ac0759d8a2e3fc515d61347d4463bbb98404f68ebd68f7372dc5ff5de1", size = 19337360, upload-time = "2026-12-26T10:43:46.292Z" },
-]
-
-[[package]]
 name = "decli"
 version = "0.6.3"
 source = { registry = "https://pypi.org/simple" }
@@ -1707,7 +1694,6 @@ source = { editable = "." }
 dev = [
     { name = "ast-grep-cli" },
     { name = "commitizen" },
-    { name = "d2lang" },
     { name = "deptry" },
     { name = "hypothesis" },
     { name = "lychee-bin" },
@@ -1722,7 +1708,6 @@ dev = [
     { name = "zensical" },
 ]
 docs = [
-    { name = "d2lang" },
     { name = "lychee-bin" },
     { name = "zensical" },
 ]
@@ -1753,7 +1738,6 @@ test = [
 dev = [
     { name = "ast-grep-cli", specifier = ">=0.51.4" },
     { name = "commitizen", specifier = ">=4.21.3" },
-    { name = "d2lang", specifier = ">=0.12.1" },
     { name = "deptry", specifier = ">=0.25.1" },
     { name = "hypothesis", specifier = ">=6.111.1" },
     { name = "lychee-bin", specifier = ">=0.24.2" },
@@ -1768,7 +1752,6 @@ dev = [
     { name = "zensical", specifier = ">=0.1.8" },
 ]
 docs = [
-    { name = "d2lang", specifier = ">=0.12.1" },
     { name = "lychee-bin", specifier = ">=0.24.2" },
     { name = "zensical", specifier = ">=0.1.8" },
 ]

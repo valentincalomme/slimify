@@ -1,0 +1,4 @@
+# What `just docs` needs on top of mise.toml. It is a file of its own, so that only the jobs
+# and people that build the documentation download it. `just upgrade` changes it too.
+[tools]
+d2 = "0.12.1"

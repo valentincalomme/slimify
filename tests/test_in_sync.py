@@ -139,6 +139,19 @@ def test_the_commands_for_contributors_exist() -> None:
     assert {(page, name) for page, name in used if name not in recipes} == set()
 
 
+def test_people_without_mise_know_what_to_install() -> None:
+    """They follow a table, because the files of mise mean nothing to them."""
+    guide = read("docs/contributing/setup.md").lower().replace(" ", "")
+    files = [path.name for path in ROOT.glob("mise*.toml")]
+    assert files
+    for file in files:
+        assert f"`{file}`" in guide
+        for tool in tomllib.loads(read(file))["tools"]:
+            # Such as ffmpeg, from github:jellyfin/jellyfin-ffmpeg
+            name = re.split(r"[/:-]", tool)[-1].lower()
+            assert f"[{name}]" in guide, f"{tool} from {file} is not in the table"
+
+
 def test_the_drawing_of_the_modules_is_right() -> None:
     """Each arrow is an import, and each import is an arrow or a way along them."""
     text = read("docs/contributing/architecture.md")

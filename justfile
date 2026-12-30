@@ -27,11 +27,11 @@ install:
     uv sync
     uv run prek install --prepare-hooks
 
-# Upgrade uv, just, VHS, all dependencies and the git hooks. Needs mise.
+# Upgrade uv, just, D2, VHS, all dependencies and the git hooks. Needs mise.
 [group("setup")]
 upgrade:
-    mise --env record upgrade --bump
-    mise --env record lock
+    mise --env docs,record upgrade --bump
+    mise --env docs,record lock
     uv lock --upgrade
     uv sync
     uv run prek update

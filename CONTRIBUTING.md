@@ -9,10 +9,12 @@ Thank you for helping! Everything you need is in the [documentation for contribu
 | Commit, or open a pull request | [Commits and pull requests](https://valentincalomme.github.io/slimify/contributing/pull-requests/) |
 | Know how slimify works inside | [How slimify is built](https://valentincalomme.github.io/slimify/contributing/architecture/) |
 
-In short:
+The easiest way to start is with [mise](https://mise.jdx.dev/getting-started.html):
 
 ```bash
 mise trust && mise install   # installs uv and just
 mise exec -- just install    # sets up .venv and the git hooks
 mise exec -- just check      # runs the linters, type checker and tests
 ```
+
+A devcontainer does the same in Docker. You can also [install the tools yourself](https://valentincalomme.github.io/slimify/contributing/setup/#on-your-own-system).

@@ -19,6 +19,8 @@
 !/LICENSE
 !/lychee.toml
 !/justfile
+!/mise.docs.lock
+!/mise.docs.toml
 !/mise.lock
 !/mise.record.lock
 !/mise.record.toml

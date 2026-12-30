@@ -145,7 +145,7 @@ The price is that these texts also have to work in a terminal, so they have no l
 
 ### Diagrams are written in D2
 
-*Decided*, because D2 looks better than Mermaid. A *working choice* that the drawings are made when the site is built, so the repository holds no pictures. Visitors no longer download Mermaid from another site either. The price is that GitHub, which can draw Mermaid, only shows the code of a diagram, and that the documentation tools are 20 MB larger.
+*Decided*, because D2 looks better than Mermaid. A *working choice* that the drawings are made when the site is built, so the repository holds no pictures. Visitors no longer download Mermaid from another site either. The price is that GitHub, which can draw Mermaid, only shows the code of a diagram, and that building the documentation needs a program that doesn't come from PyPI.
 
 ### Full coverage, with property tests
 

@@ -8,7 +8,11 @@ render_macros: true
 
 ## Install the tools
 
-You need [uv](https://docs.astral.sh/uv/) and [just](https://just.systems). [mise](https://mise.jdx.dev) installs both, in the same versions as CI:
+The easiest way is to use mise or the devcontainer. Both give you the same versions as CI, and get other tools when a command needs them.
+
+### With mise
+
+Install [mise](https://mise.jdx.dev/getting-started.html), and run this in your clone:
 
 ```bash
 mise trust
@@ -18,12 +22,26 @@ mise exec -- just install
 
 With [mise activated](https://mise.jdx.dev/getting-started.html) in your shell, `just` works in this folder from then on. Otherwise, put `mise exec --` in front of it.
 
-The versions are in `mise.toml`, and `mise.lock` has their checksums. You can also install uv and just in another way. `uv tool install rust-just` installs just, for example. Then use uv 0.14 or later.
+### With the devcontainer
 
-The repository also has a [devcontainer](https://containers.dev), which sets all of this up in Docker. In VS Code, run "Dev Containers: Clone Repository in Container Volume". On GitHub, choose "Code" and then "Codespaces". If you open a folder in the container that you also use outside of it, run `just install` again when you switch, because both share the git hooks.
+The [devcontainer](https://containers.dev) sets all of this up in Docker, so you install nothing else. In VS Code, run "Dev Containers: Clone Repository in Container Volume". On GitHub, choose "Code" and then "Codespaces". If you open a folder in the container that you also use outside of it, run `just install` again when you switch, because both share the git hooks.
+
+### On your own system
+
+You can also install the tools yourself. Only the first two are always needed:
+
+| Tool | Needed for | Version |
+| --- | --- | --- |
+| [uv](https://docs.astral.sh/uv/) | Everything | `mise.toml`, or later |
+| [just](https://just.systems) | Everything | `mise.toml`, or later |
+| [D2](https://d2lang.com/tour/install/) | `just docs`, `just serve-docs` and `just links` | `mise.docs.toml` |
+| [VHS](https://github.com/charmbracelet/vhs), [ffmpeg](https://ffmpeg.org) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | Recording the terminal, which CI does for you | `mise.record.toml` |
+
+Then run `just install`. `just record` and `just upgrade` need mise. Without it, `uv run vhs docs/demo.tape` makes the recording.
+
+### What these install
 
 uv downloads every version of Python that you don't have yet. [prek](https://prek.j178.dev) runs the git hooks, and `just install` sets it up.
-
 
 ## Commands
 

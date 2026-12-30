@@ -46,7 +46,6 @@ dev = [
     { include-group = "test" },
 ]
 docs = [
-    "d2lang >= 0.12.1", # Draws the diagrams, see docs/contributing/documentation.md
     "lychee-bin >= 0.24.2", # Finds dead links
     "zensical >= 0.1.8",
 ]

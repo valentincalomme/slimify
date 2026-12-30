@@ -56,7 +56,7 @@ wheel -> [inspect; slim]
 ```
 ````
 
-`draw` in `docs/commands.py` turns each block into a drawing when the site is built, so no picture is stored in the repository. A mistake in a diagram fails `just docs`. `uv sync` installs D2. On GitHub you only see the code of the diagram.
+`draw` in `docs/commands.py` turns each block into a drawing when the site is built, so no picture is stored in the repository. A mistake in a diagram fails `just docs`. With mise, D2 is downloaded the first time that you build the site, about 20 MB. Its version is in `mise.docs.toml`. Without mise, [install D2 yourself](setup.md#on-your-own-system). On GitHub you only see the code of the diagram.
 
 The colours come from `docs/assets/extra.css`, so that a diagram fits the site in light and dark mode. It only has the colours that our diagrams use now. If you use another kind of shape, look at it in both modes, and add its colours there.
 

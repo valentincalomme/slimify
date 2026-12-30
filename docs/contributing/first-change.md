@@ -4,13 +4,15 @@ This page takes you through one small change, from an empty directory to a pull 
 
 ## 1. Set up
 
-Fork the repository on GitHub and clone your fork. Then install the tools, which [Set up the project](setup.md) explains:
+Fork the repository on GitHub and clone your fork. Then install the tools. The easiest way is with [mise](https://mise.jdx.dev/getting-started.html):
 
 ```bash
 mise trust
 mise install
 mise exec -- just install
 ```
+
+You can also open the project in a devcontainer, or install the tools yourself. [Set up the project](setup.md) explains all three.
 
 Run the fast tests once, so that you know that everything works before you change it:
 
