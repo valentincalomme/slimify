@@ -27,6 +27,7 @@ uv downloads every version of Python that you don't have yet. [prek](https://pre
 | `just docs` | Build the documentation |
 | `just record` | Record the terminal again, for the README and the documentation |
 | `just test-on 3.14` | Run the tests on one version of Python |
+| `just test-quick 3.14` | The same, without the slow tests that run other test suites |
 | `just test-lowest` | Run the tests on the oldest Python, with the lowest versions that `pyproject.toml` allows |
 | `just test-highest` | Run the tests on the newest Python, with the newest versions that exist |
 | `just test-all` | Run the tests on every supported version, and with the lowest and highest dependencies |
@@ -39,6 +40,10 @@ uv downloads every version of Python that you don't have yet. [prek](https://pre
 ## Tests
 
 The tests have to cover every line and every branch, and `just coverage` fails below 100%. Tests that install wheels or start other test suites are left out of that, so the fast tests have to do it by themselves. If a line can't be reached, remove it instead of excluding it.
+
+**Slow tests** run the test suites of other packages, or that of slimify itself, before and after slimming. Mark such a test with `@pytest.mark.slow`.
+
+A pull request runs the slow tests on Linux, with the lowest and highest versions. The other tests run there on every Python version, and on macOS and Windows on the oldest and newest. A release and a weekly run do everything everywhere. If a test fails there but passed in your pull request, `just test-on` runs the same tests for one version of Python.
 
 **Property tests** are in `tests/test_properties.py`. [Hypothesis](https://hypothesis.readthedocs.io) makes up input and looks for an example that breaks a rule. Add one when you can say what is always true, such as "a slimmed wheel holds everything that the report doesn't mention", or when there is something to compare with, such as pip. When it finds a bug, add that example to an ordinary test too. Pull requests use the same examples each time, so they never fail by chance. `just explore` tries 5,000 new examples for each test. Run it after you change what they test. CI runs it every week.
 
@@ -119,7 +124,7 @@ Commits and pull requests describe a moment. Documentation, this guide and specs
 ## When a new Python comes out
 
 1. In the `justfile`, add the version to `test-all`, change `newest`, and set `upcoming` to the next one.
-2. Add it to the classifiers in `pyproject.toml` and to the versions in `.github/workflows/ci.yml`.
+2. Add it to the classifiers in `pyproject.toml` and to the versions in `.github/workflows/ci.yml`. In `exclude` there, replace the version that is no longer the newest.
 
 ## Changelog
 

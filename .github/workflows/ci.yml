@@ -10,8 +10,13 @@ on:
       - main
       - "releases/**"
 
-  # A release runs these checks too
+  # A release and the weekly run do these checks too, and then `full` is on
   workflow_call:
+    inputs:
+      full:
+        description: Run every test on every system and version of Python.
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -72,6 +77,17 @@ jobs:
           - "3.13"
           - "3.14"
           - "3.15"
+        # Most bugs show up on any system or on any version, so pull requests only combine
+        # macOS and Windows with the oldest and newest version
+        exclude: >-
+          ${{ fromJSON(inputs.full && '[]' || '[
+            {"os": "macos", "python": "3.12"},
+            {"os": "macos", "python": "3.13"},
+            {"os": "macos", "python": "3.14"},
+            {"os": "windows", "python": "3.12"},
+            {"os": "windows", "python": "3.13"},
+            {"os": "windows", "python": "3.14"}
+          ]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -81,8 +97,9 @@ jobs:
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
 
       - name: Run tests
-        run: just test-on ${{ matrix.python }}
+        run: just ${{ inputs.full && 'test-on' || 'test-quick' }} ${{ matrix.python }}
 
+  # These also run the slow tests, on the oldest and newest version of Python
   dependencies:
     runs-on: ubuntu-latest
     strategy:
@@ -136,4 +153,17 @@ jobs:
 
       - name: Check that it was refused
         if: ${{ steps.refused.outcome != 'failure' }}
+        run: exit 1
+
+  # The rules of main require this check, so that they don't have to list every job above.
+  # Without `always`, it would be skipped after a failure, and GitHub accepts that.
+  passed:
+    name: ci passed
+    if: always()
+    needs: [qa, test, dependencies, action]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check that every job succeeded
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
         run: exit 1

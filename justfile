@@ -11,7 +11,7 @@ upcoming := "3.16"
 # Runs in an environment of its own, and leaves .venv and uv.lock as they are
 
 isolated := "uv run --isolated --no-default-groups --group test"
-pytest := "pytest --doctest-modules -n auto"
+pytest := "pytest --doctest-modules -n auto --dist worksteal"
 
 # List the commands
 default:
@@ -90,6 +90,10 @@ explore:
 [group("test")]
 test-on python *args:
     {{ isolated }} --python {{ python }} {{ pytest }} {{ args }}
+
+# Run the tests on one Python version, without those that run other test suites
+[group("test")]
+test-quick python *args: (test-on python "-m 'not slow'" args)
 
 # Run the tests with the lowest versions that pyproject.toml allows
 [group("test")]
