@@ -1,12 +1,15 @@
 name: record
 # Records the terminal and adds the result to the branch. This only runs when a push
-# changes a .tape file, or by hand when the output of slimify changed.
+# changes a .tape file or the output of the commands in it, or by hand.
 on:
   push:
     branches-ignore:
       - main
     paths:
       - "**/*.tape"
+      # What the recording shows. The tests fail when these differ from the real output.
+      - tests/usage/inspect.console
+      - tests/usage/slim.console
 
   workflow_dispatch:
 
@@ -17,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # A push that merges main can bring in a script that main has a recording of already
+  # A push that merges main can bring in a change that main has a recording of already
   compare:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -34,8 +37,8 @@ jobs:
         id: compare
         run: |
           git fetch --depth=1 origin main
-          if git diff --quiet FETCH_HEAD HEAD -- "*.tape"; then
-            echo "The scripts are the same as on main."
+          if git diff --quiet FETCH_HEAD HEAD -- "*.tape" tests/usage/{inspect,slim}.console; then
+            echo "The scripts and their output are the same as on main."
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
