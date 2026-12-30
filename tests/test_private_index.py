@@ -73,12 +73,10 @@ def index(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Index]:
             if self.command == "GET":
                 self.wfile.write(content)
 
-        # The base class chose this name too.
-        do_HEAD = do_GET  # ruff: ignore[mixed-case-variable-in-class-scope]
+        def do_HEAD(self) -> None:
+            self.do_GET()
 
-        # The base class chose the name.
-        # ruff: ignore[builtin-parameter-shadowing]
-        def log_message(self, format: str, *args: object) -> None:
+        def log_request(self, code: object = "-", size: object = "-") -> None:
             """Stay quiet."""
 
     # Nothing on this computer may change what pip and slimify do.

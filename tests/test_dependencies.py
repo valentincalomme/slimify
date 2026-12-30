@@ -223,9 +223,7 @@ def server() -> Iterator[str]:
                 self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
 
-        # The base class chose the name.
-        # ruff: ignore[builtin-parameter-shadowing]
-        def log_message(self, format: str, *args: object) -> None:
+        def log_request(self, code: object = "-", size: object = "-") -> None:
             """Stay quiet."""
 
     with HTTPServer(("127.0.0.1", 0), Handler) as http:

@@ -32,6 +32,8 @@ repos:
       - id: check-xml
       # Checks that .yaml files are valid
       - id: check-yaml
+        # ast-grep.yml has one for each rule
+        args: [--allow-multiple-documents]
       # Checks for debugger imports and py37+ `breakpoint()` calls in python source.
       - id: debug-statements
       # Detects the presence of private keys.

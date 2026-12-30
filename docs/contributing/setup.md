@@ -49,7 +49,7 @@ uv downloads every version of Python that you don't have yet. [prek](https://pre
 [Ruff](https://docs.astral.sh/ruff/) runs with every rule on, except those that `pyproject.toml` turns off and gives a reason for. When it reports something, try these in order:
 
 1. Change the code. `just fix` does it for you where it can.
-2. If the rule is wrong about this line, say why in a comment, and put `# ruff: ignore[name-of-the-rule]` on the line below it.
+2. If the rule is wrong about this line, say why in a comment, and put `# ruff: ignore[name-of-the-rule]` on the line below it. `just lint` refuses such an exception without a comment above it, also one for another tool, such as `# ty: ignore[name-of-the-rule]`.
 3. If the rule doesn't fit a whole folder, turn it off in the `.ruff.toml` of that folder, with the reason. `tests` and `tests/usage` have one. Each adds to the settings of the folder above it. `src/slimify` can't have one, because it would end up in the wheel.
 4. If it doesn't fit anywhere, turn it off in `pyproject.toml`.
 

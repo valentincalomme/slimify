@@ -47,7 +47,7 @@ ci: check changes docs build
 # Run the linters, and all git hooks that check files
 [group("check")]
 lint:
-    uv run ast-grep scan --rule ast-grep.yml src
+    uv run ast-grep scan --rule ast-grep.yml {{ code }}
     just --fmt --check
     uv run deptry src
     uv run ruff check --no-fix pyproject.toml {{ code }}

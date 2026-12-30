@@ -1,6 +1,7 @@
-# A rule that Ruff doesn't have, for ast-grep. `just lint` runs it.
+# Rules that Ruff doesn't have, for ast-grep. `just lint` runs them.
 id: abstract-parameter
 language: python
+files: ["src/**"]
 severity: error
 message: A parameter with a concrete collection as its type
 note: |
@@ -23,3 +24,19 @@ rule:
       any:
         - kind: typed_parameter
         - kind: typed_default_parameter
+---
+id: unexplained-exception
+language: python
+severity: error
+message: An exception to a rule without an explanation
+note: |
+  Change the code if you can. If the rule is wrong about it, say why in a comment on the line
+  above, and name the rule.
+rule:
+  kind: comment
+  regex: &directive '^#\s*(noqa|nosec|(ruff|ty|type|mypy|pyright|flake8|pylint|fmt|yapf|isort|coverage|pragma|ast-grep-ignore)\s*(:|$))'
+  not:
+    follows:
+      kind: comment
+      not:
+        regex: *directive
