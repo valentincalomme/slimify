@@ -66,6 +66,11 @@ fix:
 check-commits base="origin/main":
     uv run --no-project python scripts/formats.py branch {{ quote(base) }}
 
+# Check that a branch adds or changes an entry for the changelog, or is a release
+[group("check")]
+check-change base="origin/main":
+    uv run towncrier check --compare-with {{ quote(base) }}
+
 # Check one commit message. The git hook calls this.
 [private]
 check-message file:

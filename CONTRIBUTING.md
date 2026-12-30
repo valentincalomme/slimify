@@ -24,6 +24,7 @@ uv downloads every version of Python that you don't have yet. [prek](https://pre
 | `just coverage` | Run the fast tests, and check that they cover every line and branch |
 | `just fix` | Fix what the linter can fix, and format the code |
 | `just check-commits` | Check the messages of the commits that are not on `main` yet |
+| `just check-change` | Check that your branch has an entry for the changelog |
 | `just docs` | Build the documentation |
 | `just record` | Record the terminal again, for the README and the documentation |
 | `just test-on 3.14` | Run the tests on one version of Python |
@@ -123,7 +124,7 @@ Commits and pull requests describe a moment. Documentation, this guide and specs
 
 ## Changelog
 
-If people who use slimify will notice your change, describe it in the same pull request, with `just change added 12`. That makes a small file in [changes](changes/README.md), so two pull requests never change the same lines. [towncrier](https://towncrier.readthedocs.io) puts them together at a release.
+If people who use slimify will notice your change, describe it in the same pull request, with `just change added 12`. The title of the pull request decides whether that is required: `feat`, `fix`, `perf` and everything with an exclamation mark need an entry, and the other types don't. If you fix something that is not released yet, change the entry that describes it instead. That makes a small file in [changes](changes/README.md), so two pull requests never change the same lines. [towncrier](https://towncrier.readthedocs.io) puts them together at a release.
 
 You can also write the file by hand, without installing anything: `changes/12.added.md`, with one line in [this format](#changelog-entries).
 
