@@ -189,8 +189,18 @@ class TestJson:
                 "savings": 1000,
                 "savings_percent": 33.33,
                 "removed": [
-                    {"path": "demo/tests/a.py", "category": "tests", "size": 900},
-                    {"path": "demo/tests/b.py", "category": "tests", "size": 50},
+                    {
+                        "path": "demo/tests/a.py",
+                        "category": "tests",
+                        "size": 900,
+                        "savings": 400,
+                    },
+                    {
+                        "path": "demo/tests/b.py",
+                        "category": "tests",
+                        "size": 50,
+                        "savings": 100,
+                    },
                 ],
                 "changed": [
                     {"path": "demo/a.py", "size": 800, "new_size": 500},

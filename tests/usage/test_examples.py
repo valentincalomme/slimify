@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from slimify import cli
+from slimify._options import build_parser
 from slimify._source import slim_source
 from slimify.settings import KEYS, SCOPES, Comments, Docstrings, Settings, load_settings
 from slimify.slimming import slim_wheel
@@ -226,7 +227,7 @@ def test_every_option_is_documented() -> None:
     """The reference is made from these texts, and `--help` shows them too."""
     [commands] = [
         action
-        for action in cli.build_parser()._actions
+        for action in build_parser()._actions
         if isinstance(action, argparse._SubParsersAction)
     ]
     for name, command in commands.choices.items():
@@ -239,7 +240,7 @@ def test_every_command_is_shown_on_slimify_itself() -> None:
     """The guides show what each command makes of slimify's own wheel."""
     [commands] = [
         action
-        for action in cli.build_parser()._actions
+        for action in build_parser()._actions
         if isinstance(action, argparse._SubParsersAction)
     ]
     guides = (DOCS / "guides").glob("*.md")
@@ -253,7 +254,7 @@ def test_every_setting_is_an_option() -> None:
     """The table with settings shows the text of the option with the same name."""
     [commands] = [
         action
-        for action in cli.build_parser()._actions
+        for action in build_parser()._actions
         if isinstance(action, argparse._SubParsersAction)
     ]
     options = {

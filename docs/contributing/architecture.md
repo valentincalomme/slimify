@@ -8,7 +8,7 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 
 | Module | What it does |
 | --- | --- |
-| `cli` | Reads options, calls the other modules, and prints their reports |
+| `cli` | Runs the commands: calls the other modules, and prints their reports |
 | `settings` | Combines options, environment variables and files into one `Settings` object |
 | `inspection` | Opens a wheel, and finds the unnecessary files in it |
 | `slimming` | Writes the smaller wheel |
@@ -23,6 +23,9 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `_source` | Removes comments and docstrings from the source of a module |
 | `_trim` | Shortens the text of one docstring |
 | `_log` | Runs other programs, and hides passwords in what gets logged |
+| `_options` | Describes the commands and options, with their texts for `--help` and the reference |
+| `_as_text` | Turns reports into text and Markdown |
+| `_as_json` | Turns reports into JSON, with every field they have |
 | `_config` | Shows the settings in use as a settings file, for `slimify config` |
 | `_build` | Builds the wheel of a project, for `--build` |
 
@@ -32,7 +35,9 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 
 ```mermaid
 flowchart TD
-    cli --> slimming & diagnosis & makeup & comments & dependencies & badge & _build & _config
+    cli --> _options & _as_json & comments & badge & _build & _config
+    _options & _as_json --> _as_text
+    _as_text --> diagnosis & makeup & dependencies
     diagnosis --> slimming & verification
     slimming --> inspection & _source
     makeup --> inspection & _source
@@ -43,7 +48,7 @@ flowchart TD
     _source --> _references & _trim
 ```
 
-An arrow means "uses". To keep the picture readable, it leaves out `settings` and `_log`, which almost every module uses, and arrows that only skip a step. Arrows only go down: nothing below `cli` prints anything or knows about options.
+An arrow means "uses". To keep the picture readable, it leaves out `settings` and `_log`, which almost every module uses, and arrows that only skip a step. Arrows only go down: only `cli` prints anything, and only `cli` and `_options` know about options.
 
 ## What happens during `slimify slim`
 
@@ -52,14 +57,14 @@ An arrow means "uses". To keep the picture readable, it leaves out `settings` an
 3. `WheelContents.report` follows the imports of the package, and takes the files that it does use off that list. See [How it finds unnecessary files](files.md).
 4. If the settings ask for changes in code, `slim_source` shortens each module that stays. It checks that the result is still the same program. See [How it changes code](code.md).
 5. The new wheel is written to a temporary directory, with an updated `RECORD`. This is the list of files and hashes that installers use.
-6. If it is smaller, it moves to its place in one step. If not, the original is copied.
+6. It moves to its place in one step. If there was nothing to remove, it is a copy of the original.
 7. The function returns a `SlimReport`, and `cli` turns that into text or JSON.
 
 A dry run does the same, and leaves out the move. That is why its numbers are exact.
 
 ## Rules that hold everywhere
 
-**Functions return reports.** Each command has a function that returns a frozen dataclass, such as `Report` or `SlimReport`. All text is made in `cli`. So the text, the JSON and the use from Python can't tell different stories.
+**Functions return reports.** Each command has a function that returns a frozen dataclass, such as `Report` or `SlimReport`. `_as_text` and `_as_json` make everything that is printed from it. So the text, the JSON and the use from Python can't tell different stories.
 
 **Unsure means unchanged.** `slim_source` raises `CannotSlimError` when it can't change a module safely. The module then stays as it was, and the report gives the reason. An unknown setting is an error, because ignoring it would hide a typing mistake.
 
