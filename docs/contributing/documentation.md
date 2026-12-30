@@ -45,6 +45,21 @@ A page that uses them starts with `render_macros: true`, as the reference does. 
 
 When you add a command, show it this way in its guide. A test fails if you forget. The examples in `tests/usage` are still needed, because they show what slimify itself doesn't have, such as tests in its wheel.
 
+## Diagrams
+
+Diagrams are written in [D2](https://d2lang.com), as a code block in the page:
+
+````markdown
+```d2
+direction: down
+wheel -> [inspect; slim]
+```
+````
+
+`draw` in `docs/commands.py` turns each block into a drawing when the site is built, so no picture is stored in the repository. A mistake in a diagram fails `just docs`. `uv sync` installs D2. On GitHub you only see the code of the diagram.
+
+The colours come from `docs/assets/extra.css`, so that a diagram fits the site in light and dark mode. It only has the colours that our diagrams use now. If you use another kind of shape, look at it in both modes, and add its colours there.
+
 ## The reference
 
 [Commands](../reference/commands.md) is made from the code each time the site is built. The commands, options and their descriptions are only in `build_parser` in `src/slimify/_options.py`, and `--help` shows the same texts. So to change the reference, change the code. The table with settings in [Configuration](../reference/configuration.md) takes its texts from the options with the same names.

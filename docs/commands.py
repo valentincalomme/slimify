@@ -7,6 +7,7 @@ what slimify makes of its own wheel and code, worked out each time the site is b
 import argparse
 import ast
 import difflib
+import hashlib
 import json
 import os
 import shlex
@@ -18,6 +19,8 @@ from collections.abc import Iterator, Mapping
 from functools import partial
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
+
+from pymdownx.superfences import SuperFencesException
 
 from slimify._options import build_parser
 from slimify._source import slim_source
@@ -143,6 +146,34 @@ def measure_itself(comments: str = "none", docstrings: str = "none") -> str:
     settings = _settings(comments, docstrings)
     report = slim_wheel(_find_wheel(), settings=settings)
     return f"{1 - report.new_size / report.size:.1%}"
+
+
+def draw(source: str, *_: object, **__: object) -> str:
+    """Turn a `d2` code block into a drawing. Zensical calls this for each of them.
+
+    The drawing is part of the page, not an image, so that extra.css can give it the
+    colours of the site, in light and dark mode.
+    """
+    # D2 drops the other layout engines after version 0.12, including its default.
+    options = ["--layout=tala", "--pad=2", "--background=transparent", "--no-xml-tag"]
+    # Two drawings on one page may not share the names that their styles use.
+    salt = hashlib.sha256(source.encode()).hexdigest()
+    try:
+        result = subprocess.run(
+            # The one in .venv, which `uv run` puts first.
+            # ruff: ignore[start-process-with-partial-path]
+            ["d2", *options, f"--salt={salt}", "--stdout-format=svg", "-"],
+            input=source,
+            capture_output=True,
+            encoding="utf-8",
+            check=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as error:
+        # After any other exception, the page shows the source and the build succeeds.
+        reason = getattr(error, "stderr", None) or error
+        message = f"d2 can't draw this:\n{source}\n{reason}"
+        raise SuperFencesException(message) from error
+    return f'<div class="d2">{result.stdout}</div>'
 
 
 def _find_recipes() -> dict[str, dict[str, str]]:

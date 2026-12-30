@@ -44,3 +44,29 @@
 .demo img {
   border-radius: 0.5rem;
 }
+
+/* Diagrams. These are the names that D2 gives to the colours of its theme. */
+.d2 {
+  text-align: center;
+}
+
+.d2 > svg {
+  height: auto;
+  max-width: 100%;
+}
+
+.md-typeset .d2 .fill-N1 {
+  fill: var(--md-default-fg-color);
+}
+
+.md-typeset .d2 .fill-B1 {
+  fill: var(--md-accent-fg-color);
+}
+
+.md-typeset .d2 .fill-B6 {
+  fill: var(--md-code-bg-color);
+}
+
+.md-typeset .d2 .stroke-B1 {
+  stroke: var(--md-accent-fg-color);
+}

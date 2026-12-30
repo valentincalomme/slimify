@@ -137,7 +137,8 @@ docs-wheel:
 # Build the documentation
 [group("docs")]
 docs: docs-wheel
-    uv run zensical build --clean --strict
+    @# With `python -m`, zensical.toml can point to a function in docs/commands.py
+    uv run python -m zensical build --clean --strict
     @# The badge in the README reads site/badge.json, which is published with the documentation.
     uv run slimify badge dist/*.whl --format json -o site/badge.json
 
@@ -149,7 +150,7 @@ links: docs
 # Show the documentation while you work on it
 [group("docs")]
 serve-docs: docs-wheel
-    uv run zensical serve
+    uv run python -m zensical serve
 
 # Record the terminal for the README and the documentation. Needs mise, which gets the rest.
 [group("docs")]

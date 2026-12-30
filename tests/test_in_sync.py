@@ -142,13 +142,14 @@ def test_the_commands_for_contributors_exist() -> None:
 def test_the_drawing_of_the_modules_is_right() -> None:
     """Each arrow is an import, and each import is an arrow or a way along them."""
     text = read("docs/contributing/architecture.md")
-    [drawing] = re.findall(r"flowchart TD\n(.*?)```", text, flags=re.DOTALL)
+    [drawing] = re.findall(r"```d2\n(.*?)```", text, flags=re.DOTALL)
     arrows = {
         (user, used)
         for line in drawing.splitlines()
-        for users, _, targets in [line.partition(" --> ")]
-        for user in users.strip().split(" & ")
-        for used in targets.split(" & ")
+        for users, _, targets in [line.partition(" -> ")]
+        for user in users.strip("[]").split("; ")
+        for used in targets.strip("[]").split("; ")
+        if used
     }
     # The page says that it leaves these two out.
     imports = {pair for pair in find_imports() if pair[1] not in {"settings", "_log"}}

@@ -143,6 +143,10 @@ The price is that these parts can't be read on GitHub, and that a change in slim
 
 The price is that these texts also have to work in a terminal, so they have no links. Explanations belong in the guides.
 
+### Diagrams are written in D2
+
+*Decided*, because D2 looks better than Mermaid. A *working choice* that the drawings are made when the site is built, so the repository holds no pictures. Visitors no longer download Mermaid from another site either. The price is that GitHub, which can draw Mermaid, only shows the code of a diagram, and that the documentation tools are 20 MB larger.
+
 ### Full coverage, with property tests
 
 *Decided.* The fast tests cover every line and branch. Hypothesis helps where a rule holds for every input. Mutation testing is useful now and then, but developers run it by hand and it isn't part of the repository.

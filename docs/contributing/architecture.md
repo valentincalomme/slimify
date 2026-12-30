@@ -33,19 +33,16 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 
 ## Which module uses which
 
-```mermaid
-flowchart TD
-    cli --> _options & _as_json & comments & badge & _build & _config
-    _options & _as_json --> _as_text
-    _as_text --> diagnosis & makeup & dependencies
-    diagnosis --> slimming & verification
-    slimming --> inspection & _source
-    makeup --> inspection & _source
-    comments --> inspection & _source
-    verification --> inspection
-    dependencies --> inspection
-    inspection --> _rules & _references
-    _source --> _references & _trim
+```d2
+direction: down
+cli -> [_options; _as_json; comments; badge; _build; _config]
+[_options; _as_json] -> _as_text
+_as_text -> [diagnosis; makeup; dependencies]
+diagnosis -> [slimming; verification]
+[slimming; makeup; comments] -> [inspection; _source]
+[verification; dependencies] -> inspection
+inspection -> [_rules; _references]
+_source -> [_references; _trim]
 ```
 
 An arrow means "uses". To keep the picture readable, it leaves out `settings` and `_log`, which almost every module uses, and arrows that only skip a step. Arrows only go down: only `cli` prints anything, and only `cli` and `_options` know about options.
