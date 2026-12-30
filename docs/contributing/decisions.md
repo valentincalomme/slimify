@@ -97,6 +97,12 @@ The price is that some files stay that could go. That is the right side to be wr
 
 *Working choice.* Slimify prints its log with `--verbose`, and doesn't keep a log file for each run as npm does. Most failures happen again when the command runs again, and files that nobody asked for are clutter for a tool against clutter. The price is that you have to run a command twice to see why it failed.
 
+### Show the settings as a settings file
+
+*Decided* that users can list the settings that slimify uses. A *working choice* that the list is valid TOML, with the place of each value in a comment. Then a maintainer can save the output from an issue and have the same settings, and a test can check that nothing is missing. JSON would be easier for other programs, but it has no comments.
+
+The list is meant to be pasted in public. So it shows only the server of an index, also when there is no password in front of it, because some indexes put a token in the path.
+
 ### Leave passwords to pip
 
 *Working choice.* A private index often needs a password. pip can already find one in an address, a `.netrc` file or a keyring, so slimify never looks for one itself. The price is that files are downloaded when the index doesn't tell their size without a password.

@@ -13,6 +13,7 @@ import pytest
 
 from slimify import __version__
 from slimify._rules import Category
+from slimify.cli import build_parser
 
 ROOT = Path(__file__).parent.parent
 
@@ -161,6 +162,15 @@ def find_imports() -> Iterator[tuple[str, str]]:
             text = path.read_text(encoding="utf-8")
             for name in re.findall(r"^from slimify\.(\w+) import", text, re.MULTILINE):
                 yield path.stem, name
+
+
+def test_the_form_for_bugs_asks_for_what_exists() -> None:
+    """Someone with a problem should not be sent to a command that is gone."""
+    form = read(".github/ISSUE_TEMPLATE/bug.yml")
+    options = build_parser().parse_args(["config", "--comments", "all", "--verbose"])
+    assert "`slimify config --comments all`" in form
+    assert "`--verbose`" in form
+    assert options.command == "config"
 
 
 def test_the_required_check_waits_for_every_job() -> None:

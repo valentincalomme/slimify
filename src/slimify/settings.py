@@ -123,6 +123,9 @@ class Settings:
     """
     overrides: tuple[Override, ...] = ()
     """Exceptions for some files. If several set the same thing, the last one wins."""
+    # Two settings with the same values are equal, wherever these come from.
+    origins: Mapping[str, str] = field(default_factory=dict, compare=False, repr=False)
+    """Where `load_settings` found each value: `slimify.toml` or `--keep`, by key."""
 
     def __post_init__(self) -> None:
         """Refuse kinds that don't exist, since they would do nothing."""
@@ -212,6 +215,7 @@ def load_settings(
     """
     environ = os.environ if environ is None else environ
     values: dict[str, Any] = {}
+    origins: dict[str, str] = {}
 
     path = Path(config) if config is not None else _find_config(Path(directory))
     if path is None:
@@ -223,6 +227,7 @@ def load_settings(
         if OVERRIDES in content:
             origin = f"{path.name}: {OVERRIDES}"
             values[OVERRIDES] = _convert_overrides(content.pop(OVERRIDES), origin)
+            origins[OVERRIDES] = path.name
         for key, value in content.items():
             if key not in KEYS:
                 choices = _choices([*KEYS, OVERRIDES])
@@ -230,6 +235,7 @@ def load_settings(
                 raise SettingsError(msg)
             origin = f"{path.name}: {key}"
             values[KEYS[key]] = converted = _convert(key, value, origin)
+            origins[key] = path.name
             # These files are usually committed, and often end up in a public place.
             if key in ADDRESSES and urllib.parse.urlsplit(str(converted)).password:
                 msg = (
@@ -242,10 +248,12 @@ def load_settings(
         variable = f"SLIMIFY_{name.upper()}"
         if text := environ.get(variable):
             values[name] = _convert(key, _split(key, text), variable)
+            origins[key] = variable
 
     for key, value in (options or {}).items():
         values[KEYS[key]] = _convert(key, value, f"--{key}")
-    return Settings(**values)
+        origins[key] = f"--{key}"
+    return Settings(**values, origins=origins)
 
 
 def parse_size(text: str) -> int:

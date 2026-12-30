@@ -24,6 +24,7 @@ from typing import TypeVar
 
 from slimify import __version__
 from slimify._build import BuildError, build_wheel
+from slimify._config import format_settings
 from slimify._log import redact
 from slimify.badge import badge_json, badge_markdown
 from slimify.comments import find_comments
@@ -220,9 +221,46 @@ def build_parser() -> argparse.ArgumentParser:
         "docstrings only, as in `sections,private:all`",
     )
 
+    limits = argparse.ArgumentParser(add_help=False)
+    group = limits.add_argument_group("settings for limits")
+    group.add_argument(
+        "--max-size",
+        metavar="SIZE",
+        help="the largest size allowed, such as `500kB` or `2MB`",
+    )
+    group.add_argument(
+        "--max-total-size",
+        metavar="SIZE",
+        help="the largest size allowed for the wheel and its dependencies together; "
+        "asks pip what it would install here",
+    )
+    group.add_argument(
+        "--include-dependencies",
+        metavar="NAMES",
+        help="count only these for the total, with everything that they need",
+    )
+    group.add_argument(
+        "--exclude-dependencies",
+        metavar="NAMES",
+        help="don't count these for the total, nor what only they need",
+    )
+    group.add_argument(
+        "--forbid-comments",
+        metavar="KINDS",
+        help="fail if modules or type stubs still hold these comments, written like "
+        "`comments`; licence notices are fine, but a TODO next to one is not",
+    )
+    lookup = argparse.ArgumentParser(add_help=False)
+    lookup.add_argument_group("settings").add_argument(
+        "--index-url",
+        metavar="URL",
+        help="look up packages in this index, instead of the one that pip is set up "
+        "for; the address can hold a password in the environment, but not in a file",
+    )
+
     inspect = commands.add_parser(
         "inspect",
-        parents=[files],
+        parents=[files, lookup],
         help="show what wheels are made of, and which files are unnecessary",
         description="Show what takes the space in wheels, list the files that look "
         "unnecessary, and estimate how much smaller each wheel would be without them. "
@@ -240,7 +278,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     check = commands.add_parser(
         "check",
-        parents=[files],
+        parents=[files, limits, lookup],
         help="fail if wheels hold unnecessary files or are too large",
         description="Exit with 1 if a wheel holds unnecessary files or comments that "
         "you forbid, or is too large, by itself or with its dependencies.",
@@ -277,6 +315,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _set_up_badge(badge)
 
+    config = commands.add_parser(
+        "config",
+        parents=[code, limits, lookup],
+        help="show which settings are used, and where they come from",
+        description="Print every setting with its value, and the option, variable or "
+        "file that it comes from. This has the format of `slimify.toml`, so someone "
+        "else can use the same settings. Only the server of an address is shown, "
+        "because the rest can hold a password. To see the settings of another command, "
+        "give its options for settings to this one.",
+    )
+    config.set_defaults(run=_config)
+
     return parser
 
 
@@ -301,7 +351,7 @@ def _set_up_inspect(parser: argparse.ArgumentParser) -> None:
         help="show how much is downloaded along with each wheel, and because of which "
         "dependency; asks pip what it would install here",
     )
-    _add_lookup_options(parser)
+    _add_extras(parser)
 
 
 def _set_up_slim(parser: argparse.ArgumentParser) -> None:
@@ -325,35 +375,8 @@ def _set_up_slim(parser: argparse.ArgumentParser) -> None:
 def _set_up_check(parser: argparse.ArgumentParser) -> None:
     parser.set_defaults(run=_check)
     _add_wheels(parser)
-    parser.add_argument(
-        "--max-size",
-        metavar="SIZE",
-        help="the largest size allowed, such as `500kB` or `2MB`",
-    )
-    parser.add_argument(
-        "--max-total-size",
-        metavar="SIZE",
-        help="the largest size allowed for the wheel and its dependencies together; "
-        "asks pip what it would install here",
-    )
-    parser.add_argument(
-        "--include-dependencies",
-        metavar="NAMES",
-        help="count only these for the total, with everything that they need",
-    )
-    parser.add_argument(
-        "--exclude-dependencies",
-        metavar="NAMES",
-        help="don't count these for the total, nor what only they need",
-    )
-    parser.add_argument(
-        "--forbid-comments",
-        metavar="KINDS",
-        help="fail if modules or type stubs still hold these comments, written like "
-        "`comments`; licence notices are fine, but a TODO next to one is not",
-    )
     parser.add_argument("--all", action="store_true", help="list every comment found")
-    _add_lookup_options(parser)
+    _add_extras(parser)
 
 
 def _set_up_verify(parser: argparse.ArgumentParser) -> None:
@@ -412,17 +435,11 @@ def _add_wheels(parser: argparse.ArgumentParser) -> None:
     )
 
 
-def _add_lookup_options(parser: argparse.ArgumentParser) -> None:
+def _add_extras(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--extras",
         metavar="NAMES",
         help="count the dependencies of these extras too, separated by commas",
-    )
-    parser.add_argument(
-        "--index-url",
-        metavar="URL",
-        help="look up packages in this index, instead of the one that pip is set up "
-        "for; the address can hold a password in the environment, but not in a file",
     )
 
 
@@ -635,6 +652,11 @@ def _diagnose(options: argparse.Namespace, settings: Settings) -> int:
         print(json.dumps(_diagnosis_as_dict(diagnosis), indent=2))
     else:
         print(_diagnosis_as_text(diagnosis, show_all=options.all))
+    return 0
+
+
+def _config(_: argparse.Namespace, settings: Settings) -> int:
+    print(format_settings(settings))
     return 0
 
 

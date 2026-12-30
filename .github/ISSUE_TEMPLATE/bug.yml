@@ -1,0 +1,50 @@
+name: Bug
+description: Slimify does something wrong, or stops with an error.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The same wheel, settings and versions give the same result. So with your answers, someone else can see what you see.
+
+        Everyone can read this. Look through what you paste, and take out the names that you want to keep private.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What goes wrong?
+      description: Also say what you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: The command and its output
+      description: Run the command again with `--verbose`, and paste the command and everything that it prints.
+      render: console
+    validations:
+      required: true
+
+  - type: textarea
+    id: settings
+    attributes:
+      label: The output of `slimify config`
+      description: >-
+        Run it in the same directory, with the same options for settings, such as
+        `slimify config --comments all`. It shows your settings, and the versions of slimify
+        and Python. If it stops with an error, paste that.
+      render: toml
+    validations:
+      required: true
+
+  - type: textarea
+    id: wheel
+    attributes:
+      label: The wheel
+      description: >-
+        The name and version of the package if it is on PyPI. If not, a link to the wheel or
+        the project, or a small example that shows the problem. If you can't share any of
+        these, say so, and describe the kind of file that it goes wrong with.
+    validations:
+      required: true
