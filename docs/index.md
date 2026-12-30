@@ -79,6 +79,12 @@ Keep Python wheels tidy and small. Slimify finds the files that your users never
 
 </div>
 
+## Share only what you mean to
+
+Smaller is not the only reason. If your code is developed in private, a wheel can still tell the world about it: a test that shows an open bug, or a TODO that names a customer. Slimify removes tests by default, and comments if you ask.
+
+[Keep internal notes private](guides/privacy.md) also explains what slimify can't hide.
+
 ## Try it
 
 --8<-- "docs/start/index.md:install"

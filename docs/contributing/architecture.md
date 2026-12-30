@@ -12,6 +12,7 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `settings` | Combines options, environment variables and files into one `Settings` object |
 | `inspection` | Opens a wheel, and finds the unnecessary files in it |
 | `slimming` | Writes the smaller wheel |
+| `comments` | Finds the comments that a wheel still holds, for `slimify check` |
 | `makeup` | Measures what a wheel is made of |
 | `verification` | Imports every module of two wheels, and compares what happens |
 | `diagnosis` | Searches for what a package can't do without |
@@ -21,6 +22,7 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `_references` | Finds what a module mentions, with `ast` |
 | `_source` | Removes comments and docstrings from the source of a module |
 | `_trim` | Shortens the text of one docstring |
+| `_log` | Runs other programs, and hides passwords in what gets logged |
 | `_build` | Builds the wheel of a project, for `--build` |
 
 `__main__` makes `python -m slimify` work, and `__init__` only holds the version.
@@ -29,17 +31,18 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 
 ```mermaid
 flowchart TD
-    cli --> slimming & diagnosis & makeup & dependencies & badge & _build
+    cli --> slimming & diagnosis & makeup & comments & dependencies & badge & _build
     diagnosis --> slimming & verification
     slimming --> inspection & _source
     makeup --> inspection & _source
+    comments --> inspection & _source
     verification --> inspection
     dependencies --> inspection
     inspection --> _rules & _references
     _source --> _references & _trim
 ```
 
-An arrow means "uses". To keep the picture readable, it leaves out `settings`, which almost every module uses, and arrows that only skip a step. Arrows only go down: nothing below `cli` prints anything or knows about options.
+An arrow means "uses". To keep the picture readable, it leaves out `settings` and `_log`, which almost every module uses, and arrows that only skip a step. Arrows only go down: nothing below `cli` prints anything or knows about options.
 
 ## What happens during `slimify slim`
 
@@ -58,6 +61,8 @@ A dry run does the same, and leaves out the move. That is why its numbers are ex
 **Functions return reports.** Each command has a function that returns a frozen dataclass, such as `Report` or `SlimReport`. All text is made in `cli`. So the text, the JSON and the use from Python can't tell different stories.
 
 **Unsure means unchanged.** `slim_source` raises `CannotSlimError` when it can't change a module safely. The module then stays as it was, and the report gives the reason. An unknown setting is an error, because ignoring it would hide a typing mistake.
+
+**Everything can be followed.** Each module logs its steps with `logging`, always at the level `DEBUG`, and only `cli` decides whether to show them. Log a step when it explains a result, such as why a file stays. Start other programs with `run` from `_log`, which logs them. Give a text that can hold an address to `redact`, so that a password never gets into a log.
 
 **The same input gives the same wheel.** Order, dates and permissions are copied from the original, and nothing is random. Only the compression differs a little between versions of Python.
 

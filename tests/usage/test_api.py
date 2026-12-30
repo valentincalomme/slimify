@@ -41,6 +41,20 @@ def test_inspect() -> None:
     assert len(tests) == 3
 
 
+def test_comments() -> None:
+    """Find what slimming left behind."""
+    # --8<-- [start:comments]
+    from slimify.comments import find_comments
+    from slimify.settings import Settings
+
+    settings = Settings(forbid_comments=("all",))
+    report = find_comments("dist/greetings-1.0-py3-none-any.whl", settings)
+    for comment in report.comments:
+        print(comment.path, comment.line, comment.text)
+    # --8<-- [end:comments]
+    assert len(report.comments) == 4
+
+
 def test_dependencies(monkeypatch: pytest.MonkeyPatch) -> None:
     """Find out what else gets downloaded."""
     monkeypatch.setenv("PIP_NO_INDEX", "1")
@@ -83,6 +97,18 @@ def test_diagnose() -> None:
         print(need.item.path, need.item.name, need.problem.message)
     # --8<-- [end:diagnose]
     assert [need.item.name for need in diagnosis.needs] == ["greet"]
+
+
+def test_logging() -> None:
+    """Show what slimify does."""
+    # --8<-- [start:logging]
+    import logging
+
+    logging.basicConfig()
+    logging.getLogger("slimify").setLevel(logging.DEBUG)
+    # --8<-- [end:logging]
+    assert logging.getLogger("slimify.slimming").isEnabledFor(logging.DEBUG)
+    logging.getLogger("slimify").setLevel(logging.NOTSET)
 
 
 def test_load_settings() -> None:

@@ -1,5 +1,31 @@
 # Solve problems
 
+## See what slimify did
+
+Add `--verbose` to any command, or `-v` for short:
+
+```console
+$ slimify inspect dist/*.whl --dependencies --verbose
+```
+
+This prints a log to stderr, so the report itself and `--json` stay the same. The log shows:
+
+- the versions of slimify and Python, and the directory that slimify runs in
+- where each setting comes from, with its value
+- each program that slimify starts, such as pip or your build tool, with everything that it printed and how long it took
+- the traceback of every module that `verify` and `diagnose` can't import
+- why a file with the name of a test or an example stays
+- where in slimify an error comes from
+
+Where you can't add an option, set the variable `SLIMIFY_VERBOSE=1`:
+
+| Where | How to see the log |
+| --- | --- |
+| [GitHub Action](limits.md) | Run the failed job again with "Enable debug logging", or set `SLIMIFY_VERBOSE: 1` under `env` |
+| Git hook | `SLIMIFY_VERBOSE=1 git push` |
+
+Read the log before you share it. Slimify hides user names and passwords in web addresses, but the log also has the names of your files and whatever other programs printed.
+
 ## A file that should go is still there
 
 `slimify inspect` says "Not counted" when a file has the name of a test or an example, but your package seems to use it. There are two common reasons:
@@ -7,7 +33,7 @@
 - Your code imports it, or something that is imported does.
 - Your code has a string with its name, such as `open("README.md")`.
 
-Run `slimify inspect --json` to see which files these are, under `in_use`. If you are sure that a file can go, name it with `--remove`. That wins over what slimify finds.
+Run `slimify inspect --json` to see which files these are, under `in_use`. With `--verbose`, the log says why each of them stays. If you are sure that a file can go, name it with `--remove`. That wins over what slimify finds.
 
 ## A file that has to stay is gone
 
@@ -53,12 +79,17 @@ A wheel with a signature inside can't be changed without breaking that signature
 
 ## Dependencies can't be found
 
-`--dependencies`, `--package` and `--max-total-size` ask pip to look up packages, and slimify shows what pip says. Check these:
+`--dependencies`, `--package` and `--max-total-size` ask pip to look up packages, and slimify shows what pip says. Add `--verbose` to see which index pip asked and what it found there. Check these:
 
 - pip or uv is installed.
-- pip can reach your package index. Slimify uses the index that pip is set up for.
+- pip can reach your package index. Slimify uses the index that pip is set up for, unless you [set another one](private-index.md).
+- The password is right, if your index needs one. "401 Error" means that it isn't, or that pip didn't find any.
 - Every dependency has a wheel for your system. Slimify doesn't build packages, because that would run their code.
+
+## Slimify says that it has a bug
+
+Then something happened that slimify didn't expect. It prints where that was, and exits with 2, so it never looks as if your wheel failed a check. Please [report it](https://github.com/valentincalomme/slimify/issues) with what it printed.
 
 ## Something else
 
-Look for your question in the [issues](https://github.com/valentincalomme/slimify/issues), or open a new one. The command, everything that it printed and the name of the wheel help the most.
+Look for your question in the [issues](https://github.com/valentincalomme/slimify/issues), or open a new one. The command, everything that it prints with `--verbose` and the name of the wheel help the most.

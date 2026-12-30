@@ -147,7 +147,11 @@ class TestRunningModules:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Without this check, it would try forever."""
-        monkeypatch.setattr(verification.subprocess, "run", lambda *_, **__: None)
+
+        def fake(command: list[str], **_: object) -> subprocess.CompletedProcess[bytes]:
+            return subprocess.CompletedProcess(command, 1)
+
+        monkeypatch.setattr(verification.subprocess, "run", fake)
         wheel = build_wheel(tmp_path)
         with pytest.raises(OSError, match="could not be started"):
             verify_wheel(wheel, wheel)

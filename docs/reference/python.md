@@ -18,6 +18,14 @@ Without a directory, nothing is written and the report is the same. To replace a
 --8<-- "tests/usage/test_api.py:inspect"
 ```
 
+## Find the comments that are left
+
+```python
+--8<-- "tests/usage/test_api.py:comments"
+```
+
+The settings say which comments to look for. `report.unreadable` lists modules that this version of Python can't read.
+
 ## Count the dependencies
 
 ```python
@@ -50,6 +58,14 @@ This reads the same files and environment variables as the command line.
 
 ```python
 --8<-- "tests/usage/test_api.py:settings"
+```
+
+## Logging
+
+The functions print nothing. They use the standard `logging` module, with loggers below `slimify`:
+
+```python
+--8<-- "tests/usage/test_api.py:logging"
 ```
 
 ## Errors

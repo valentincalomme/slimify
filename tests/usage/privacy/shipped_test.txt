@@ -1,0 +1,5 @@
+@pytest.mark.xfail(reason="a token still works after a password change")
+def test_password_change_signs_out():
+    token = sign_in("ada", password="old")
+    change_password("ada", "new")
+    assert not is_signed_in(token)

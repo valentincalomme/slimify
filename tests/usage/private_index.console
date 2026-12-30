@@ -1,0 +1,2 @@
+$ SLIMIFY_INDEX_URL=https://ci:password@packages.example.org/simple slimify check shop/*.whl --max-total-size 6MB
+shop-1.0-py3-none-any.whl (30.8 kB, 5.5 MB with dependencies): ok

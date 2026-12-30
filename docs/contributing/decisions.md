@@ -25,6 +25,18 @@ A [plugin for hatch](ideas.md) is an idea for later. It would call the same func
 
 *Decided.* Slimify does not only make wheels smaller. It also shows what takes the space, including dependencies, and lets maintainers set a limit. Many wheels are large for a reason that no tool can remove, and only a person who sees it can act on it.
 
+### Privacy is a reason to slim too
+
+*Decided.* When a project is developed in private, its wheels can still disclose open bugs through tests, and internal notes through comments. Slimify is also there to prevent that.
+
+It is a *working choice* that the defaults stay the same, and that the documentation is open about the limits. Slimify doesn't hide code, and only changes wheels. Someone who trusts it too much is worse off than someone who looks for themselves.
+
+### Forbidding comments is a setting of its own
+
+*Decided* that `slimify check` can refuse a wheel that still holds comments. It is a *working choice* that `forbid-comments` does this, and not `comments`. The hook checks a wheel before it is slimmed, so with one setting it would fail for everyone who lets slimify remove comments later.
+
+What someone chose to keep is accepted. A module that can't be read is not, because a check that passes without looking gives false comfort.
+
 ### Pure Python, without dependencies
 
 *Decided* that it is pure Python, and a *working choice* that it has no dependencies. A tool against needless downloads should not cause many itself. It can also run from a checkout without being installed, and the GitHub Action does that.
@@ -68,6 +80,16 @@ The price is that some files stay that could go. That is the right side to be wr
 ### Ask pip about dependencies
 
 *Working choice.* Working out versions is hard, and users would notice each difference with what they really get. pip can answer without installing anything. The price is that it only answers for the system it runs on.
+
+### Show a log when asked, and don't write files
+
+*Working choice.* Slimify prints its log with `--verbose`, and doesn't keep a log file for each run as npm does. Most failures happen again when the command runs again, and files that nobody asked for are clutter for a tool against clutter. The price is that you have to run a command twice to see why it failed.
+
+### Leave passwords to pip
+
+*Working choice.* A private index often needs a password. pip can already find one in an address, a `.netrc` file or a keyring, so slimify never looks for one itself. The price is that files are downloaded when the index doesn't tell their size without a password.
+
+Slimify refuses a password in a settings file, because those are usually committed. There is no setting for a second index, because pip then takes the highest version from either, also when a stranger published it under the name of a private package.
 
 ### Search for what is needed
 

@@ -1,0 +1,13 @@
+# What `just record` needs on top of mise.toml. The first recording downloads it, so that
+# people who never record don't have to. `just upgrade` changes the versions here too.
+[tools]
+vhs = "2.0.1"
+# The ffmpeg in mise's own registry is 670 MB in 139 packages. This is a single program.
+# mise doesn't recognise the names of the files for ARM.
+"github:jellyfin/jellyfin-ffmpeg" = { version = "8.1.4-1", platforms = { linux-arm64 = { asset_pattern = "*_portable_linuxarm64-gpl.tar.xz" }, macos-arm64 = { asset_pattern = "*_portable_macarm64-gpl.tar.xz" } } }
+# The font in docs/demo.tape. Without it, VHS picks another one and doesn't say so.
+"github:JetBrains/JetBrainsMono" = "2.304"
+
+[env]
+# Where VHS looks for fonts on Linux. On macOS and Windows, it only looks in the system's folders.
+XDG_DATA_DIRS = { value = "{{ tools['github:JetBrains/JetBrainsMono'].path }}:{{ get_env(name='XDG_DATA_DIRS', default='/usr/local/share:/usr/share') }}", tools = true }

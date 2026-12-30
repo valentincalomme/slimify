@@ -20,11 +20,13 @@ nav = [
     { "Make wheels smaller" = [
       { "Slim a wheel" = "guides/slimming.md" },
       { "Choose your settings" = "guides/profiles.md" },
+      { "Keep internal notes private" = "guides/privacy.md" },
       { "Use any build backend" = "guides/backends.md" },
     ] },
     { "Keep an eye on the size" = [
       { "See what a wheel is made of" = "guides/makeup.md" },
       { "Limit the size" = "guides/limits.md" },
+      { "Use a private index" = "guides/private-index.md" },
       { "Make a badge" = "guides/badge.md" },
     ] },
     { "Be sure that it works" = [
