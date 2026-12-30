@@ -12,8 +12,8 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 from slimify._references import References, defines_tests, find_references, parse
-from slimify._rules import Category, categorize, is_test_filename, matches
-from slimify.settings import Settings
+from slimify._rules import Category, categorize, is_test_filename
+from slimify.settings import Settings, matches
 
 __all__ = ["Category", "FlaggedFile", "InvalidWheelError", "Report", "inspect_wheel"]
 

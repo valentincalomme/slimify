@@ -6,10 +6,9 @@ import re
 import tomllib
 from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass, replace
+from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
 from typing import Any
-
-from slimify._rules import matches
 
 __all__ = [
     "Comments",
@@ -72,10 +71,12 @@ class Override:
     """Patterns of files, like those of `Settings.keep`."""
     comments: tuple[str, ...] | None = None
     docstrings: tuple[str, ...] | None = None
+    forbid_comments: tuple[str, ...] | None = None
 
     def __post_init__(self) -> None:
         """Refuse the same mistakes as in the settings for all files."""
-        _check_kinds(self.comments or (), self.docstrings or ())
+        comments = (*(self.comments or ()), *(self.forbid_comments or ()))
+        _check_kinds(comments, self.docstrings or ())
 
 
 @dataclass(frozen=True)
@@ -98,12 +99,14 @@ class Settings:
     """If given, only these count for the total, with everything that they need."""
     exclude_dependencies: tuple[str, ...] = ()
     """These don't count for the total, and neither does what only they need."""
+    forbid_comments: tuple[str, ...] = ()
+    """Comments that `slimify check` doesn't accept, written like `comments`."""
     overrides: tuple[Override, ...] = ()
     """Exceptions for some files. If several set the same thing, the last one wins."""
 
     def __post_init__(self) -> None:
         """Refuse kinds that don't exist, since they would do nothing."""
-        _check_kinds(self.comments, self.docstrings)
+        _check_kinds((*self.comments, *self.forbid_comments), self.docstrings)
 
     def for_file(self, path: PurePosixPath) -> "Settings":
         """Return the settings for one file, with the overrides for it filled in.
@@ -115,14 +118,12 @@ class Settings:
         >>> settings.for_file(PurePosixPath("demo/core.py")).comments
         ('all',)
         """
-        comments, docstrings = self.comments, self.docstrings
+        values: dict[str, Any] = {}
         for override in self.overrides:
             if matches(path, override.files):
-                if override.comments is not None:
-                    comments = override.comments
-                if override.docstrings is not None:
-                    docstrings = override.docstrings
-        return replace(self, comments=comments, docstrings=docstrings, overrides=())
+                given = {name: getattr(override, name) for name in OVERRIDABLE.values()}
+                values |= {k: v for k, v in given.items() if v is not None}
+        return replace(self, overrides=(), **values)
 
     def docstring_parts(self, scopes: Collection[str]) -> set[str]:
         """Return what has to go from a docstring that is in all of these scopes.
@@ -146,6 +147,11 @@ class Settings:
         """Whether docstrings can change in any module."""
         return any(part.docstrings for part in (self, *self.overrides))
 
+    @property
+    def forbids_comments(self) -> bool:
+        """Whether `slimify check` has to look for comments in any module."""
+        return any(part.forbid_comments for part in (self, *self.overrides))
+
 
 KEYS = {
     "comments": "comments",
@@ -156,6 +162,7 @@ KEYS = {
     "max-total-size": "max_total_size",
     "include-dependencies": "include_dependencies",
     "exclude-dependencies": "exclude_dependencies",
+    "forbid-comments": "forbid_comments",
 }
 SIZES = frozenset({"max-size", "max-total-size"})
 PATTERNS = frozenset({"keep", "remove"})
@@ -163,7 +170,7 @@ NAMES = frozenset({"include-dependencies", "exclude-dependencies"})
 # Not in KEYS, because only a file can hold it. An option or a variable has one value,
 # and an override needs several that belong together.
 OVERRIDES = "overrides"
-OVERRIDE_KEYS = ("files", "comments", "docstrings")
+OVERRIDABLE = {key: KEYS[key] for key in ("comments", "docstrings", "forbid-comments")}
 
 
 def load_settings(
@@ -220,6 +227,18 @@ def parse_size(text: str) -> int:
     return int(float(found[1]) * UNITS[found[2] or "b"])
 
 
+def matches(path: PurePosixPath, patterns: Iterable[str]) -> bool:
+    """Tell whether a pattern matches a file, or a directory that it is in.
+
+    >>> matches(PurePosixPath("demo/tests/data/a.csv"), ["demo/tests"])
+    True
+    """
+    names = [str(part) for part in (path, *path.parents[:-1])]
+    return any(
+        fnmatchcase(name, pattern.rstrip("/")) for pattern in patterns for name in names
+    )
+
+
 def _find_config(directory: Path) -> Path | None:
     for name in CONFIG_FILES:
         path = directory / name
@@ -255,18 +274,18 @@ def _convert_overrides(value: object, origin: str) -> tuple[Override, ...]:
 
 
 def _convert_override(table: Mapping[str, object], origin: str) -> Override:
-    if unknown := [key for key in table if key not in OVERRIDE_KEYS]:
-        choices = _choices(OVERRIDE_KEYS)
+    if unknown := [key for key in table if key not in {"files", *OVERRIDABLE}]:
+        choices = _choices(["files", *OVERRIDABLE])
         msg = f"{origin}: unknown setting {unknown[0]!r}, use {choices}"
         raise SettingsError(msg)
     files = table.get("files")
     if isinstance(files, str):
         files = [files]
     if not files or table.keys() == {"files"}:
-        msg = f"{origin}: it needs files, and comments or docstrings"
+        msg = f"{origin}: it needs files, and one of {_choices(OVERRIDABLE)}"
         raise SettingsError(msg)
     values: dict[str, Any] = {
-        key: _convert(key, value, f"{origin}: {key}")
+        OVERRIDABLE[key]: _convert(key, value, f"{origin}: {key}")
         for key, value in table.items()
         if key != "files"
     }

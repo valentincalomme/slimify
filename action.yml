@@ -14,6 +14,9 @@ inputs:
   max-total-size:
     description: The largest size allowed for a wheel and its dependencies together, such as 5MB. Without it, the settings of the project are used.
     default: ""
+  forbid-comments:
+    description: Comments that the wheels may not hold, such as todos or all. Without it, the settings of the project are used.
+    default: ""
 
 runs:
   using: composite
@@ -31,6 +34,7 @@ runs:
         WHEELS: ${{ inputs.wheels }}
         SLIMIFY_MAX_SIZE: ${{ inputs.max-size || env.SLIMIFY_MAX_SIZE }}
         SLIMIFY_MAX_TOTAL_SIZE: ${{ inputs.max-total-size || env.SLIMIFY_MAX_TOTAL_SIZE }}
+        SLIMIFY_FORBID_COMMENTS: ${{ inputs.forbid-comments || env.SLIMIFY_FORBID_COMMENTS }}
         SLIMIFY_ACTION: ${{ github.action_path }}
       # Slimify has no dependencies, so it runs without being installed.
       run: |

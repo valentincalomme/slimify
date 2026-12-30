@@ -12,6 +12,7 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `settings` | Combines options, environment variables and files into one `Settings` object |
 | `inspection` | Opens a wheel, and finds the unnecessary files in it |
 | `slimming` | Writes the smaller wheel |
+| `comments` | Finds the comments that a wheel still holds, for `slimify check` |
 | `makeup` | Measures what a wheel is made of |
 | `verification` | Imports every module of two wheels, and compares what happens |
 | `diagnosis` | Searches for what a package can't do without |
@@ -29,10 +30,11 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 
 ```mermaid
 flowchart TD
-    cli --> slimming & diagnosis & makeup & dependencies & badge & _build
+    cli --> slimming & diagnosis & makeup & comments & dependencies & badge & _build
     diagnosis --> slimming & verification
     slimming --> inspection & _source
     makeup --> inspection & _source
+    comments --> inspection & _source
     verification --> inspection
     dependencies --> inspection
     inspection --> _rules & _references

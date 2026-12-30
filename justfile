@@ -13,6 +13,10 @@ upcoming := "3.16"
 isolated := "uv run --isolated --no-default-groups --group test"
 pytest := "pytest --doctest-modules -n auto --dist worksteal"
 
+# Markdown is left out, because the formatter breaks the lines that include an example
+
+code := "src tests docs/commands.py"
+
 # List the commands
 default:
     @just --list
@@ -23,11 +27,11 @@ install:
     uv sync
     uv run prek install --prepare-hooks
 
-# Upgrade uv, just, all dependencies and the git hooks. Needs mise.
+# Upgrade uv, just, VHS, all dependencies and the git hooks. Needs mise.
 [group("setup")]
 upgrade:
-    mise upgrade --bump
-    mise lock
+    mise --env record upgrade --bump
+    mise --env record lock
     uv lock --upgrade
     uv sync
     uv run prek update
@@ -40,26 +44,26 @@ check: lint typecheck test
 [group("check")]
 ci: check changes docs build
 
-# Run the linters
+# Run the linters, and all git hooks that check files
 [group("check")]
 lint:
     just --fmt --check
     uv run deptry src
-    uv run ruff check --no-fix pyproject.toml src tests docs/commands.py
-    uv run ruff format --check src tests docs/commands.py
-    uv run prek run --all-files entry-name entry-text entry-added entry-deprecated entry-removed entry-fixed
+    uv run ruff check --no-fix pyproject.toml {{ code }}
+    uv run ruff format --check {{ code }}
+    uv run prek run --all-files --skip lint --skip typecheck
 
 # Run the type checker
 [group("check")]
 typecheck:
-    uv run ty check src tests docs/commands.py
+    uv run ty check {{ code }}
 
 # Fix what the linter can fix, and format the code
 [group("check")]
 fix:
     just --fmt
-    uv run ruff check --fix pyproject.toml src tests docs/commands.py
-    uv run ruff format src tests docs/commands.py
+    uv run ruff check --fix pyproject.toml {{ code }}
+    uv run ruff format {{ code }}
 
 # Check the messages of the commits that are not on main yet
 [group("check")]
@@ -142,10 +146,10 @@ links: docs
 serve-docs:
     uv run zensical serve
 
-# Record the terminal for the README and the documentation. This needs VHS 2 and ffmpeg.
+# Record the terminal for the README and the documentation. Needs mise, which gets the rest.
 [group("docs")]
 record:
-    uv run vhs docs/demo.tape
+    mise --env record exec -- uv run vhs docs/demo.tape
 
 # Build the package, and check how PyPI will show it
 [group("release")]

@@ -1,0 +1,3 @@
+[tool.slimify]
+comments = ["all"]
+docstrings = ["private:all"]

@@ -17,14 +17,16 @@ Keep Python wheels tidy and small.
 
 Wheels often hold files that their users never need, such as tests, C sources and development leftovers. Slimify finds them, and writes a smaller wheel without them. If you want to go further, it can also remove comments and parts of docstrings, and you choose which.
 
+That also helps you to share only what you mean to. Tests can show bugs that are still open, and comments can hold notes that were meant for colleagues. [Keep internal notes private](https://valentincalomme.github.io/slimify/guides/privacy/) shows what slimify removes, and what it can't hide.
+
 ![A terminal, where slimify inspect lists the tests in a wheel, and slimify slim writes a wheel without them that is 46.3% smaller](https://valentincalomme.github.io/slimify/assets/demo.gif)
 
 ## Install
 
-The first release is being tried out, as version 0.1.0rc1. Give that version when you install it, because without it you get an older, empty package. You need Python 3.11 or later. Slimify has no dependencies, and works with every build backend.
+The first release is still being tried out. Until it is final, you need `--prerelease allow`, because without it you get an older, empty package. You need Python 3.11 or later. Slimify has no dependencies, and works with every build backend.
 
 ```bash
-uv tool install slimify==0.1.0rc1
+uv tool install --prerelease allow slimify
 ```
 
 ## Quick start
@@ -79,7 +81,7 @@ Add `--dry-run` instead of `-o slimmed` to see the same report without writing a
 
 - `slimify inspect` shows what a wheel is made of, and lists unnecessary files.
 - `slimify slim` writes smaller wheels. By default it only removes files. On request it also removes comments, all of them or only directives such as `noqa` and TODOs, and parts of docstrings, of all docstrings or for example only private ones.
-- `slimify check` fails when a wheel is larger than the limit you set, or holds unnecessary files. There is a GitHub Action, and a hook for prek and pre-commit.
+- `slimify check` fails when a wheel is larger than the limit you set, or holds unnecessary files, or comments that you forbid. There is a GitHub Action, and a hook for prek and pre-commit.
 - `slimify verify` imports every module of the old and the new wheel, and reports differences.
 - `slimify inspect --dependencies` shows how much is downloaded along with a wheel, and because of which dependency.
 - `slimify inspect --package rich` looks inside any package from PyPI.

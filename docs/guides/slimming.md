@@ -187,8 +187,9 @@ Here all comments go, except for those in `greetings/core.py`. The docstrings go
 
 - `files` takes one pattern or a list. They work like [those of `--keep`](#choose-files-yourself).
 - `comments` and `docstrings` take the same values as the general settings, and replace those for these files. Use `none` to leave them all in. What you leave out follows the general setting.
+- `forbid-comments` works here too. If you [forbid comments](privacy.md#let-slimify-guard-it) and let a module keep them, set it to `none` for that module, or `slimify check` fails.
 - If several overrides set the same thing for a file, the last one wins. So put the exceptions below the rule.
-- Overrides also count when you use `--comments` or `--docstrings`, because those only replace the general settings.
+- Overrides also count when you use options such as `--comments`, because those only replace the general settings.
 - A file that `keep` matches never changes, also when an override matches it.
 
 ## Protect code

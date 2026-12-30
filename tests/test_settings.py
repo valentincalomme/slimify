@@ -240,7 +240,7 @@ class TestOverrides:
             ),
             pytest.param(
                 "[{files = 'a'}]",
-                "number 1: it needs files, and comments or docstrings",
+                "number 1: it needs files, and one of comments, docstrings",
                 id="no-settings",
             ),
             pytest.param(

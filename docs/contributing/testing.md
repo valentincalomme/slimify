@@ -5,6 +5,7 @@
 | Place | What it tests | Speed |
 | --- | --- | --- |
 | `tests/test_*.py` | One module each, with small wheels and sources that the test makes itself | Fast |
+| `tests/test_in_sync.py` | Facts that are written in more than one file, such as the supported versions of Python | Fast |
 | `tests/test_properties.py` | Rules that hold for every input, with examples that Hypothesis makes up | Fast |
 | Examples in docstrings | That the example is right | Fast |
 | `tests/usage` | Everything that the documentation shows | Fast, except for a few that build packages |
@@ -20,6 +21,47 @@ These tests carry the most weight, so be careful when you change them:
 - The standard library of Python is slimmed, and has to stay the same program.
 - The test suites of a few real packages run against their slimmed wheels.
 - Slimify slims itself, and the slimmed copy has to pass the tests and give the same result.
+
+## Make a test tell what should happen
+
+Someone who only reads the names in a test file should learn what slimify does, and someone who sees a failure in CI should know what is wrong without opening the test. The names together tell a story:
+
+```text
+tests/test_trim.py::TestSections::test_go_in_every_style[numpy]
+tests/test_trim.py::TestSections::test_end_where_other_text_starts[google]
+tests/test_trim.py::TestLiterals::test_keep_their_quotes[r"""]
+```
+
+**Group tests in classes.** A class is about one subject, and its docstring says what matters about it. Its tests go from what usually happens to the exceptions. A file about a single subject doesn't need a class. Neither do tests that have nothing in common.
+
+**Name the behaviour, not the function.** `test_never_promises_too_much` says more than `test_message`. The docstring says why it matters, or what the name leaves out.
+
+**Name the cases of a parametrized test** if the values don't speak for themselves. `[docstrings0]` or `[1000-761]` tells nobody what broke:
+
+```python
+pytest.param(1000, 761, "23% smaller", id="23.9% is rounded down"),
+```
+
+**Use subtests to check several things about one result.** A failure in one doesn't hide the others, and each has a name:
+
+```python
+def test_removes_only_files_by_default(tmp_path: Path, subtests: pytest.Subtests) -> None:
+    report = slim_wheel(build_wheel(tmp_path), tmp_path / "out")
+    with subtests.test("the tests are gone"):
+        assert {file.path for file in report.removed} == TESTS
+    with subtests.test("no code is changed"):
+        assert report.changed == ()
+```
+
+If the cases don't share a result, use `parametrize`. Those run on their own, so you can start a single one. Don't use subtests with Hypothesis, which runs a test many times.
+
+**Say what is wrong when an assertion fails.** pytest shows both sides of a comparison, and often that is enough. Add a message when it isn't, as for a number, something that is true or false, or a check in a loop:
+
+```python
+assert len(result) < len(source), "nothing was removed"
+```
+
+Two of these rules are settings: pytest refuses two cases with the same name, and Ruff wants a docstring for every test and class.
 
 ## Coverage
 
