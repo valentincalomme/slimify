@@ -79,6 +79,14 @@ A *working choice* that they start with `# slimify:`, like those of other tools 
 
 ## How it stays safe
 
+### Slimming is deterministic and idempotent
+
+*Decided.* The same wheel and settings give the same result, and slimming that result changes nothing. Otherwise nobody can reproduce a problem, or check that a wheel was made from what its author says.
+
+It is a *working choice* that this means the same files on every system, but the same bytes only on the same system. Python compresses with the zlib that it was built with. The same bytes everywhere would take a compressor of our own, or files that are not compressed.
+
+The price is that the size of the new wheel has no say in what is removed. An earlier version kept the original if the new wheel wasn't smaller, and that could differ between systems.
+
 ### Follow the imports, don't trust names
 
 *Working choice.* The first version only had rules for paths. On real wheels, these flagged `django.test`, the files that `boto3` and `botocore` read, and the C sources that Cython and Numba use for compiling. Now imports and names in strings can clear a file. See [How it finds unnecessary files](files.md).
@@ -96,6 +104,12 @@ The price is that some files stay that could go. That is the right side to be wr
 ### Show a log when asked, and don't write files
 
 *Working choice.* Slimify prints its log with `--verbose`, and doesn't keep a log file for each run as npm does. Most failures happen again when the command runs again, and files that nobody asked for are clutter for a tool against clutter. The price is that you have to run a command twice to see why it failed.
+
+### Show the settings as a settings file
+
+*Decided* that users can list the settings that slimify uses. A *working choice* that the list is valid TOML, with the place of each value in a comment. Then a maintainer can save the output from an issue and have the same settings, and a test can check that nothing is missing. JSON would be easier for other programs, but it has no comments.
+
+The list is meant to be pasted in public. So it shows only the server of an index, also when there is no password in front of it, because some indexes put a token in the path.
 
 ### Leave passwords to pip
 

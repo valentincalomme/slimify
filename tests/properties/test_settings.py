@@ -4,12 +4,11 @@ import json
 import tomllib
 from pathlib import Path
 
-from hypothesis import given
+from hypothesis import assume, example, given
 from hypothesis import strategies as st
 
-from slimify.settings import (
-    load_settings,
-)
+from slimify._config import format_settings, hide_address
+from slimify.settings import Override, Settings, load_settings
 from tests.properties.helpers import same_directory
 
 PATTERNS = st.text(
@@ -58,3 +57,49 @@ class TestSettings:
         assert load_settings(options, directory=nowhere, environ={}) == from_file, (
             "options give other settings than the file"
         )
+
+
+TEXTS = st.lists(st.text(st.characters(exclude_categories=["Cs"]))).map(tuple)
+COMMENTS = st.lists(st.text(st.characters(exclude_categories=["Cs"])).map("#{}".format))
+
+
+class TestShowingSettings:
+    """`slimify config` shows the settings in use, to use again or send to others."""
+
+    @same_directory
+    @given(
+        keep=TEXTS,
+        comments=COMMENTS.map(tuple),
+        size=st.none() | st.integers(0),
+        files=TEXTS.filter(bool),
+    )
+    def test_shown_settings_can_be_used_again(
+        self,
+        tmp_path: Path,
+        keep: tuple[str, ...],
+        comments: tuple[str, ...],
+        size: int | None,
+        files: tuple[str, ...],
+    ) -> None:
+        """Whatever is in them, `slimify config` makes a file with the same settings."""
+        override = Override(files=files, comments=comments)
+        original = Settings(comments, keep=keep, max_size=size, overrides=(override,))
+        # Addresses lose their password, so these are not the same afterwards.
+        assume("://" not in repr(original))
+        path = tmp_path / "slimify.toml"
+        path.write_text(format_settings(original), encoding="utf-8")
+        assert load_settings(config=path, environ={}) == original, (
+            "the output gives other settings"
+        )
+
+    @given(st.text())
+    @example("a/b")
+    @example("[")
+    @example("a@b/c@d")
+    def test_a_password_never_shows(self, password: str) -> None:
+        """Also when someone forgot to encode it, which makes the address ambiguous."""
+        address = f"https://ann:{password}@example.org/simple"
+        assert hide_address(address) in {
+            "https://example.org/****",
+            "https://****/****",
+        }

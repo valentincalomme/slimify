@@ -1,0 +1,6 @@
+# Without this, people could skip the form for bugs, and leave out what is needed to repeat one.
+blank_issues_enabled: false
+contact_links:
+  - name: Solve problems
+    url: https://valentincalomme.github.io/slimify/guides/problems/
+    about: What messages mean, and what to do about them.

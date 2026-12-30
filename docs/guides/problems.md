@@ -1,3 +1,7 @@
+---
+render_macros: true
+---
+
 # Solve problems
 
 ## See what slimify did
@@ -26,6 +30,14 @@ Where you can't add an option, set the variable `SLIMIFY_VERBOSE=1`:
 
 Read the log before you share it. Slimify hides user names and passwords in web addresses, but the log also has the names of your files and whatever other programs printed.
 
+## A setting seems to do nothing
+
+Run `slimify config` in the same directory, with the same options. It shows [every setting with the place that it comes from](../reference/configuration.md#see-which-settings-are-used). Often another place wins, such as an environment variable, or slimify reads another file than you expect.
+
+Without any settings, everything is a default. This is slimify in an empty directory:
+
+{{ run_on_itself("slimify config") }}
+
 ## A file that should go is still there
 
 `slimify inspect` says "Not counted" when a file has the name of a test or an example, but your package seems to use it. There are two common reasons:
@@ -39,11 +51,11 @@ Run `slimify inspect --json` to see which files these are, under `in_use`. With 
 
 Name it with `--keep`, or with [`keep` in your settings](../reference/configuration.md). This happens when only other packages use the file, or when your code puts its name together while running.
 
-If slimify removed a file that a package clearly uses, that is a bug. Please [report it](https://github.com/valentincalomme/slimify/issues) with the name of the package.
+If slimify removed a file that a package clearly uses, that is a bug. Please [report it](#report-a-bug) with the name of the package.
 
 ## The package breaks after slimming
 
-This almost always comes from docstrings. [`slimify diagnose`](diagnose.md) finds the ones that are needed, and shows the line that needs them. If the package also breaks without `--docstrings`, please [report it](https://github.com/valentincalomme/slimify/issues).
+This almost always comes from docstrings. [`slimify diagnose`](diagnose.md) finds the ones that are needed, and shows the line that needs them. If the package also breaks without `--docstrings`, please [report it](#report-a-bug).
 
 ## A module is left unchanged
 
@@ -88,8 +100,16 @@ A wheel with a signature inside can't be changed without breaking that signature
 
 ## Slimify says that it has a bug
 
-Then something happened that slimify didn't expect. It prints where that was, and exits with 2, so it never looks as if your wheel failed a check. Please [report it](https://github.com/valentincalomme/slimify/issues) with what it printed.
+Then something happened that slimify didn't expect. It prints where that was, and exits with 2, so it never looks as if your wheel failed a check. Please [report it](#report-a-bug) with what it printed.
 
-## Something else
+## Report a bug
 
-Look for your question in the [issues](https://github.com/valentincalomme/slimify/issues), or open a new one. The command, everything that it prints with `--verbose` and the name of the wheel help the most.
+Look for your problem in the [issues](https://github.com/valentincalomme/slimify/issues) first. If it isn't there, open a new one. The form asks for:
+
+- the command, and everything that it prints with `--verbose`
+- the output of `slimify config` with the same options, which holds your settings and the versions of slimify, Python and zlib
+- the wheel, the name of the package or a small example, or that you can't share any of these
+
+The same wheel, settings and versions give the same result, so with all of these someone else can see what you see. If `slimify config` fails too, its message is what the form needs.
+
+Everyone can read an issue. Read what you paste first, because settings and logs can have the names of files that you keep private.

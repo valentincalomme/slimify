@@ -1,0 +1,13 @@
+$ SLIMIFY_DOCSTRINGS=sections slimify config --comments todos
+# slimify 0.1.0rc1, CPython 3.13.18 on Linux x86_64, zlib 1.3
+
+comments = ["todos"]  # from --comments
+docstrings = ["sections"]  # from SLIMIFY_DOCSTRINGS
+keep = ["greetings/tests/public/*"]  # from slimify.toml
+remove = []  # default
+max-size = 500000  # from slimify.toml
+# max-total-size is not set
+include-dependencies = []  # default
+exclude-dependencies = []  # default
+forbid-comments = []  # default
+# index-url is not set

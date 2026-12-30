@@ -1,0 +1,11 @@
+name: Idea or question
+description: Suggest something new, or ask something that the documentation doesn't answer.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do?
+      description: Describe what you want to reach, and how you do it now.
+    validations:
+      required: true
