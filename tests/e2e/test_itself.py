@@ -23,6 +23,7 @@ def wheel(environment: Environment, tmp_path_factory: pytest.TempPathFactory) ->
     return path
 
 
+@pytest.mark.slow
 @pytest.mark.network
 @pytest.mark.parametrize("docstrings", ["sections,doctests", "all"])
 def test_slimmed_slimify_still_works(
@@ -47,5 +48,5 @@ def test_slimmed_slimify_still_works(
     assert (output / wheel.name).read_bytes() == report.output.read_bytes()
 
     ignored = [f"--rootdir={ROOT}", f"--ignore={ROOT / 'tests' / 'e2e'}"]
-    quiet = ["-q", "-p", "no:cacheprovider"]
-    run_python(site, "-m", "pytest", *quiet, *ignored, ROOT / "tests")
+    options = ["-q", "-p", "no:cacheprovider", "-n", "auto"]
+    run_python(site, "-m", "pytest", *options, *ignored, ROOT / "tests")

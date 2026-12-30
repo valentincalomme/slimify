@@ -485,7 +485,10 @@ def test_module_scopes(path: str, scopes: set[str]) -> None:
 
 def test_scopes_add_up() -> None:
     """A docstring loses the parts of every scope that it is in."""
-    source = 'def _f():\n    """Do.\n\n    Args:\n        a: b\n\n    >>> 1\n    1\n\n    More."""\n'
+    source = (
+        'def _f():\n    """Do.\n\n    Args:\n        a: b\n\n'
+        '    >>> 1\n    1\n\n    More."""\n'
+    )
     both = slim(source, docstrings=("sections", "private:doctests"))
     assert both.rstrip() == 'def _f():\n    """Do.\n\n    More."""'
     assert slim(source, docstrings=("public:all", "magic:all")) == source

@@ -244,6 +244,7 @@ class _Checks:
         if self.command is None:
             return None
         # The user wrote this command, to be run on their own computer.
+        # ruff: ignore[subprocess-popen-with-shell-equals-true]
         result = subprocess.run(
             self.command,
             shell=True,

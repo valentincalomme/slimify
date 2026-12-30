@@ -12,6 +12,8 @@
 | `tests/usage` | Everything that the documentation shows | Fast, except for a few that build packages |
 | `tests/e2e` | That slimmed wheels install and work, with real packages from PyPI | Slow |
 
+If you find a bug that you can't fix now, or want to write the tests first, mark them as [expected failures](workflow.md#tests).
+
 Start with a fast test. Add one in `tests/e2e` when the question is whether pip, Python or a real package accepts the result. `tests/demo.py` makes the wheel of `greetings`, the example package in most tests and pages.
 
 These tests carry the most weight, so be careful when you change them:

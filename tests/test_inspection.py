@@ -299,7 +299,7 @@ def test_data_directory_can_be_a_file(make_wheel: MakeWheel, path: str) -> None:
 def test_rejects_wheels_that_point_nowhere(
     make_wheel: MakeWheel, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The system refuses to read before the start of a file, but the wheel is to blame."""
+    """The system refuses to read before the start of a file, but blame the wheel."""
     wheel = make_wheel({**CORE, "demo/tests/test_core.py": TEST})
 
     def fail(code: int) -> Callable[..., bytes]:

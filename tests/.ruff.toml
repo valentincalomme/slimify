@@ -1,0 +1,22 @@
+# Added to the settings in pyproject.toml
+extend = "../pyproject.toml"
+
+[lint]
+ignore = [
+    # Nothing here gets input from others, and pytest needs assert
+    "S",
+
+    # Some private functions are tested directly
+    "import-private-name",
+    "private-member-access",
+
+    # In an assert, the expected value says more than a name for it, or than `not`
+    "compare-to-empty-string",
+    "magic-value-comparison",
+
+    # These fixtures protect tests that don't know they need it
+    "pytest-fixture-autouse",
+
+    # .gitignore says what the folders are for
+    "undocumented-public-package",
+]

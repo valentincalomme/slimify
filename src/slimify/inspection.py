@@ -322,8 +322,8 @@ def _installed_paths(names: Iterable[str]) -> Iterator[tuple[str, PurePosixPath]
         if top.endswith(".dist-info"):
             continue
         if top.endswith(".data"):
-            if len(path.parts) > 2 and path.parts[1] in {"purelib", "platlib"}:
-                yield name, PurePosixPath(*path.parts[2:])
+            if (rest := path.parts[2:]) and path.parts[1] in {"purelib", "platlib"}:
+                yield name, PurePosixPath(*rest)
             continue
         yield name, path
 

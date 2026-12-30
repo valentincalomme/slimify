@@ -8,7 +8,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from xml.etree import ElementTree
+from xml.etree import ElementTree as ET
 
 import pytest
 
@@ -29,6 +29,8 @@ class Package:
     source: tuple[str, str]
     tests: tuple[str, ...]
     """What to run from the source distribution."""
+    skipped: tuple[str, ...] = ()
+    """Tests that take up to minutes, for reasons that slimming can't change."""
 
 
 PACKAGES = [
@@ -75,6 +77,7 @@ PACKAGES = [
             "cbf08fd0af284dc69718b9b76a8e6203df624d70209ea511e4219d350c856f63",
         ),
         tests=("tests",),
+        skipped=("test_concurrent_consumers", "test_lcg_mitigation", "test_primes"),
     ),
     Package(
         module="tabulate",
@@ -126,6 +129,8 @@ def run_tests(package: Package, site: Path, source: Path) -> dict[str, str]:
 
     report = site / "report.xml"
     options = ["-q", "-p", "no:cacheprovider", f"--junitxml={report}"]
+    if package.skipped:
+        options += ["-k", f"not ({' or '.join(package.skipped)})"]
     paths = [source / path for path in package.tests]
     # Some tests fail without the original too, for example for lack of a tool.
     run_python(site, "-m", "pytest", *options, "--rootdir", source, *paths, check=False)
@@ -133,10 +138,11 @@ def run_tests(package: Package, site: Path, source: Path) -> dict[str, str]:
         f"{case.get('classname')}::{case.get('name')}": ",".join(
             child.tag for child in case if child.tag in {"failure", "error", "skipped"}
         )
-        for case in ElementTree.parse(report).iter("testcase")
+        for case in ET.parse(report).iter("testcase")
     }
 
 
+@pytest.mark.slow
 @pytest.mark.network
 @pytest.mark.parametrize("package", PACKAGES, ids=lambda package: package.module)
 def test_own_tests_give_the_same_result(

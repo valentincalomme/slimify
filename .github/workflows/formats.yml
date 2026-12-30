@@ -1,6 +1,7 @@
 name: formats
-# Checks the title and commits of a pull request. It is separate from ci.yml, because it
-# also runs when only the title changes, and the tests don't have to run again for that.
+# Checks the title, commits and changelog entry of a pull request. It is separate from
+# ci.yml, because it also runs when only the title changes, and the tests don't have to run
+# again for that.
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
@@ -28,3 +29,18 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           BASE: origin/${{ github.base_ref }}
         run: just check-commits "$BASE"
+
+      # Users don't notice the other types of changes, so those need no entry.
+      - name: Check that the changelog describes the change
+        if: >-
+          startsWith(github.event.pull_request.title, 'feat') ||
+          startsWith(github.event.pull_request.title, 'fix') ||
+          startsWith(github.event.pull_request.title, 'perf') ||
+          contains(github.event.pull_request.title, '!:')
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          just check-change "$BASE" || {
+            echo "::error::Describe this change in a file in changes/, see CONTRIBUTING.md. If users won't notice it, give the title another type, such as refactor."
+            exit 1
+          }

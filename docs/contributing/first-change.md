@@ -46,7 +46,7 @@ For a new rule, also ask what could go wrong. Could a package need a file with t
 
 ## 5. Tell the users
 
-- If people will notice the change, describe it for the changelog. Use the number of your pull request, or leave it out if you don't have one yet:
+- If people will notice the change, describe it for the changelog. A `feat` or `fix` always needs this. Use the number of your pull request, or leave it out if you don't have one yet:
 
     ```bash
     just change added
@@ -71,4 +71,4 @@ This step is for a change of your own.
 
 Commit with a message in the [format of the project](workflow.md#pull-requests-and-commits), such as `feat: remove files of direnv`. A git hook tells you if something is wrong with it. Push your branch, and open a pull request with the same kind of title.
 
-In the description, say why the change is needed and how you tested it. CI then runs the tests on Linux, macOS and Windows, with every supported version of Python.
+In the description, say why the change is needed and how you tested it. CI then runs the tests on Linux with every supported version of Python, and on macOS and Windows with the oldest and newest.

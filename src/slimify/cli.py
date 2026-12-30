@@ -2,6 +2,7 @@
 
 import argparse
 import glob
+import itertools
 import json
 import sys
 from collections.abc import Callable, Generator, Iterable, Sequence
@@ -95,6 +96,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _fail(f"{name}{error.strerror or error}")
 
 
+# This is long, but it is only a list.
+# ruff: ignore[too-many-statements]
 def build_parser() -> argparse.ArgumentParser:
     """Describe the commands and their options."""
     parser = argparse.ArgumentParser(
@@ -329,9 +332,9 @@ def _inspect(options: argparse.Namespace, settings: Settings) -> int:
             ),
         )
     if options.json:
-        print(json.dumps([_as_dict(*report) for report in reports], indent=2))
+        print(json.dumps(list(itertools.starmap(_as_dict, reports)), indent=2))
     elif options.markdown and reports:
-        print("\n\n".join(_as_markdown(*report) for report in reports))
+        print("\n\n".join(itertools.starmap(_as_markdown, reports)))
     elif reports:
         texts = [_as_text(*report, show_all=options.all) for report in reports]
         print("\n\n".join(texts))
@@ -453,7 +456,7 @@ def _verify(options: argparse.Namespace, _: Settings) -> int:
 
 
 def _diagnose(options: argparse.Namespace, settings: Settings) -> int:
-    wheel, *others = glob.glob(options.wheel) or [options.wheel]
+    wheel, *others = _expand(options.wheel)
     if others:
         msg = f"{options.wheel} matches {len(others) + 1} files, choose one wheel"
         raise SettingsError(msg)
@@ -626,14 +629,23 @@ def _badge(options: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def _expand(pattern: str) -> list[str]:
+    """Return the files that match, since not every shell expands dist/*.whl itself.
+
+    Those on Windows don't, for example.
+    """
+    # Path.glob refuses absolute paths.
+    # ruff: ignore[glob]
+    return glob.glob(pattern) or [pattern]
+
+
 def _for_each_wheel(
     wheels: Iterable[str], action: Callable[[str], Result]
 ) -> tuple[list[Result], int]:
     """Go on after a wheel that can't be read, and return the exit code too."""
     results: list[Result] = []
     code = 0
-    # Not every shell expands dist/*.whl, those on Windows for example don't.
-    for wheel in [path for given in wheels for path in glob.glob(given) or [given]]:
+    for wheel in [path for given in wheels for path in _expand(given)]:
         try:
             results.append(action(wheel))
         except (
@@ -805,8 +817,8 @@ def _as_text(
     if report.in_use:
         lines += [
             (
-                f"Not counted: {_count(report.in_use)} with such a name that the package "
-                "itself seems to use."
+                f"Not counted: {_count(report.in_use)} with such a name that the "
+                "package itself seems to use."
             ),
             "",
         ]

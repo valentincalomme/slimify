@@ -411,7 +411,10 @@ def _download_size(url: str) -> int:
     try:
         if parts.scheme == "file":
             return Path(urllib.request.url2pathname(parts.path)).stat().st_size
+        # The address comes from pip, which would download from it too.
+        # ruff: ignore[suspicious-url-open-usage]
         request = urllib.request.Request(url, method="HEAD")
+        # ruff: ignore[suspicious-url-open-usage]
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
             return int(response.headers["Content-Length"])
     except (OSError, TypeError, ValueError) as error:

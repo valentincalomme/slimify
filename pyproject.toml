@@ -48,7 +48,7 @@ dev = [
 docs = ["zensical >= 0.1.8"]
 lint = [
     "deptry >= 0.25.1", # Finds imports in the package that users don't have, such as tests
-    "ruff >= 0.6.3",
+    "ruff >= 0.17.0",
     "ty >= 1.5.0",
 ]
 # Not part of dev, because only `just build` and `just release` need it.
@@ -67,13 +67,47 @@ test = [
     "towncrier >= 25.8.0",
 ]
 
+# Folders with other needs have a .ruff.toml, which adds to these settings.
+[tool.ruff]
+src = [".", "src"] # Otherwise, the folders with a .ruff.toml take slimify for a dependency
+
 [tool.ruff.lint]
-# ty doesn't complain about functions without type annotations, so ruff does.
-extend-select = ["ANN"]
+# Every rule is on, also the new ones after an upgrade of Ruff. If one is wrong about a line,
+# use a comment such as `# ruff: ignore[print]`. Turn it off here or in a .ruff.toml only if
+# it doesn't fit at all.
+select = ["ALL"]
+preview = true
+ignore = [
+    # The formatter already takes care of it
+    "missing-trailing-comma",
+
+    # Docstrings here say in a sentence what is returned or raised, if it isn't obvious
+    "missing-docstring-returns-section",
+    "missing-docstring-yields-section",
+    "undocumented-raised-exception",
+
+    # The LICENSE file is enough
+    "missing-copyright-notice",
+
+    # Starting other programs is part of the job, and Ruff can't tell which input is safe
+    "subprocess-without-shell-equals-true",
+    "suspicious-subprocess-import",
+
+    # A limit on these leads to worse code: a name explains something, and the errors
+    # that a try has to catch can come from any line in it
+    "too-many-locals",
+    "too-many-statements-in-try-clause",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/slimify/cli.py" = ["print"] # The only module that prints
 
 [tool.ruff.lint.flake8-bugbear]
 # These never change, so they are safe as the default of a parameter
 extend-immutable-calls = ["pathlib.PurePosixPath"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
 
 [tool.ty.environment]
 extra-paths = ["scripts"]
@@ -120,8 +154,12 @@ type = [
 [tool.pytest.ini_options]
 addopts = "--strict-markers"
 testpaths = ["src", "tests"]
+xfail_strict = true # A test that is expected to fail, but passes, is a failure
 pythonpath = ["scripts"]
-markers = ["network: downloads packages from PyPI"]
+markers = [
+    "network: downloads packages from PyPI",
+    "slow: runs other test suites, and is left out where `just test-quick` is used",
+]
 
 [tool.coverage.run]
 branch = true

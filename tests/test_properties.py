@@ -4,6 +4,7 @@ A test here describes what is always true, and Hypothesis looks for an example t
 breaks it. When it finds one, fix the code and add the example with `@example`.
 """
 
+import contextlib
 import csv
 import json
 import tomllib
@@ -239,10 +240,8 @@ def test_damaged_wheel_is_refused_or_read(tmp_path: Path, data: st.DataObject) -
         content[position] = data.draw(st.integers(0, 255))
     wheel.write_bytes(content)
     for action in (inspect_wheel, measure_wheel, slim_wheel):
-        try:
+        with contextlib.suppress(InvalidWheelError):
             action(wheel)
-        except InvalidWheelError:
-            pass
 
 
 # --- Settings and numbers -----------------------------------------------------------
@@ -436,6 +435,7 @@ class FakeTrial:
     """A package of which things can be removed, without any files."""
 
     def __init__(self, count: int) -> None:
+        """Make this many things."""
         self.items = tuple(Item(str(n)) for n in range(count))
         self.removed: set[Item] = set()
 
@@ -448,6 +448,7 @@ class FakeChecks:
     """A package that breaks when all things of a group are gone."""
 
     def __init__(self, trial: FakeTrial, groups: Mapping[str, list[set[int]]]) -> None:
+        """Set the groups that each module needs."""
         self.trial = trial
         self.groups = {
             where: [{trial.items[n] for n in group} for group in found]

@@ -53,8 +53,6 @@ jobs:
       fail-fast: false
       matrix:
         os:
-          - macos
-          - windows
           - ubuntu
         python:
           - "3.11"
@@ -62,12 +60,20 @@ jobs:
           - "3.13"
           - "3.14"
           - "3.15"
+        # Most bugs show up on any system or on any version, so the other systems only test
+        # the oldest and newest version. full-tests.yml tests every combination.
+        include:
+          - { os: macos, python: "3.11" }
+          - { os: macos, python: "3.15" }
+          - { os: windows, python: "3.11" }
+          - { os: windows, python: "3.15" }
     steps:
       - uses: $/.github/actions/setup
 
       - name: Run tests
-        run: just test-on ${{ matrix.python }}
+        run: just test-quick ${{ matrix.python }}
 
+  # These also run the slow tests, on the oldest and newest version of Python
   dependencies:
     runs-on: ubuntu-latest
     strategy:
@@ -116,4 +122,17 @@ jobs:
 
       - name: Check that it was refused
         if: ${{ steps.refused.outcome != 'failure' }}
+        run: exit 1
+
+  # The rules of main require this check, so that they don't have to list every job above.
+  # Without `always`, it would be skipped after a failure, and GitHub accepts that.
+  passed:
+    name: ci passed
+    if: always()
+    needs: [qa, test, dependencies, action]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check that every job succeeded
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
         run: exit 1

@@ -25,9 +25,6 @@ concurrency:
   group: release
   cancel-in-progress: false
 
-env:
-  UV_LOCKED: "1"
-
 jobs:
   build:
     name: check the version and build
@@ -36,12 +33,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # Installs uv and just, with the versions in mise.toml
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      - uses: $/.github/actions/setup
         with:
           # Nothing from an earlier run may end up in what is published
           cache: false
@@ -80,13 +72,17 @@ jobs:
           path: notes.md
           if-no-files-found: error
 
-  # The same checks as for every pull request, on every system and version of Python
+  # The same checks as for every pull request
   ci:
     uses: ./.github/workflows/ci.yml
 
+  # Every test on every system and version of Python
+  full-tests:
+    uses: ./.github/workflows/full-tests.yml
+
   pypi:
     name: publish to PyPI
-    needs: [build, ci]
+    needs: [build, ci, full-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:

@@ -18,6 +18,7 @@ from slimify._trim import trim_docstring
 from slimify.settings import Comments, Docstrings, Settings
 
 CODING = re.compile(r"^[ \t\f]*#.*?coding[:=]")
+LAST_CODING_LINE = 2  # Python ignores an encoding below it
 LICENCE = re.compile(r"copyright|licen[cs]e|spdx-|\(c\)\s*\d{4}|©", re.IGNORECASE)
 DIRECTIVE = re.compile(r"#\s*slimify:\s*(keep|skip-file)\b")
 TODO = re.compile(r"#[\s:!-]*(todo|fixme|xxx|hack)\b", re.IGNORECASE)
@@ -192,15 +193,15 @@ def _remove_comments(
     comments: Collection[str],
     kept: set[int],
 ) -> None:
-    kept = kept | _licence_lines(lines, found)
+    kept_lines = kept | _licence_lines(lines, found)
     if Comments.ALL not in comments:
         found = _choose_comments(lines, found, comments)
     for number, column in found:
         line = lines[number - 1]
         if (
-            number in kept
+            number in kept_lines
             or (number == 1 and line.startswith("#!"))
-            or (number <= 2 and CODING.match(line))
+            or (number <= LAST_CODING_LINE and CODING.match(line))
         ):
             continue
         ending = "\r" if line.endswith("\r") else ""

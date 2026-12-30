@@ -28,9 +28,11 @@ uv downloads every version of Python that you don't have yet. [prek](https://pre
 | `just coverage` | Run the fast tests, and check that they cover every line and branch |
 | `just fix` | Fix what the linter can fix, and format the code |
 | `just check-commits` | Check the messages of the commits that are not on `main` yet |
+| `just check-change` | Check that your branch has an entry for the changelog |
 | `just docs` | Build the documentation |
 | `just record` | Record the terminal again, for the README and the documentation |
 | `just test-on 3.14` | Run the tests on one version of Python |
+| `just test-quick 3.14` | The same, without the slow tests that run other test suites |
 | `just test-lowest` | Run the tests on the oldest Python, with the lowest versions that `pyproject.toml` allows |
 | `just test-highest` | Run the tests on the newest Python, with the newest versions that exist |
 | `just test-all` | Run the tests on every supported version, and with the lowest and highest dependencies |
@@ -44,7 +46,34 @@ uv downloads every version of Python that you don't have yet. [prek](https://pre
 
 The tests have to cover every line and every branch, and `just coverage` fails below 100%. Tests that install wheels or start other test suites are left out of that, so the fast tests have to do it by themselves. If a line can't be reached, remove it instead of excluding it.
 
+**Slow tests** run the test suites of other packages, or that of slimify itself, before and after slimming. Mark such a test with `@pytest.mark.slow`.
+
+A pull request runs the slow tests on Linux, with the lowest and highest versions. The other tests run there on every Python version, and on macOS and Windows on the oldest and newest. A release and a weekly run do everything everywhere. If a test fails there but passed in your pull request, `just test-on` runs the same tests for one version of Python.
+
 **Property tests** are in `tests/test_properties.py`. [Hypothesis](https://hypothesis.readthedocs.io) makes up input and looks for an example that breaks a rule. Add one when you can say what is always true, such as "a slimmed wheel holds everything that the report doesn't mention", or when there is something to compare with, such as pip. When it finds a bug, add that example to an ordinary test too. Pull requests use the same examples each time, so they never fail by chance. `just explore` tries 5,000 new examples for each test. Run it after you change what they test. CI runs it every week.
+
+**Expected failures** describe what slimify should do but doesn't do yet. Write the test first, and mark it:
+
+```python
+@pytest.mark.xfail(raises=AssertionError, reason="the badge rounds 99.6% to 100%, see #12")
+```
+
+- When you find a bug, add a test that shows it, even if you don't fix it now. Without a fix, that is a pull request of its own, with a link to the issue in `reason`.
+- When you build something new, you can commit the marked tests first. The checks then pass on every commit.
+- When the test passes, pytest fails until you remove the mark. So remove it in the commit that makes the test pass, and keep the test.
+
+`raises` makes sure that the test fails for the reason you expect. Any other error is still a failure. For a crash, name the exception instead of `AssertionError`.
+
+## Linting
+
+[Ruff](https://docs.astral.sh/ruff/) runs with every rule on, except those that `pyproject.toml` turns off and gives a reason for. When it reports something, try these in order:
+
+1. Change the code. `just fix` does it for you where it can.
+2. If the rule is wrong about this line, say why in a comment, and put `# ruff: ignore[name-of-the-rule]` on the line below it.
+3. If the rule doesn't fit a whole folder, turn it off in the `.ruff.toml` of that folder, with the reason. `tests`, `tests/usage` and `scripts` have one. Each adds to the settings of the folder above it. `src/slimify` can't have one, because it would end up in the wheel.
+4. If it doesn't fit anywhere, turn it off in `pyproject.toml`.
+
+A new version of Ruff can bring new rules, which are on from the start. `uv.lock` has the version, so they only show up in the pull request that upgrades it.
 
 ## The terminal recording
 
@@ -124,11 +153,11 @@ Commits and pull requests describe a moment. Documentation, this guide and specs
 ## When a new Python comes out
 
 1. In the `justfile`, add the version to `test-all`, change `newest`, and set `upcoming` to the next one.
-2. Add it to the classifiers in `pyproject.toml` and to the versions in `.github/workflows/ci.yml`.
+2. Add it to the classifiers in `pyproject.toml`, and to the versions in `ci.yml` and `full-tests.yml` in `.github/workflows`. In `ci.yml`, macOS and Windows should test the new version instead of the one before it.
 
 ## Changelog
 
-If people who use slimify will notice your change, describe it in the same pull request, with `just change added 12`. That makes a small file in [changes](https://github.com/valentincalomme/slimify/tree/main/changes), so two pull requests never change the same lines. [towncrier](https://towncrier.readthedocs.io) puts them together at a release.
+If people who use slimify will notice your change, describe it in the same pull request, with `just change added 12`. The title of the pull request decides whether that is required: `feat`, `fix`, `perf` and everything with an exclamation mark need an entry, and the other types don't. If you fix something that is not released yet, change the entry that describes it instead. That makes a small file in [changes](https://github.com/valentincalomme/slimify/tree/main/changes), so two pull requests never change the same lines. [towncrier](https://towncrier.readthedocs.io) puts them together at a release.
 
 You can also write the file by hand, without installing anything: `changes/12.added.md`, with one line in [this format](#changelog-entries).
 

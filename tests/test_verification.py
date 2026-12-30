@@ -3,9 +3,8 @@
 import json
 import os
 import subprocess
-from collections.abc import Callable
 from pathlib import Path
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -18,6 +17,9 @@ from slimify.verification import (
     verify_wheel,
 )
 from tests.demo import build_wheel
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 def test_same_wheel(tmp_path: Path) -> None:

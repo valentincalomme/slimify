@@ -4,6 +4,9 @@ name: setup
 description: Check out the repository, install uv and just, and make uv keep to uv.lock.
 
 inputs:
+  cache:
+    description: Reuse the uv and just that an earlier run installed.
+    default: "true"
   fetch-depth:
     description: How many commits to check out. 0 is the whole history.
     default: "1"
@@ -21,6 +24,8 @@ runs:
 
     # Installs uv and just, with the versions in mise.toml
     - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      with:
+        cache: ${{ inputs.cache }}
 
     - if: inputs.locked == 'true'
       shell: bash
