@@ -1,5 +1,5 @@
-# Publishes the version that main has now to PyPI, and makes the tag and the GitHub release.
-# It only runs when someone starts it: Actions > release > Run workflow.
+# Merging a pull request that changes the version publishes that version to PyPI, and makes
+# the tag and the GitHub release. Any other merge publishes nothing.
 # PyPI trusts this workflow, with the environment "pypi", so no token is stored anywhere.
 # The steps of a release are in CONTRIBUTING.md.
 #
@@ -10,6 +10,12 @@
 name: release
 
 on:
+  push:
+    branches: [main]
+    # The version is the only thing in this file
+    paths: [src/slimify/__init__.py]
+
+  # To try again, when a release failed and the fix is on main
   workflow_dispatch:
 
 permissions:
