@@ -5,6 +5,7 @@
 | Place | What it tests | Speed |
 | --- | --- | --- |
 | `tests/test_*.py` | One module each, with small wheels and sources that the test makes itself | Fast |
+| `tests/cli` | The commands: a file for each, and one for what they print | Fast |
 | `tests/test_in_sync.py` | Facts that are written in more than one file, such as the supported versions of Python | Fast |
 | `tests/test_properties.py` | Rules that hold for every input, with examples that Hypothesis makes up | Fast |
 | Examples in docstrings | That the example is right | Fast |
@@ -33,6 +34,8 @@ tests/test_trim.py::TestLiterals::test_keep_their_quotes[r"""]
 ```
 
 **Group tests in classes.** A class is about one subject, and its docstring says what matters about it. Its tests go from what usually happens to the exceptions. A file about a single subject doesn't need a class. Neither do tests that have nothing in common.
+
+**Split a file when it gets long.** Around 400 lines is a good moment to look for a second subject in it. Move that to a file of its own, or make a folder with a file for each part, such as `tests/cli`. Fixtures that they share go in its `conftest.py`. If a file is only long because one subject needs many cases, leave it whole.
 
 **Name the behaviour, not the function.** `test_never_promises_too_much` says more than `test_message`. The docstring says why it matters, or what the name leaves out.
 
