@@ -60,6 +60,7 @@ It reads the settings of your project. These inputs are optional:
 | `wheels` | The wheels to check, `dist/*.whl` by default |
 | `max-size` | The largest size allowed, instead of the one in your settings |
 | `max-total-size` | The same for the wheel and its dependencies together, counted for Python 3.13 on the system of the job |
+| `forbid-comments` | Comments that the wheels may not hold, see [Keep internal notes private](privacy.md#let-slimify-guard-it) |
 
 ## Before you push
 

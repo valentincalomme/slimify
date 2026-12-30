@@ -50,6 +50,10 @@ If other packages import your tests, or run them after installation, tell slimif
 
 If you build a wheel only to install it in your own image, no one reads it. Use the settings for a command line tool. Run your own tests against the slimmed wheel, because then you know that everything you use works.
 
+## A package from a private repository
+
+Tests and comments can tell outsiders about open bugs, customers and plans. Then size isn't the main reason to remove them. [Keep internal notes private](privacy.md) has the settings, and what else to look at, such as the source distribution.
+
 ## When you are not sure
 
 Look at what a step saves before you choose it:

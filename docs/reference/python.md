@@ -18,6 +18,14 @@ Without a directory, nothing is written and the report is the same. To replace a
 --8<-- "tests/usage/test_api.py:inspect"
 ```
 
+## Find the comments that are left
+
+```python
+--8<-- "tests/usage/test_api.py:comments"
+```
+
+The settings say which comments to look for. `report.unreadable` lists modules that this version of Python can't read.
+
 ## Count the dependencies
 
 ```python

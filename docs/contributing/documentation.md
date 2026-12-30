@@ -29,7 +29,7 @@ UPDATE_EXAMPLES=1 just test tests/usage
 git diff tests/usage
 ```
 
-The README is also shown on GitHub and PyPI, which can't include files. Its examples are run too, but you change them by hand.
+The README is also shown on GitHub and PyPI, which can't include files. Its examples are copies, and a test fails when they differ from the files.
 
 ## The reference
 
@@ -71,8 +71,8 @@ If a link works in a browser but not in the check, add it to `exclude` in `lyche
 
 `docs/assets/demo.gif` is at the top of the README and the documentation. [VHS](https://github.com/charmbracelet/vhs) makes it from the script `docs/demo.tape`.
 
-When you push a change to a `.tape` file, the `record` workflow makes the recording again and adds it to your branch as a commit. So you don't need VHS yourself. Run `git pull` before you continue, and look at the new recording in the pull request. If a command in the script fails, so does the workflow. In a fork, turn on Actions first, or run `just record`.
+When you push a change to a `.tape` file, or to the output of its commands in `tests/usage/inspect.console` and `slim.console`, the `record` workflow makes the recording again and adds it to your branch as a commit. So you don't need VHS yourself. Run `git pull` before you continue, and look at the new recording in the pull request. If a command in the script fails, so does the workflow. In a fork, turn on Actions first, or run `just record`.
 
-When the output of `slimify inspect` or `slimify slim` changes but the script doesn't, start the [workflow](https://github.com/valentincalomme/slimify/actions/workflows/record.yml) by hand on your branch. No check notices that the recording is old.
+You can also start the [workflow](https://github.com/valentincalomme/slimify/actions/workflows/record.yml) by hand on your branch.
 
-To try out a script, use `just record`. It needs VHS 2 or later and ffmpeg.
+To try out a script, use `just record`. The first time, [mise](https://mise.jdx.dev) downloads VHS, ffmpeg and the font, about 70 MB. `mise install` leaves them out, because few people need them. The versions are in `mise.record.toml`, and the workflow uses the same ones. On macOS and Windows, VHS only finds fonts that are installed on the system, so install [JetBrains Mono](https://www.jetbrains.com/lp/mono/) yourself there. Without it, the recording has another font.

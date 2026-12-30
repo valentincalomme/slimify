@@ -40,7 +40,7 @@ The workflow for a release does the same, and then uploads `dist`:
 
 It starts when you push a tag such as `v1.2.0`. No password is needed if you tell PyPI once that it can [trust this workflow](https://docs.pypi.org/trusted-publishers/), with the environment `pypi`.
 
-- The source distribution goes to `dist` unchanged. Slimify only changes wheels, and the source should have your tests.
+- The source distribution goes to `dist` unchanged. Slimify only changes wheels, and the source should have your tests. If your repository is private, read [what the source distribution gives away](../guides/privacy.md#the-other-ways-out) first.
 - Slimming is the last change to the wheel. Tools such as `auditwheel` come before it. Signing comes after it.
 - If a step fails, nothing is published.
 
