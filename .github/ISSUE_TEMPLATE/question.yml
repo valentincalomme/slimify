@@ -1,0 +1,17 @@
+name: Question
+description: Ask something that the documentation doesn't answer.
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: What would you like to know?
+      description: Also say what you want to reach, because there may be another way.
+    validations:
+      required: true
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: Where did you look, and what did you try?
+      description: This shows which page should have had the answer.

@@ -192,6 +192,14 @@ def test_the_form_for_bugs_asks_for_what_exists() -> None:
     assert options.command == "config"
 
 
+def test_the_form_for_files_asks_for_what_exists() -> None:
+    """It asks for the log, which says why files stay."""
+    form = read(".github/ISSUE_TEMPLATE/file.yml")
+    options = build_parser().parse_args(["inspect", "dist/demo.whl", "--verbose"])
+    assert "`slimify inspect dist/*.whl --verbose`" in form
+    assert options.command == "inspect"
+
+
 def test_the_required_check_waits_for_every_job() -> None:
     """The rules of main only see `ci passed`, so a job it misses can fail freely."""
     _, _, text = read(".github/workflows/ci.yml").partition("\njobs:\n")

@@ -62,6 +62,20 @@ repos:
         files: (\.py|^pyproject\.toml)$
         pass_filenames: false
 
+      # GitHub silently leaves out a form with a mistake in it. uv.lock has the version.
+      - id: issue-forms
+        name: forms for issues are valid
+        entry: uv run check-jsonschema --builtin-schema vendor.github-issue-forms
+        language: system
+        files: ^\.github/ISSUE_TEMPLATE/.+\.yml$
+        exclude: /config\.yml$
+
+      - id: issue-config
+        name: the page to choose a form is valid
+        entry: uv run check-jsonschema --builtin-schema vendor.github-issue-config
+        language: system
+        files: ^\.github/ISSUE_TEMPLATE/config\.yml$
+
       - id: commit-message
         name: 'commit message such as "feat: add size limits", see docs/contributing/pull-requests.md'
         entry: just check-message

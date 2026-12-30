@@ -1,0 +1,20 @@
+name: Documentation
+description: A page is wrong, unclear or missing.
+labels: [documentation]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Which page?
+      description: Its address. If a page is missing, say where you looked for it.
+      placeholder: https://valentincalomme.github.io/slimify/start/
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or unclear?
+      description: Say what you wanted to know or do, and where the page lost you. You don't need to have a better text.
+    validations:
+      required: true

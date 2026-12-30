@@ -49,6 +49,7 @@ nav = [
   ] },
   { "Contribute" = [
     "contributing/index.md",
+    { "Raise an issue" = "contributing/issues.md" },
     { "Work on slimify" = [
       { "Make your first change" = "contributing/first-change.md" },
       { "Set up the project" = "contributing/setup.md" },
