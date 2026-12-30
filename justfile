@@ -155,9 +155,3 @@ release version:
 [group("release")]
 notes version:
     @{{ if version =~ "rc" { "uv run towncrier build --draft --version " + version } else { "cat CHANGELOG.md" } }} | awk '/^## / { found = $2 == "{{ version }}"; next } found { print; lines++ } END { exit !lines }'
-
-# Check that a tag is on main, matches the version, and has release notes
-[group("release")]
-check-tag tag: (notes trim_start_match(tag, "v"))
-    git merge-base --is-ancestor HEAD origin/main
-    test "$(uv run slimify --version)" = "{{ trim_start_match(tag, "v") }}"
