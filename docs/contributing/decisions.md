@@ -121,7 +121,7 @@ The price is that these parts can't be read on GitHub, and that a change in slim
 
 ### Slimify slims its own wheel
 
-*Decided.* The wheel on PyPI has no comments. Its docstrings stay, because slimify can also be used from Python, and editors show them. The price is that people who read the installed code have to look in the repository for the reasons behind it.
+*Decided.* The wheel on PyPI has no comments and no private docstrings, and only the first line of the public ones. Most people use slimify as a command. Using it from Python is for advanced users, who can [look things up](../reference/python.md). The price is that editors show less, and that people who read the installed code have to look in the repository for the reasons behind it.
 
 ### The code is the source of the reference
 

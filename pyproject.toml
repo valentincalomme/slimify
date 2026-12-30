@@ -76,6 +76,7 @@ test = [
 # --8<-- [start:slimify]
 [tool.slimify]
 comments = "all"
+docstrings = ["details", "private:all"]
 # --8<-- [end:slimify]
 
 # Folders with other needs have a .ruff.toml, which adds to these settings.
