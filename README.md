@@ -4,7 +4,7 @@
 [![Python versions](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fvalentincalomme%2Fslimify%2Fmain%2Fpyproject.toml)](https://github.com/valentincalomme/slimify/blob/main/pyproject.toml)
 [![Downloads per month](https://img.shields.io/pypi/dm/slimify)](https://pypistats.org/packages/slimify)
 [![Package repositories](https://img.shields.io/repology/repositories/python:slimify?label=package%20repositories)](https://repology.org/project/python:slimify/versions)
-[![GitHub stars](https://img.shields.io/github/stars/valentincalomme/slimify?style=flat&label=stars)](https://github.com/valentincalomme/slimify/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/valentincalomme/slimify?style=flat&label=stars)](https://github.com/valentincalomme/slimify)
 [![License: MIT](https://img.shields.io/github/license/valentincalomme/slimify)](https://github.com/valentincalomme/slimify/blob/main/LICENSE)
 [![Slimify](https://img.shields.io/endpoint?url=https%3A%2F%2Fvalentincalomme.github.io%2Fslimify%2Fbadge.json)](https://valentincalomme.github.io/slimify/guides/badge/)
 
