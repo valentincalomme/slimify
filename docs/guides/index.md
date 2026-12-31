@@ -40,6 +40,10 @@ Each guide answers one question. If slimify is new to you, [get started](../star
 
     What takes the space, in a wheel and in its dependencies.
 
+- **[See why a wheel grew](growth.md)**
+
+    What a new version adds, compared with the last release.
+
 - **[Limit the size](limits.md)**
 
     Stop wheels that are too large, with a GitHub Action or a hook.

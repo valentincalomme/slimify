@@ -104,6 +104,7 @@ Add one step after the one that builds your wheels. It replaces them with smalle
 - `slimify check` fails when a wheel is larger than the limit you set, or holds unnecessary files, or comments that you forbid. There is a hook for prek and pre-commit.
 - The [GitHub Action](https://valentincalomme.github.io/slimify/guides/action/) slims, verifies and checks your wheels in one step.
 - With Hatch, [a build hook](https://valentincalomme.github.io/slimify/guides/hatch/) slims every wheel while it is built. Every other build backend works too, with `slimify slim` after the build.
+- `slimify compare` shows what made a wheel larger than an older one, for example than your latest release on PyPI.
 - `slimify verify` imports every module of the old and the new wheel, and reports differences. `slimify slim --verify` does that before it writes anything.
 - `slimify inspect --dependencies` shows how much is downloaded along with a wheel, and because of which dependency.
 - `slimify inspect --package rich` looks inside any package from PyPI.
