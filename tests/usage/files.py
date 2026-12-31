@@ -35,6 +35,16 @@ def test_help():
 """
 
 
+LANGUAGES = ("de", "es", "it", "pl", "pt", "sv")
+NEXT = {
+    "greetings/cli.py": "from greetings.core import greet\n\nmain = greet\n",
+    **{
+        f"greetings/languages/{code}.json": f'{{"language": "{code}"}}\n'
+        for code in LANGUAGES
+    },
+}
+
+
 def prepare(directory: Path, *settings: str) -> None:
     """Fill a directory."""
     build_wheel(directory / "dist")
@@ -44,6 +54,9 @@ def prepare(directory: Path, *settings: str) -> None:
     build_wheel(directory / "helper", {"greetings/helper.py": HELPER})
     (directory / "tests").mkdir()
     (directory / "tests" / "test_help.py").write_text(HELPER_TEST, encoding="utf-8")
+    # The release before, and the next one with more languages and a shorter command.
+    build_wheel(directory / "packages")
+    build_wheel(directory / "next", NEXT, "1.1")
     # A web shop, with the packages that it needs.
     build_package(
         directory / "shop",

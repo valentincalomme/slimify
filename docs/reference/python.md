@@ -34,6 +34,14 @@ The settings say which comments to look for. `report.unreadable` lists modules t
 
 Sizes are in bytes. `freed` is what would no longer be downloaded without that dependency.
 
+## See why a wheel grew
+
+```python
+--8<-- "tests/usage/test_api.py:compare"
+```
+
+Sizes are in bytes. `comparison.parts` has the same for each kind of content.
+
 ## Compare two wheels
 
 This runs the code of the package.

@@ -1,0 +1,22 @@
+$ slimify compare --package greetings next/greetings-1.1-py3-none-any.whl
+Old: greetings-1.0-py3-none-any.whl (4.9 kB)
+New: greetings-1.1-py3-none-any.whl (5.9 kB)
+
+What changed in size:
+     +906 B  Other files
+     +243 B  Metadata
+     -138 B  Code
+      -26 B  Docstrings
+      -14 B  Comments
+
+In these files:
+     +243 B  greetings-1.1.dist-info/RECORD
+     -178 B  greetings/cli.py
+     +151 B  greetings/languages/de.json (new)
+     +151 B  greetings/languages/es.json (new)
+     +151 B  greetings/languages/it.json (new)
+     +151 B  greetings/languages/pl.json (new)
+     +151 B  greetings/languages/pt.json (new)
+     +151 B  greetings/languages/sv.json (new)
+
+The new wheel is 971 B (19.8%) larger.
