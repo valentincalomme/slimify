@@ -1,6 +1,6 @@
 # Use any build backend
 
-Slimify works with every build backend. It reads the finished wheel, and all wheels have the same format. It never looks at the settings of your backend, and nothing in it is made for one in particular.
+Slimify works with every build backend. It reads the finished wheel, and all wheels have the same format. It never looks at the settings of your backend. For Hatchling there is also [a hook](hatch.md), which runs slimify as part of the build.
 
 In December 2026, we built the same small package with Hatchling, setuptools, uv, Poetry, PDM, Flit, maturin, scikit-build-core and meson-python. Slimify removed the same kinds of files from each wheel, and the slimmed wheels installed and worked. The tests of slimify repeat this for the first six. The other three need a compiler, so we tried those by hand on Linux.
 
@@ -86,7 +86,7 @@ setuptools keeps files in `build` and in a directory that ends in `.egg-info`, a
 
 ## When to run slimify
 
-Slimify is a step after the build, not a plugin for a backend. That is why it works with all of them:
+Slimify is a step after the build. That is why it works with every backend:
 
 ```bash
 uv build
@@ -94,3 +94,5 @@ slimify slim dist/*.whl --in-place
 ```
 
 The sdist stays as it is. When someone installs from the sdist, their computer builds the wheel, and slimify isn't part of that.
+
+With Hatchling, you can [make it a part of the build](hatch.md) instead.

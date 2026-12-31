@@ -23,6 +23,7 @@ nav = [
             { "Keep internal notes private" = "guides/privacy.md" },
             { "Use the GitHub Action" = "guides/action.md" },
             { "Use any build backend" = "guides/backends.md" },
+            { "Slim while Hatch builds" = "guides/hatch.md" },
         ] },
         { "Keep an eye on the size" = [
             { "See what a wheel is made of" = "guides/makeup.md" },

@@ -3,13 +3,12 @@
 # Several statements on one line, with `;` in between, make most wheels a little larger:
 # https://valentincalomme.github.io/slimify/contributing/decisions/#no-more-than-one-statement-on-a-line
 
-import ast
 import io
 import tokenize
 from collections.abc import Container, Iterator
 from dataclasses import dataclass
 
-from slimify._module import CannotSlimError, read_module
+from slimify._module import CannotSlimError, is_same_tree, read_module
 from slimify._references import parse
 from slimify.settings import Code
 
@@ -39,12 +38,8 @@ def compact(source: bytes, kinds: Container[str]) -> bytes:
     parts = list(_write(text, spaces=spaces, lines=lines))
     result = "".join(parts).encode(module.encoding)
     new = parse(result)
-    if (
-        new is None
-        or ast.dump(module.tree) != ast.dump(new)
-        # Tracebacks have to stay right, unless someone gave that up.
-        or (not lines and _line_numbers(module.tree) != _line_numbers(new))
-    ):
+    # Tracebacks have to stay right, unless someone gave that up.
+    if new is None or not is_same_tree(module.tree, new, lines=not lines):
         msg = "the result would not be the same program"
         raise CannotSlimError(msg)
     return result
@@ -129,7 +124,3 @@ def _shorten(before: _Token, token: _Token) -> str:
 
 def _is_word(character: str) -> bool:
     return character == "_" or character.isalnum() or character > "\x7f"
-
-
-def _line_numbers(tree: ast.Module) -> list[int]:
-    return [node.lineno for node in ast.walk(tree) if isinstance(node, ast.stmt)]

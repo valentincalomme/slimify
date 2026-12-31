@@ -10,21 +10,21 @@ import io
 import re
 import tokenize
 import warnings
-from collections.abc import Collection, Container, Iterator, MutableSequence
+from collections.abc import Collection, Container, MutableSequence
 from pathlib import PurePosixPath
 from types import UnionType
 
 from slimify._comments import licence_lines
 from slimify._module import (
     CannotSlimError,
-    Documented,
     Module,
     column_of,
     find_directives,
+    is_same_tree,
     is_string,
     read_module,
 )
-from slimify._references import parse
+from slimify._references import Documented, parse
 from slimify._rules import TEST_DIRECTORIES, is_test_filename
 from slimify._target import Conditions, Target
 from slimify.settings import Code
@@ -449,9 +449,8 @@ def _is_expected(expected: ast.Module, result: bytes) -> bool:
         return False
     for tree in (expected, new):
         _drop_pass(tree)
-    return ast.dump(expected) == ast.dump(new) and list(
-        _line_numbers(expected)
-    ) == list(_line_numbers(new))
+    # The only `pass` that is left was made by `_drop_pass`, and has no line in either.
+    return is_same_tree(expected, new, lines=True)
 
 
 def _drop_pass(tree: ast.Module) -> None:
@@ -470,9 +469,3 @@ def _drop_pass(tree: ast.Module) -> None:
             ):
                 left.insert(0, ast.Pass())
             block[:] = left
-
-
-def _line_numbers(tree: ast.Module) -> Iterator[int]:
-    for node in ast.walk(tree):
-        if isinstance(node, ast.stmt) and not isinstance(node, ast.Pass):
-            yield node.lineno
