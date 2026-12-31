@@ -36,7 +36,7 @@ def find_symbols(data: bytes) -> bytes:
     """
     try:
         ranges = sorted(_symbol_ranges(data))
-    except (struct.error, IndexError):
+    except (struct.error, IndexError, OverflowError):
         return b""
     found = bytearray()
     done = 0

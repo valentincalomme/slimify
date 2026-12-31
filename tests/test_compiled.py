@@ -5,6 +5,10 @@ import pytest
 from slimify._compiled import find_symbols
 from tests.elf import build_elf
 
+# Bytes 40 to 47 say where the list of sections starts.
+LIBRARY = build_elf({".symtab": b"x"})
+FAR_AWAY = LIBRARY[:40] + b"\xff" * 8 + LIBRARY[48:]
+
 
 class TestSymbols:
     """Only what no program reads while it runs counts."""
@@ -49,6 +53,7 @@ class TestFilesWithoutSymbols:
             pytest.param(b"MZ" + bytes(100), id="for Windows"),
             pytest.param(b"\x7fELF", id="only the start"),
             pytest.param(build_elf({".symtab": b"x"})[:-60], id="cut off"),
+            pytest.param(FAR_AWAY, id="an offset that is too large"),
             pytest.param(build_elf({".symtab": b"x"}, kind=1), id="still to be linked"),
             pytest.param(build_elf({".bss": b"x"}), id="nothing in the file"),
         ],
