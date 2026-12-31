@@ -113,6 +113,7 @@ def test_the_badge_for_coverage_finds_the_limit() -> None:
 @pytest.mark.parametrize(
     "path",
     [
+        "README.md",
         "docs/guides/action.md",
         "tests/usage/automate/ci.yml",
         "tests/usage/automate/release.yml",
