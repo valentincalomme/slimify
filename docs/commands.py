@@ -24,6 +24,7 @@ import yaml
 from pymdownx.superfences import SuperFencesException
 
 from docs.study import read_results
+from slimify import __version__
 from slimify._options import build_parser
 from slimify._source import slim_source
 from slimify.settings import (
@@ -75,6 +76,8 @@ def define_env(env: "MacroEnv") -> None:
     env.variables["docstrings"] = tuple(Docstrings)
     action = yaml.safe_load((ROOT / "action.yml").read_text(encoding="utf-8"))
     env.variables["action_inputs"] = action["inputs"]
+    env.variables["version"] = __version__
+    env.variables["commit"] = _find_commit()
     env.variables["recipes"] = _find_recipes()
     env.variables["issue_forms"] = tuple(_find_issue_forms())
     env.variables["study"] = read_results()
@@ -210,6 +213,25 @@ def draw(source: str, *_: object, **__: object) -> str:
         message = f"D2 can't draw this:\n{source}\n{reason}\n{hint}"
         raise SuperFencesException(message) from error
     return f'<div class="d2">{result.stdout}</div>'
+
+
+def _find_commit() -> str:
+    """Return the commit of this version, to show how to pin it.
+
+    Git knows it once the version is released, and the site is published after that. No
+    file can hold it, because it includes the files. A pull request for a release and a
+    checkout without tags get a text in its place, so the site can still be built.
+    """
+    tag = f"v{__version__}"
+    git = shutil.which("git") or "git"
+    result = subprocess.run(
+        [git, "rev-parse", "--verify", "--quiet", f"{tag}^{{commit}}"],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        encoding="utf-8",
+        check=False,
+    )
+    return result.stdout.strip() or f"<commit of {tag}>"
 
 
 def _find_recipes() -> dict[str, dict[str, str]]:

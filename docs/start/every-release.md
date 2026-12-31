@@ -42,6 +42,7 @@ It starts when you push a tag such as `v1.2.0`. No password is needed if you tel
 - The source distribution stays in `dist` unchanged. Slimify only changes wheels, and the source should have your tests. If your repository is private, read [what the source distribution gives away](../guides/privacy.md#the-other-ways-out) first.
 - Slimming is the last change to the wheel. Tools such as `auditwheel` come before it. Signing comes after it.
 - If a step fails, nothing is published.
+- This workflow can publish in your name, so it matters which code runs in it. [Pin the actions to a commit](../guides/action.md#pin-it-to-a-commit), so that nobody can change them behind your back.
 
 !!! tip "Try it without publishing"
 
