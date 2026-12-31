@@ -6,6 +6,7 @@ repo_url = "https://github.com/valentincalomme/slimify"
 repo_name = "valentincalomme/slimify"
 edit_uri = "edit/main/docs/"
 copyright = "MIT License, Valentin Calomme"
+extra.generator = false # No "Made with Zensical" at the bottom of every page
 extra_css = ["assets/extra.css"]
 # Each part is a tab, and its index.md is the page behind the name of the tab.
 nav = [
