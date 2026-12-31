@@ -31,6 +31,8 @@ A [plugin for hatch](ideas.md) is an idea for later. It would call the same func
 
 It is a *working choice* that the defaults stay the same, and that the documentation is open about the limits. Slimify doesn't hide code, and only changes wheels. Someone who trusts it too much is worse off than someone who looks for themselves.
 
+It is also a *working choice* that slimify doesn't search for passwords and keys. Other tools do that well, and [the guide](../guides/privacy.md#search-for-passwords-and-keys) shows how to use one on a wheel.
+
 ### Forbidding comments is a setting of its own
 
 *Decided* that `slimify check` can refuse a wheel that still holds comments. It is a *working choice* that `forbid-comments` does this, and not `comments`. The hook checks a wheel before it is slimmed, so with one setting it would fail for everyone who lets slimify remove comments later.
