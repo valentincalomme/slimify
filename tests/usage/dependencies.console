@@ -2,21 +2,21 @@ $ slimify inspect shop/*.whl --dependencies
 shop-1.0-py3-none-any.whl (30.8 kB, 30.3 kB installed)
 
 Made of:
-    30.0 kB   97.7%  Code
-      666 B    2.2%  Metadata
+    30.0 kB   97.6%  Code
+      678 B    2.2%  Metadata
        48 B    0.2%  Comments
 
 Largest files:
     30.1 kB  shop.py
       319 B  shop-1.0.dist-info/METADATA
-      199 B  shop-1.0.dist-info/WHEEL
+      211 B  shop-1.0.dist-info/WHEEL
       126 B  shop-1.0.dist-info/RECORD
 
 With 5 dependencies, it is 5.5 MB to download for Python 3.13 on Linux x86_64.
 
   Brings in  Saves if dropped
      4.5 MB            4.2 MB  reports 1.0
-     1.3 MB          981.3 kB  payments 1.0
+     1.3 MB          981.4 kB  payments 1.0
    300.6 kB               0 B  dates 1.0
 
 Largest packages:

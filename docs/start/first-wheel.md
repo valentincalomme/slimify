@@ -95,7 +95,7 @@ Now the short command does the same:
 --8<-- "tests/usage/tutorial/check.console"
 ```
 
-For the first wheel, the exit code is 1, so this command can stop a release.
+For the first wheel, the exit code is 1, so this command can stop a release. Slimify also suggests a setting that [leaves the tests out of the build](../guides/backends.md#leave-tests-out-from-the-start), so that there is nothing to remove next time.
 
 ## What you know now
 

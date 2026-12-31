@@ -23,9 +23,17 @@ from typing import TYPE_CHECKING
 import yaml
 from pymdownx.superfences import SuperFencesException
 
+from docs.study import read_results
 from slimify._options import build_parser
 from slimify._source import slim_source
-from slimify.settings import KEYS, Comments, Docstrings, Settings, load_settings
+from slimify.settings import (
+    KEYS,
+    Comments,
+    Docstrings,
+    Settings,
+    format_size,
+    load_settings,
+)
 from slimify.slimming import slim_wheel
 
 if TYPE_CHECKING:
@@ -67,6 +75,10 @@ def define_env(env: "MacroEnv") -> None:
     env.variables["action_inputs"] = action["inputs"]
     env.variables["recipes"] = _find_recipes()
     env.variables["issue_forms"] = tuple(_find_issue_forms())
+    env.variables["study"] = read_results()
+    env.macro(format_size)
+    env.macro(percent)
+    env.macro(terabytes)
     env.macro(tables)
     env.macro(run_on_itself)
     env.macro(change_itself)
@@ -84,6 +96,16 @@ def tables(command: argparse.ArgumentParser) -> Iterator[tuple[str, dict[str, st
         }
         if rows:
             yield str(group.title).capitalize(), rows
+
+
+def percent(share: float, digits: int = 1) -> str:
+    """Write a part of 1 as a percentage."""
+    return f"{share:.{digits}%}"
+
+
+def terabytes(size: float) -> str:
+    """Write an estimate in bytes with two digits, because the rest means nothing."""
+    return f"{float(f'{size / 1e12:.2g}'):,g} TB"
 
 
 def run_on_itself(*commands: str) -> str:

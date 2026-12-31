@@ -1,5 +1,10 @@
 $ slimify check dist/*.whl
 recipes-1.0.0-py3-none-any.whl (1.8 kB): 1 file to remove (286 B), see slimify inspect
 
+To leave this out of the build, add this to pyproject.toml:
+
+[tool.hatch.build.targets.wheel]
+exclude = ["**/recipes/tests"]
+
 $ slimify check slimmed/*.whl
 recipes-1.0.0-py3-none-any.whl (1.4 kB): ok

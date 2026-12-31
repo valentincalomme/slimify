@@ -15,9 +15,9 @@ Largest files:
      3.3 kB  greetings/libwords.so.2
      3.3 kB  greetings/libwords.so
      1.7 kB  greetings/tests/names.csv
-      775 B  greetings-1.0.dist-info/RECORD
+      774 B  greetings-1.0.dist-info/RECORD
 
-Symbols for debuggers: 9.1 kB (43.3%)
+Symbols for debuggers: 9.1 kB (43.2%)
      9.1 kB  greetings/fast.so
 Tip: users don't need these, see https://valentincalomme.github.io/slimify/guides/compiled/#leave-out-symbols
 
@@ -31,3 +31,8 @@ Tests: 3 files, 2.2 kB
       132 B  greetings/tests/__init__.py
 
 Without 3 files, the wheel would be about 2.2 kB (10.3%) smaller.
+
+To leave this out of the build, add this to pyproject.toml:
+
+[tool.hatch.build.targets.wheel]
+exclude = ["**/greetings/tests"]

@@ -18,7 +18,7 @@ from slimify.cli import main
 from slimify.comparison import Comparison, FileChange, PartChange
 from slimify.dependencies import Dependencies, DirectDependency, Package
 from slimify.diagnosis import Diagnosis, Need, Problem
-from slimify.inspection import Category, FlaggedFile, Report
+from slimify.inspection import BuildAdvice, Category, FlaggedFile, Report
 from slimify.makeup import Copies, FileWithSymbols, Kind, LargeFile, Makeup, Part
 from slimify.slimming import (
     CODE,
@@ -38,7 +38,9 @@ FLAGGED = (
     FlaggedFile("demo/tests/b.py", Category.TESTS, 50, 100),
     FlaggedFile("docs/x.md", Category.DOCS, 30, 20),
 )
-REPORT = Report(WHEEL, 4000, FLAGGED, ("demo/docs.py",), ())
+REPORT = Report(
+    WHEEL, 4000, FLAGGED, ("demo/docs.py",), (), BuildAdvice("demo 1", None)
+)
 MAKEUP = Makeup(
     wheel=WHEEL,
     size=4000,
@@ -241,6 +243,7 @@ class TestJson:
                 "savings_percent": 13.0,
                 "in_use": ["demo/docs.py"],
                 "unmatched": [],
+                "advice": {"generator": "demo 1", "settings": None},
                 "installed_size": 12_000,
                 "symbols": [],
                 "copies": [],
@@ -540,3 +543,45 @@ class TestColors:
             if "Documentation, examples and benchmarks (unnecessary)" in line
         ]
         assert len(line) == 80, line
+
+
+class TestAdvice:
+    """Every report on unnecessary files says how to leave them out of the build."""
+
+    SETTINGS = '[tool.demo]\nexclude = ["demo/tests"]'
+    KNOWN = replace(REPORT, advice=BuildAdvice("demo 1", SETTINGS))
+    LONG = replace(REPORT, advice=BuildAdvice("demo 1", "\n".join(["#"] * 15)))
+
+    @pytest.mark.parametrize(("command", "code"), [("inspect", 0), ("check", 1)])
+    def test_can_be_copied(self, run: Run, command: str, code: int) -> None:
+        """The settings have nothing in front of them."""
+        lines = run({"inspect_wheel": self.KNOWN}, command, "w", code=code)
+        assert lines[-4:] == [
+            "To leave this out of the build, add this to pyproject.toml:",
+            "",
+            *self.SETTINGS.splitlines(),
+        ]
+
+    def test_is_a_code_block_in_markdown(self, run: Run) -> None:
+        """GitHub then shows a button to copy it."""
+        lines = run({"inspect_wheel": self.KNOWN}, "inspect", "w", "--markdown")
+        assert lines[-4:] == ["```toml", *self.SETTINGS.splitlines(), "```"]
+
+    @pytest.mark.parametrize(("command", "code"), [("inspect", 0), ("check", 1)])
+    def test_links_to_the_guide_when_unsure(
+        self, run: Run, command: str, code: int
+    ) -> None:
+        """The guide has an example for backends that slimify has no settings for."""
+        lines = run({"inspect_wheel": REPORT}, command, "w", code=code)
+        assert lines[-1].startswith("To leave this out of the build, see https://")
+
+    def test_is_shown_whole_or_not_at_all(
+        self, run: Run, subtests: pytest.Subtests
+    ) -> None:
+        """Someone could copy the first half of a setting without noticing."""
+        results = {"inspect_wheel": self.LONG}
+        with subtests.test("short report"):
+            last = run(results, "inspect", "w")[-1]
+            assert last.endswith("use --all to show 15 lines of settings.")
+        with subtests.test("everything"):
+            assert run(results, "inspect", "w", "--all")[-15:] == ["#"] * 15

@@ -31,6 +31,7 @@ from slimify._as_json import (
 )
 from slimify._as_text import (
     MESSAGE_LENGTH,
+    advice_section,
     comparison_as_text,
     count_files,
     dependencies_section,
@@ -351,6 +352,8 @@ def _check_wheel(
     if report.flagged:
         count, savings = count_files(report.flagged), format_size(report.savings)
         problems.append(f"{count} to remove ({savings}), see slimify inspect")
+    if report.advice is not None:
+        details += ["", *advice_section(report.advice, show_all=show_all)]
     if settings.forbids_comments:
         found, sections = _check_comments(wheel, settings, show_all=show_all)
         problems += found

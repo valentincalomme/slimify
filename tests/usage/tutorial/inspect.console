@@ -19,3 +19,8 @@ Tests: 1 file, 286 B
       286 B  recipes/tests/test_scaling.py
 
 Without 1 file, the wheel would be about 286 B (15.6%) smaller.
+
+To leave this out of the build, add this to pyproject.toml:
+
+[tool.hatch.build.targets.wheel]
+exclude = ["**/recipes/tests"]

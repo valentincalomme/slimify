@@ -12,6 +12,7 @@ exclude = [
     "docs/contributing/setup.md",
     "docs/reference/commands.md",
     "docs/guides/action.md",
+    "docs/guides/study.md",
 ]
 
 [per-file-ignores]
