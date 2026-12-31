@@ -1,6 +1,7 @@
 """Tests for `slimify slim`."""
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -80,6 +81,20 @@ class TestSlim:
             message = "compare the wheels with verify:\n  greetings/odd.py"
             assert message in result.out
 
+    def test_adds_the_sizes_to_a_summary(self, wheel: Path, slimify: Slimify) -> None:
+        """GitHub shows this file, which other steps write to as well."""
+        summary = Path("summary.md")
+        summary.write_text("# Release\n\n", encoding="utf-8")
+        assert slimify("slim", wheel, "--dry-run", "--summary", summary).code == 0
+        table = r"""# Release
+
+\| Wheel \| Before \| After \| Difference \|
+\| --- \| ---: \| ---: \| ---: \|
+\| `greetings-1\.0-py3-none-any\.whl` \| 4\.\d kB \| 2\.\d kB \| 4\d\.\d% smaller \|
+
+"""
+        assert re.fullmatch(table, summary.read_text(encoding="utf-8"))
+
 
 @pytest.mark.usefixtures("index")
 class TestSlimVerify:
@@ -127,6 +142,9 @@ class TestSlimVerify:
             assert difference["module"] == "greetings.shell"
         with subtests.test("the original"):
             assert wheel.read_bytes() == before, "the wheel was replaced"
+        with subtests.test("summary"):
+            assert slimify(*command, "--summary", tmp_path / "summary.md").code == 1
+            assert not (tmp_path / "summary.md").exists()
 
     def test_does_not_trust_what_it_could_not_compare(
         self, tmp_path: Path, slimify: Slimify

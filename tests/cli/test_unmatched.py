@@ -43,6 +43,7 @@ class TestUnmatchedPatterns:
             pytest.param(["inspect"], [KEEP, REMOVE, OVERRIDES], id="inspect"),
             # Once a wheel is slimmed, a pattern in `remove` has nothing left to match.
             pytest.param(["check"], [KEEP, OVERRIDES], id="check"),
+            pytest.param(["check", "--slim"], [KEEP, REMOVE, OVERRIDES], id="--slim"),
         ],
     )
     def test_are_named_once_with_their_place(

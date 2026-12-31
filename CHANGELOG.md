@@ -6,7 +6,18 @@ What changed in each release, for people who use slimify. The changes for the ne
 
 ## 0.1.0 (2026-12-31)
 
-The first final version. Apart from a new logo, it is the same as 0.1.0rc3. The parts about the trial versions below describe everything that slimify can do.
+The first final version. This part has what is new since 0.1.0rc3. The parts about the trial versions below describe the rest of what slimify can do.
+
+### Added
+
+- Add `.config/slimify.toml` and other places of mise to where slimify looks for settings, and the input `config` to the GitHub Action for a file elsewhere. As in mise, `.slimify.toml` now wins over `slimify.toml`. ([#112](https://github.com/valentincalomme/slimify/pull/112))
+- Add `slimify check --slim`, which checks a wheel as it will be after slimming. The hook takes it with `args: [--slim]`. ([#112](https://github.com/valentincalomme/slimify/pull/112))
+- Add `slimify slim --summary FILE`, which adds a table with the old and new sizes to a file. The GitHub Action shows it in the summary of the run. ([#112](https://github.com/valentincalomme/slimify/pull/112))
+
+### Changed
+
+- Show in `slimify config` which values each setting replaces, and warn about settings files that are ignored because another one comes first. ([#112](https://github.com/valentincalomme/slimify/pull/112))
+- List the unnecessary files in `slimify check`, and show every setting in the log of the GitHub Action. ([#112](https://github.com/valentincalomme/slimify/pull/112))
 
 
 ## 0.1.0rc3 (2026-12-31)

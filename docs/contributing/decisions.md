@@ -49,9 +49,13 @@ It is also a *working choice* that slimify doesn't search for passwords and keys
 
 ### Forbidding comments is a setting of its own
 
-*Decided* that `slimify check` can refuse a wheel that still holds comments. It is a *working choice* that `forbid-comments` does this, and not `comments`. The hook checks a wheel before it is slimmed, so with one setting it would fail for everyone who lets slimify remove comments later.
+*Decided* that `slimify check` can refuse a wheel that still holds comments. It is a *working choice* that `forbid-comments` does this, and not `comments`. Without `--slim`, the hook checks a wheel before it is slimmed, so with one setting it would fail for everyone who lets slimify remove comments later.
 
 What someone chose to keep is accepted. A module that can't be read is not, because a check that passes without looking gives false comfort.
+
+### The hook checks the wheel as it is built
+
+*Working choice.* `slimify check --slim`, also in the hook, checks what slimming would leave, but only for those who ask. If the hook always did that, it would never report an unnecessary file, and people who don't slim their wheels would publish it.
 
 ### Pure Python, without dependencies
 
@@ -163,6 +167,10 @@ The price is that some files stay that could go. That is the right side to be wr
 *Decided* that users can list the settings that slimify uses. A *working choice* that the list is valid TOML, with the place of each value in a comment. Then a maintainer can save the output from an issue and have the same settings, and a test can check that nothing is missing. JSON would be easier for other programs, but it has no comments.
 
 The list is meant to be pasted in public. So it shows only the server of an index, also when there is no password in front of it, because some indexes put a token in the path.
+
+### Settings files have the names and order of mise
+
+*Decided* that slimify looks for its file in the same places as mise, in the same order, with `pyproject.toml` last. A *working choice* that it stops at the first file. mise also combines files, and reads personal ones and those in directories above. With those, the same project could give another wheel on another computer.
 
 ### Leave passwords to pip
 

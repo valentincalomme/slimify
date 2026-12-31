@@ -1,7 +1,7 @@
 $ SLIMIFY_DOCSTRINGS=sections slimify config --comments todos
-# slimify 0.1.0rc2, CPython 3.13.18 on Linux x86_64, zlib 1.3
+# slimify 0.1.0rc3, CPython 3.13.18 on Linux x86_64, zlib 1.3
 
-comments = ["todos"]  # from --comments
+comments = ["todos"]  # from --comments, replaces ["directives"] from slimify.toml
 docstrings = ["sections"]  # from SLIMIFY_DOCSTRINGS
 code = []  # default
 keep = ["greetings/tests/public/*"]  # from slimify.toml

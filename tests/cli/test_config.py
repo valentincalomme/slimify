@@ -50,8 +50,10 @@ class TestWhereSettingsComeFrom:
         monkeypatch.setenv("SLIMIFY_COMMENTS", "all")
         shown = lines(slimify, "--comments", "todos", "--max-size", "2 kB")
         for place, line in {
-            "option": 'comments = ["todos"]  # from --comments',
-            "variable": 'docstrings = ["sections"]  # from SLIMIFY_DOCSTRINGS',
+            "option": 'comments = ["todos"]  # from --comments, replaces ["all"] from '
+            'SLIMIFY_COMMENTS and ["directives"] from slimify.toml',
+            "variable": 'docstrings = ["sections"]  # from SLIMIFY_DOCSTRINGS, '
+            'replaces ["all"] from slimify.toml',
             "file": 'keep = ["demo/tests"]  # from slimify.toml',
             "nowhere": "remove = []  # default",
             "option with a size": "max-size = 2000  # from --max-size",
@@ -65,9 +67,8 @@ class TestWhereSettingsComeFrom:
         self, slimify: Slimify
     ) -> None:
         """The value is the same, but someone chose it."""
-        assert "docstrings = []  # from --docstrings" in lines(
-            slimify, "--docstrings", "none"
-        )
+        shown = lines(slimify, "--docstrings", "none")
+        assert any(line.startswith("docstrings = []  # from --doc") for line in shown)
 
     def test_two_places_can_give_equal_settings(self) -> None:
         """Where a value comes from doesn't change what slimify does."""
@@ -82,6 +83,45 @@ class TestWhereSettingsComeFrom:
         assert format_settings(Settings(overrides=(override,))).endswith(
             '\n[[overrides]]\nfiles = ["a"]\ncomments = []'
         )
+
+
+class TestIgnoredFiles:
+    """Only the first settings file counts, which is easy to forget."""
+
+    WARNING = (
+        "slimify: warning: settings come from slimify.toml, so these are ignored: {}\n"
+    )
+
+    def test_are_named(
+        self, project: Path, slimify: Slimify, subtests: pytest.Subtests
+    ) -> None:
+        """Someone could change one, and wonder why nothing happens."""
+        other = project / "pyproject.toml"
+        for content, name in {
+            "[project]": "a file without settings",
+            "[": "a file with a mistake",
+        }.items():
+            other.write_text(content, encoding="utf-8")
+            with subtests.test(name):
+                assert slimify("config").err == ""
+        other.write_text("[tool.slimify]", encoding="utf-8")
+        with subtests.test("one file"):
+            assert slimify("config").err == self.WARNING.format("pyproject.toml")
+        (project / ".config").mkdir()
+        (project / ".config" / "slimify.toml").touch()
+        with subtests.test("two files"):
+            names = ".config/slimify.toml, pyproject.toml"
+            assert slimify("config").err == self.WARNING.format(names)
+        with subtests.test("a file that was chosen"):
+            assert slimify("config", "--config", "slimify.toml").err == ""
+
+    def test_are_named_by_the_other_commands(
+        self, wheel: Path, slimify: Slimify
+    ) -> None:
+        """Few people run `slimify config` before they need it."""
+        Path("pyproject.toml").write_text("[tool.slimify]", encoding="utf-8")
+        expected = self.WARNING.format("pyproject.toml")
+        assert expected in slimify("slim", wheel, "--dry-run").err
 
 
 class TestReproducing:
@@ -167,6 +207,15 @@ class TestPublicPlaces:
         monkeypatch.setenv("SLIMIFY_INDEX_URL", address)
         line = 'index-url = "https://example.org/****"  # from SLIMIFY_INDEX_URL'
         assert line in lines(slimify)
+
+    def test_the_command_hides_addresses_that_lost(
+        self, slimify: Slimify, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The one that is not used can still have a password that works."""
+        monkeypatch.setenv("SLIMIFY_INDEX_URL", "https://ann:s3cret@a.org/simple")
+        shown = "\n".join(lines(slimify, "--index-url", "https://b.org/simple"))
+        assert "s3cret" not in shown, "the output shows the password"
+        assert 'replaces "https://a.org/****" from SLIMIFY_INDEX_URL' in shown
 
     def test_addresses_in_other_settings_lose_their_password(
         self, slimify: Slimify

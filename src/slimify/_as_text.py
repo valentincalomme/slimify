@@ -201,10 +201,9 @@ def slimming_as_text(
         lines.append("Nothing to remove.")
     else:
         verb = "Would be" if report.output is None else "Now"
-        # Another program can have compressed the original better than Python does.
-        percent = f"{abs(report.savings_percent):.1f}%"
-        smaller = report.savings >= 0
-        difference = green(f"{percent} smaller") if smaller else f"{percent} larger"
+        difference = _describe_savings(report)
+        if report.savings >= 0:
+            difference = green(difference)
         lines.append(f"{verb} {new_size}, {difference}.")
     if verification is not None:
         lines.append(verification_as_text(verification))
@@ -217,6 +216,23 @@ def slimming_as_text(
     else:
         lines.append(f"Written to {printable(str(report.output))}")
     return "\n".join(lines)
+
+
+def slimming_as_markdown(reports: Iterable[SlimReport]) -> str:
+    """Return how much smaller wheels became, as a table for a page on GitHub."""
+    lines = ["| Wheel | Before | After | Difference |", "| --- | ---: | ---: | ---: |"]
+    lines += [
+        f"| {_markdown_code(report.wheel.name)} | {format_size(report.size)} "
+        f"| {format_size(report.new_size)} | {_describe_savings(report)} |"
+        for report in reports
+    ]
+    return "\n".join(lines)
+
+
+def _describe_savings(report: SlimReport) -> str:
+    # Another program can have compressed the original better than Python does.
+    word = "smaller" if report.savings >= 0 else "larger"
+    return f"{abs(report.savings_percent):.1f}% {word}"
 
 
 def comparison_as_text(comparison: Comparison, *, show_all: bool) -> str:

@@ -11,6 +11,7 @@ import sys
 import textwrap
 from collections.abc import (
     Callable,
+    Collection,
     Container,
     Generator,
     Iterable,
@@ -41,6 +42,7 @@ from slimify._as_text import (
     inspection_as_text,
     makeup_section,
     shorten_list,
+    slimming_as_markdown,
     slimming_as_text,
     verification_as_text,
 )
@@ -82,6 +84,7 @@ from slimify.settings import (
     KEYS,
     Settings,
     SettingsError,
+    find_config_files,
     format_size,
     load_settings,
 )
@@ -117,6 +120,9 @@ def _run(options: argparse.Namespace) -> int:
     }
     try:
         settings = load_settings(given, config=getattr(options, "config", None))
+        # Not every command has settings, and with --config nothing is searched.
+        if getattr(options, "config", "") is None:
+            _warn_ignored_files()
         return COMMANDS[options.command](options, settings)
     except (
         SettingsError,
@@ -256,17 +262,29 @@ def _slim(options: argparse.Namespace, settings: Settings) -> int:
         return slim_wheel(wheel, directory, settings), verification
 
     results, code = _for_each_wheel(options.wheels, slim)
-    if options.json:
-        print(json.dumps(list(itertools.starmap(slimming_as_dict, results)), indent=2))
-    elif results:
-        texts = [slimming_as_text(*result, show_all=options.all) for result in results]
-        show("\n\n".join(texts), sys.stdout)
+    _show_slimming(results, options)
     for report, verification in results:
         if verification is not None and not verification.passed:
             code = max(code, _explain_failure(report.wheel, verification))
     if not code:
         _warn_unmatched([report for report, _ in results], settings)
     return code
+
+
+def _show_slimming(
+    results: Collection[tuple[SlimReport, Verification | None]],
+    options: argparse.Namespace,
+) -> None:
+    if options.json:
+        print(json.dumps(list(itertools.starmap(slimming_as_dict, results)), indent=2))
+    elif results:
+        texts = [slimming_as_text(*result, show_all=options.all) for result in results]
+        show("\n\n".join(texts), sys.stdout)
+    # The size of a wheel that may be broken would look as if there is such a wheel.
+    reports = [report for report, tried in results if tried is None or tried.passed]
+    if options.summary is not None and reports:
+        with Path(options.summary).open("a", encoding="utf-8") as file:
+            file.write(f"{slimming_as_markdown(reports)}\n\n")
 
 
 def _find_destination(wheel: str, options: argparse.Namespace) -> Path | None:
@@ -302,28 +320,44 @@ def _try_out(wheel: str, settings: Settings, command: str | None) -> Verificatio
 def _check(options: argparse.Namespace, settings: Settings) -> int:
     has_total = settings.max_total_size is not None
     extras = _read_extras(options, "--max-total-size", needed=has_total)
+
+    def check(wheel: str) -> tuple[Report | SlimReport, str, bool]:
+        if not options.slim:
+            return _check_wheel(wheel, settings, extras, show_all=options.all)
+        with TemporaryDirectory(prefix="slimify-") as directory:
+            slimmed = slim_wheel(wheel, directory, settings)
+            smaller = str(Path(directory, Path(wheel).name))
+            _, text, passed = _check_wheel(
+                smaller, settings, extras, show_all=options.all, note=" after slimming"
+            )
+        # This one knows which patterns match a file that is gone now.
+        return slimmed, text, passed
+
     with _find_wheels(options, settings) as wheels:
-        results, code = _for_each_wheel(
-            wheels,
-            lambda wheel: _check_wheel(wheel, settings, extras, show_all=options.all),
-        )
+        results, code = _for_each_wheel(wheels, check)
     for _, text, _ in results:
         show(text, sys.stdout)
     if not code:
-        # In a wheel that was slimmed, what had to be removed is gone.
+        # In a wheel that was slimmed before, what had to be removed is gone.
         reports = [report for report, *_ in results]
-        _warn_unmatched(reports, settings, leave_out={"remove"})
+        leave_out = () if options.slim else {"remove"}
+        _warn_unmatched(reports, settings, leave_out)
     return code or int(not all(passed for *_, passed in results))
 
 
 def _check_wheel(
-    wheel: str, settings: Settings, extras: Iterable[str], *, show_all: bool
+    wheel: str,
+    settings: Settings,
+    extras: Iterable[str],
+    *,
+    show_all: bool,
+    note: str = "",
 ) -> tuple[Report, str, bool]:
     """Return what is in the wheel, what to print about it, and whether it passes."""
     report = inspect_wheel(wheel, settings)
     problems: list[str] = []
     details: list[str] = []
-    size = format_size(report.size)
+    size = f"{format_size(report.size)}{note}"
     if settings.max_size is not None and report.size > settings.max_size:
         limit = format_size(settings.max_size)
         excess = format_size(report.size - settings.max_size)
@@ -351,7 +385,11 @@ def _check_wheel(
             details += ["", f"Not among the dependencies here: {names}"]
     if report.flagged:
         count, savings = count_files(report.flagged), format_size(report.savings)
-        problems.append(f"{count} to remove ({savings}), see slimify inspect")
+        problems.append(f"{count} to remove ({savings})")
+        # With --build, the wheel is gone afterwards, so nobody can look for them.
+        files = [file.path for file in report.flagged]
+        details += ["", bold("Unnecessary files:")]
+        details += shorten_list(files, show_all=show_all)
     if report.advice is not None:
         details += ["", *advice_section(report.advice, show_all=show_all)]
     if settings.forbids_comments:
@@ -533,10 +571,18 @@ def _warn_unmatched(
                 f"{found.setting}: {found.pattern!r} matches no file in the package "
                 f"(from {settings.origins[found.setting]})"
             )
-            show(
-                f"{bold('slimify:')} {yellow('warning:')} {_safe_lines(message)}",
-                sys.stderr,
-            )
+            _warn(message)
+
+
+def _warn_ignored_files() -> None:
+    """Name the settings files that do nothing, because only the first one counts."""
+    used, *ignored = find_config_files() or [""]
+    if ignored:
+        _warn(f"settings come from {used}, so these are ignored: {', '.join(ignored)}")
+
+
+def _warn(message: str) -> None:
+    show(f"{bold('slimify:')} {yellow('warning:')} {_safe_lines(message)}", sys.stderr)
 
 
 def _fail(

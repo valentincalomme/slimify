@@ -1,5 +1,6 @@
 """Settings, and where they come from: options, the environment or a file."""
 
+import contextlib
 import enum
 import logging
 import os
@@ -18,6 +19,7 @@ __all__ = [
     "Code",
     "Comments",
     "Docstrings",
+    "Found",
     "Override",
     "Settings",
     "SettingsError",
@@ -28,8 +30,18 @@ __all__ = [
 _LOG = logging.getLogger(__name__)
 
 # The first one with settings counts, so a file for slimify alone wins over
-# pyproject.toml.
-CONFIG_FILES = ("slimify.toml", ".slimify.toml", "pyproject.toml")
+# pyproject.toml. The others have the names and the order that mise has for its files:
+# https://mise.jdx.dev/configuration.html#mise-toml
+CONFIG_FILES = (
+    ".slimify.toml",
+    "slimify.toml",
+    "slimify/config.toml",
+    ".slimify/config.toml",
+    ".config/slimify.toml",
+    ".config/slimify/slimify.toml",
+    ".config/slimify/config.toml",
+    "pyproject.toml",
+)
 # Undoes a setting of the file. An empty environment variable can't do that, because it
 # counts as one that isn't set.
 NONE = "none"
@@ -117,6 +129,16 @@ class Override:
         _check_kinds(comments, self.docstrings or (), self.code or ())
 
 
+@dataclass(frozen=True)
+class Found:
+    """A value of a setting, and the place that it is from."""
+
+    # Left out of the repr, because it can be an address with a password.
+    value: object = field(repr=False)
+    origin: str
+    """Where it was found, written like in `Settings.origins`."""
+
+
 # How the value of a setting is written, as the metadata of its field in Settings. The
 # key, option and variable follow from the name of that field, so nothing lists them.
 CHOICES = {"written": "choices"}
@@ -164,6 +186,11 @@ class Settings:
     # Two settings with the same values are equal, wherever these come from.
     origins: Mapping[str, str] = field(default_factory=dict, compare=False, repr=False)
     """Where `load_settings` found each value: `slimify.toml` or `--keep`, by key."""
+
+    replaced: Mapping[str, tuple[Found, ...]] = field(
+        default_factory=dict, compare=False, repr=False
+    )
+    """The values that lost, by key. The one that would be used next comes first."""
 
     def __post_init__(self) -> None:
         """Refuse kinds that don't exist, since they would do nothing."""
@@ -255,8 +282,10 @@ def load_settings(
     if `config` can't be opened.
     """
     environ = os.environ if environ is None else environ
-    values: dict[str, Any] = {}
-    origins: dict[str, str] = {}
+    file = ""
+    overrides: tuple[Override, ...] = ()
+    # From the place that wins over nothing to the one that wins over all others
+    found: list[tuple[str, Found]] = []
 
     path = Path(config) if config is not None else _find_config(Path(directory))
     if path is None:
@@ -264,37 +293,70 @@ def load_settings(
         _LOG.debug("no settings in %s of %s", _choices(CONFIG_FILES), where)
     else:
         _LOG.debug("reading settings from %s", path.resolve())
-        content = dict(_read_config(path) or {})
-        if OVERRIDES in content:
-            origin = f"{path.name}: {OVERRIDES}"
-            values[OVERRIDES] = _convert_overrides(content.pop(OVERRIDES), origin)
-            origins[OVERRIDES] = path.name
-        for key, value in content.items():
-            if key not in KEYS:
-                choices = _choices([*KEYS, OVERRIDES])
-                msg = f"{path.name}: unknown setting {key!r}, use {choices}"
-                raise SettingsError(msg)
-            origin = f"{path.name}: {key}"
-            values[KEYS[key]] = converted = _convert(key, value, origin)
-            origins[key] = path.name
-            # These files are usually committed, and often end up in a public place.
-            if key in ADDRESSES and urllib.parse.urlsplit(str(converted)).password:
-                msg = (
-                    f"{origin}: leave the password out of this file, and set "
-                    f"SLIMIFY_{KEYS[key].upper()} to the address with the password"
-                )
-                raise SettingsError(msg)
+        file = _name_config(path, directory)
+        content, overrides = _convert_file(path, file)
+        found += [(key, Found(value, file)) for key, value in content.items()]
 
     for key, name in KEYS.items():
         variable = f"SLIMIFY_{name.upper()}"
         if text := environ.get(variable):
-            values[name] = _convert(key, _split(key, text), variable)
-            origins[key] = variable
+            value = _convert(key, _split(key, text), variable)
+            found.append((key, Found(value, variable)))
 
-    for key, value in (options or {}).items():
-        values[KEYS[key]] = _convert(key, value, f"--{key}")
-        origins[key] = f"--{key}"
-    return Settings(**values, origins=origins)
+    for key, given in (options or {}).items():
+        option = f"--{key}"
+        found.append((key, Found(_convert(key, given, option), option)))
+
+    places: dict[str, tuple[Found, ...]] = {}
+    for key, place in found:
+        places[key] = (place, *places.get(key, ()))
+    used = {key: first for key, (first, *_) in places.items()}
+    values: dict[str, Any] = {KEYS[key]: one.value for key, one in used.items()}
+    origins = {key: one.origin for key, one in used.items()}
+    if overrides:
+        origins[OVERRIDES] = file
+    return Settings(
+        **values,
+        overrides=overrides,
+        origins=origins,
+        replaced={key: tuple(rest) for key, (_, *rest) in places.items() if rest},
+    )
+
+
+def _convert_file(
+    path: Path, name: str
+) -> tuple[dict[str, object], tuple[Override, ...]]:
+    """Return the settings in a file by key, and the overrides."""
+    content = dict(_read_config(path, name) or {})
+    overrides = _convert_overrides(content.pop(OVERRIDES, []), f"{name}: {OVERRIDES}")
+    values: dict[str, object] = {}
+    for key, value in content.items():
+        if key not in KEYS:
+            choices = _choices([*KEYS, OVERRIDES])
+            msg = f"{name}: unknown setting {key!r}, use {choices}"
+            raise SettingsError(msg)
+        origin = f"{name}: {key}"
+        values[key] = converted = _convert(key, value, origin)
+        # These files are usually committed, and often end up in a public place.
+        if key in ADDRESSES and urllib.parse.urlsplit(str(converted)).password:
+            msg = (
+                f"{origin}: leave the password out of this file, and set "
+                f"SLIMIFY_{KEYS[key].upper()} to the address with the password"
+            )
+            raise SettingsError(msg)
+    return values, overrides
+
+
+def find_config_files(directory: str | os.PathLike[str] = ".") -> list[str]:
+    """Return the files with settings, in order. All but the first are ignored."""
+    found = [name for name in CONFIG_FILES if Path(directory, name).is_file()]
+    if len(found) > 1 and found[-1] == "pyproject.toml":
+        # Another file is in use, so a mistake in this one is not for slimify to report.
+        with contextlib.suppress(SettingsError):
+            if _read_config(Path(directory, found[-1]), found[-1]) is not None:
+                return found
+        found.pop()
+    return found
 
 
 def parse_size(text: str) -> int:
@@ -374,23 +436,34 @@ def find_unmatched(
 def _find_config(directory: Path) -> Path | None:
     for name in CONFIG_FILES:
         path = directory / name
-        if path.is_file() and _read_config(path) is not None:
+        if path.is_file() and _read_config(path, name) is not None:
             return path
     return None
 
 
-def _read_config(path: Path) -> dict[str, object] | None:
+def _name_config(path: Path, directory: str | os.PathLike[str]) -> str:
+    """Return how to call a settings file, in messages that people may share.
+
+    There can be files with the same name in several directories, so the name alone is
+    not enough. But a full path often holds the name of a user.
+    """
+    if path.is_relative_to(directory):
+        path = path.relative_to(directory)
+    return path.name if path.is_absolute() else path.as_posix()
+
+
+def _read_config(path: Path, name: str) -> dict[str, object] | None:
     """Return the settings in a file, or None for a `pyproject.toml` without any."""
     try:
         content = tomllib.loads(path.read_text(encoding="utf-8"))
     except (tomllib.TOMLDecodeError, UnicodeDecodeError) as error:
-        msg = f"{path.name}: {error}"
+        msg = f"{name}: {error}"
         raise SettingsError(msg) from error
     if path.name != "pyproject.toml":
         return content
     table = content.get("tool", {}).get("slimify")
     if table is not None and not isinstance(table, dict):
-        msg = f"{path.name}: tool.slimify is not a table"
+        msg = f"{name}: tool.slimify is not a table"
         raise SettingsError(msg)
     return table
 

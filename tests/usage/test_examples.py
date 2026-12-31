@@ -163,7 +163,7 @@ class TestConfiguration:
         actual = check(example.read_text(encoding="utf-8"), capsys)
         for place in ("slimify.toml", "SLIMIFY_DOCSTRINGS", "--comments"):
             with subtests.test(place):
-                assert f"  # from {place}\n" in actual
+                assert f"  # from {place}" in actual
         if "UPDATE_EXAMPLES" in os.environ:
             example.write_text(actual, encoding="utf-8", newline="\n")
 

@@ -111,6 +111,7 @@ jobs:
       - name: Accept a small wheel
         uses: ./
         with:
+          config: pyproject.toml
           max-size: 1MB
 
       - name: Refuse a large wheel

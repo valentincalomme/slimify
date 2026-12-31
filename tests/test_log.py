@@ -158,7 +158,7 @@ class TestWhatTheLogExplains:
         """The last one wins, so every place is listed in that order."""
         wheel = str(build_wheel(project))
         main(["check", wheel, "-v"])
-        assert "no settings in slimify.toml, .slimify.toml" in capsys.readouterr().err
+        assert "no settings in .slimify.toml, slimify.toml" in capsys.readouterr().err
 
         (project / "slimify.toml").write_text('max-size = "1kB"', encoding="utf-8")
         monkeypatch.setenv("SLIMIFY_MAX_SIZE", "2kB")
