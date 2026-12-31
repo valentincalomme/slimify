@@ -26,7 +26,7 @@ Lines that become empty stay. Tracebacks from users then show the same line numb
 
 ## The comparison
 
-`is_same_program` is what makes the rest safe. It parses the source before and after, and compares the two trees:
+`is_same_program` is what makes the rest safe. It parses the source before and after, and compares the two trees with `is_same_tree`:
 
 - If only comments were removed, everything has to be the same, with the position of every piece of code.
 - If docstrings changed, those are left out of both trees. What remains has to be the same, with every statement on the same line. The result also has to compile.

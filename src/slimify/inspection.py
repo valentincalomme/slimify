@@ -142,6 +142,7 @@ class WheelContents:
         self.wheel = wheel
         self.archive = archive
         self.settings = settings
+        self._slimmed: dict[str, bytes] = {}
         self.files = {i.filename: i for i in archive.infolist() if not i.is_dir()}
         if not any(re.match(r"[^/]+\.dist-info/", name) for name in self.files):
             msg = "not a wheel: it has no .dist-info directory"
@@ -282,7 +283,7 @@ class WheelContents:
         if settings.code and name not in self.kept:
             # What goes doesn't count. Otherwise a second run would remove more files.
             with contextlib.suppress(CannotSlimError):
-                source = slim_source(source, settings, path, target=self.target)
+                source = self.slim(name)
         tree = parse(source)
         # Code for another Python version, or a template. No tool can follow its
         # imports.
@@ -290,6 +291,22 @@ class WheelContents:
             _LOG.debug("%s can't be parsed, so what it uses is not known", name)
             return References()
         return find_references(tree, ".".join(path.parts[:-1]))
+
+    def slim(self, name: str) -> bytes:
+        """Return a module without what the settings remove, or raise `CannotSlimError`.
+
+        The result is kept, because slimming needs it for the references of a module
+        and once more for the new wheel.
+        """
+        if name not in self._slimmed:
+            path = self.installed[name]
+            self._slimmed[name] = slim_source(
+                self.archive.read(name),
+                self.settings.for_file(path),
+                path,
+                target=self.target,
+            )
+        return self._slimmed[name]
 
     def _resolve(self, dotted_names: Iterable[str]) -> list[str]:
         """Return the files that run when these names are imported, parents included."""

@@ -17,8 +17,8 @@ LICENCE = re.compile(r"copyright|licen[cs]e|spdx-|\(c\)\s*\d{4}|©", re.IGNORECA
 DIRECTIVE = re.compile(
     r"(?:^|\s)#\s*slimify:\s*(keep-code|keep-comments|keep-docstrings|keep|skip-file)(?![\w-])"
 )
-
-Documented = ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
+# Where a piece of code starts and ends
+POSITION = ("lineno", "col_offset", "end_lineno", "end_col_offset")
 
 
 class CannotSlimError(Exception):
@@ -117,3 +117,39 @@ def is_string(node: ast.stmt) -> bool:
         and isinstance(node.value, ast.Constant)
         and isinstance(node.value.value, str)
     )
+
+
+def is_same_tree(
+    before: ast.AST, after: ast.AST, *, positions: bool = False, lines: bool = False
+) -> bool:
+    """Tell whether two syntax trees are equal, down to the type of each value.
+
+    With `positions`, every piece of code also has to be in the same place. With
+    `lines`, only every statement has to be on the same line.
+    """
+    # Does the same as comparing the text of `ast.dump`, but making that text takes
+    # longer than everything else that is done with a module.
+    queue: list[tuple[object, object]] = [(before, after)]
+    while queue:
+        old, new = queue.pop()
+        # Python reuses many values, such as names.
+        if old is new:
+            continue
+        kind = type(old)
+        if kind is not type(new):
+            return False
+        if isinstance(old, ast.AST):
+            names = old._fields
+            if positions:
+                names += POSITION
+            elif lines and isinstance(old, ast.stmt):
+                names += ("lineno",)
+            queue += [(getattr(old, n, None), getattr(new, n, None)) for n in names]
+        elif isinstance(old, list) and isinstance(new, list):
+            if len(old) != len(new):
+                return False
+            queue += zip(old, new, strict=True)
+        # The text also tells 0.0 and -0.0 apart.
+        elif old != new or repr(old) != repr(new):
+            return False
+    return True

@@ -28,14 +28,14 @@ from slimify._code import remove_code
 from slimify._layout import compact
 from slimify._module import (
     CannotSlimError,
-    Documented,
     column_of,
     find_directives,
+    is_same_tree,
     is_string,
     licence_lines,
     read_module,
 )
-from slimify._references import parse
+from slimify._references import Documented, parse
 from slimify._target import ANYWHERE, Target
 from slimify._trim import trim_docstring
 from slimify.settings import Comments, Docstrings, Settings
@@ -85,9 +85,10 @@ def slim_source(
     settings = _follow_directives(settings, directives)
     try:
         # First, so that what follows sees the module as a second run would.
-        source = remove_code(source, settings.code, target, path)
-        module = read_module(source)
-        lines, found = module.lines, module.comments
+        shorter = remove_code(source, settings.code, target, path)
+        if shorter != source:
+            source, module = shorter, read_module(shorter)
+            lines, found = module.lines, module.comments
         _remove_comments(lines, found, settings.comments, kept=set(directives))
         if settings.docstrings:
             chosen = _choose_docstrings(module.tree, settings, path, directives)
@@ -197,9 +198,7 @@ def is_same_program(before: bytes, after: bytes, *, docstrings: bool) -> bool:
     if old is None or new is None:
         return False
     if not docstrings:
-        return ast.dump(old, include_attributes=True) == ast.dump(
-            new, include_attributes=True
-        )
+        return is_same_tree(old, new, positions=True)
     try:
         # Finds what the parser lets through, such as a late __future__ import.
         with warnings.catch_warnings():
@@ -211,7 +210,7 @@ def is_same_program(before: bytes, after: bytes, *, docstrings: bool) -> bool:
         for node in _documented_nodes(tree):
             _drop_docstring(node)
     # Columns may differ: in `"Doc."; x = 1`, the last part moves to the left.
-    return ast.dump(old) == ast.dump(new) and _line_numbers(old) == _line_numbers(new)
+    return is_same_tree(old, new, lines=True)
 
 
 def _follow_directives(settings: Settings, directives: Mapping[int, str]) -> Settings:
@@ -437,7 +436,3 @@ def _drop_docstring(node: Documented) -> None:
     # In the slimmed source, `pass` can be where the docstring was.
     while node.body and isinstance(node.body[0], ast.Pass):
         del node.body[0]
-
-
-def _line_numbers(tree: ast.Module) -> list[int]:
-    return [node.lineno for node in ast.walk(tree) if isinstance(node, ast.stmt)]

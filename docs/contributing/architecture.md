@@ -19,6 +19,7 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `dependencies` | Finds out what else gets downloaded, and how large that is |
 | `badge` | Makes a badge from two sizes |
 | `_rules` | Decides from a path alone whether a file looks unnecessary |
+| `_compression` | Compresses files on several threads, and writes them to a zip file |
 | `_references` | Finds what a module mentions, with `ast` |
 | `_source` | Slims the source of a module, and removes its comments and docstrings |
 | `_code` | Removes statements, branches and type hints from the source of a module |
@@ -45,6 +46,7 @@ cli -> [_options; _as_json; comments; badge; _build; _config]
 [_options; _as_json] -> _as_text
 _as_text -> [diagnosis; makeup; dependencies; _terminal]
 diagnosis -> [slimming; verification]
+slimming -> _compression
 [slimming; makeup; comments] -> inspection
 [verification; dependencies] -> inspection
 inspection -> _source
@@ -81,6 +83,8 @@ A dry run does the same, and leaves out the move. That is why its numbers are ex
 **Colour never carries the message.** `_as_text` uses the functions in `_terminal`, such as `bold` and `green`, and `show` takes the colours out again when they can't be shown. So the text has to say the same without them. Only the bars next to the sizes are gone then.
 
 **The same input gives the same wheel.** Order, dates and permissions are copied from the original, and nothing is random. Only the compression differs a little between versions of Python.
+
+**Threads only compress.** `_compression` works on several files at once, because `zlib` lets other threads run meanwhile. Everything else happens one after another. The files are written in the order of the original, whichever is ready first, so the number of processors has no influence on the wheel.
 
 **A failure leaves nothing behind.** The original is replaced in one step or not at all.
 

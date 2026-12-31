@@ -10,6 +10,7 @@ from types import CodeType
 import pytest
 
 from slimify import _code, _layout, _module, _source
+from slimify._module import is_same_tree
 from slimify._source import (
     CannotSlimError,
     is_same_program,
@@ -110,6 +111,54 @@ class TestSafety:
         assert not is_same_program(before, after, docstrings=True), (
             "the difference was not noticed"
         )
+
+
+class TestSameTree:
+    """Comparing two trees gives the same answer as comparing their text."""
+
+    @pytest.mark.parametrize(
+        ("before", "after"),
+        [
+            pytest.param("x = 1", "x  =  1", id="only the position"),
+            pytest.param("x = 1", "\nx = 1", id="only the line"),
+            pytest.param("f(1)", "f(\n1)", id="only the line of a part"),
+            pytest.param("x = 1", "x = 1.0", id="integer and float"),
+            pytest.param("x = 1", "x = True", id="integer and boolean"),
+            pytest.param("x = 'a'", "x = b'a'", id="text and bytes"),
+            pytest.param("x = 'a'", "x = u'a'", id="text with a prefix"),
+            pytest.param("x = 1000", "x = 1001", id="other number"),
+            pytest.param("x", "y", id="other name"),
+            pytest.param("f(a)", "f(a, a)", id="more arguments"),
+            pytest.param("return_ = a", "return_: a", id="other statement"),
+            pytest.param("a + b", "a - b", id="other operator"),
+            pytest.param("def f(): x", "def f() -> x: x", id="part that is optional"),
+        ],
+    )
+    def test_agrees_with_the_text(
+        self, before: str, after: str, subtests: pytest.Subtests
+    ) -> None:
+        """That text has everything that Python knows of a tree, but is slow to make."""
+        old, new = ast.parse(before), ast.parse(after)
+        for positions in (False, True):
+            with subtests.test(positions=positions):
+                same = dump(old, positions=positions) == dump(new, positions=positions)
+                assert is_same_tree(old, new, positions=positions) == same
+                assert is_same_tree(old, ast.parse(before), positions=positions)
+
+    def test_notices_a_zero_with_another_sign(self) -> None:
+        """Python calls them equal, but a division shows the difference."""
+        assert not is_same_tree(ast.Constant(0.0), ast.Constant(-0.0))
+
+    def test_can_look_at_the_lines_of_statements_only(self) -> None:
+        """Tracebacks and coverage need those, and columns may change."""
+        tree = ast.parse("f(1)")
+        assert is_same_tree(tree, ast.parse("f( 1)"), lines=True)
+        assert not is_same_tree(tree, ast.parse("\nf(1)"), lines=True)
+
+
+def dump(tree: ast.AST, *, positions: bool) -> str:
+    """Return the text to compare with."""
+    return ast.dump(tree, include_attributes=positions)
 
 
 # Not the installed copy, which can be slimmed already
