@@ -62,7 +62,7 @@ Slimify also compresses the files that stay again, and that is part of the resul
 
 **Not tested** is whether each package still works. Slimify leaves files alone that the package refers to, but it can't know who else uses them. For example, other packages import `pandas.tests.extension`. Before you slim your own package, [compare the wheels](verify.md).
 
-The download counts are those of [Top PyPI Packages](https://hugovk.dev/top-pypi-packages/), updated on {{ study.downloads_updated }}. They cover 30 days.
+The download counts are those of [Top PyPI Packages](https://hugovk.dev/top-pypi-packages/), updated on {{ study.downloads_updated }}. They cover a full month.
 
 ## Repeat it
 
