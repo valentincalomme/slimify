@@ -15,7 +15,7 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `comments` | Finds the comments that a wheel still holds, for `slimify check` |
 | `makeup` | Measures what a wheel is made of |
 | `comparison` | Finds what differs in size between two wheels |
-| `verification` | Imports every module of two wheels, and compares what happens |
+| `verification` | Imports every module of two wheels, or runs a command with each, and compares what happens |
 | `diagnosis` | Searches for what a package can't do without |
 | `dependencies` | Finds out what else gets downloaded, and how large that is |
 | `badge` | Makes a badge from two sizes |
@@ -24,8 +24,9 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `_references` | Finds what a module mentions, with `ast` |
 | `_source` | Slims the source of a module, and removes its comments and docstrings |
 | `_code` | Removes statements, branches and type hints from the source of a module |
+| `_comments` | Chooses which comments go, and finds the licence notices that stay |
 | `_layout` | Removes spaces and line breaks from the source of a module |
-| `_module` | Reads the source of a module, and finds the comments that always stay |
+| `_module` | Reads the source of a module, and finds its comments |
 | `_target` | Works out where a wheel can be installed, and which conditions that decides |
 | `_trim` | Shortens the text of one docstring |
 | `_progress` | Passes on how far a function is, if someone asked for that |
@@ -35,7 +36,7 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `_as_text` | Turns reports into text and Markdown |
 | `_as_json` | Turns reports into JSON, with every field they have |
 | `_config` | Shows the settings in use as a settings file, for `slimify config` |
-| `_build` | Builds the wheel of a project, for `--build` |
+| `_build` | Builds the wheel of a project like a release does, for `--build` |
 
 `__main__` makes `python -m slimify` work, and `__init__` only holds the version.
 
@@ -53,7 +54,7 @@ diagnosis -> [slimming; verification]
 inspection -> _source
 makeup -> _compiled
 _source -> [_code; _layout; _trim]
-_code -> [_rules; _target; _module]
+_code -> [_rules; _target; _module; _comments]
 _layout -> _module
 _module -> _references
 ```
@@ -65,7 +66,7 @@ An arrow means "uses". To keep the picture readable, it leaves out `settings`, `
 1. `cli` reads the options, and `load_settings` combines them with the environment and the first configuration file that exists.
 2. `slim_wheel` opens the wheel as `WheelContents`. This works out where each file will be installed, and which files look unnecessary.
 3. `WheelContents.report` follows the imports of the package, and takes the files that it does use off that list. See [How it finds unnecessary files](files.md).
-4. If the settings ask for changes in code, `slim_source` shortens each module that stays. It checks that the result is still the same program. See [How it changes code](code.md).
+4. If the settings ask for changes in code, `slim_source` shortens each module that stays, and removes comments from type stubs. It checks that the result is still the same program. See [How it changes code](code.md).
 5. The new wheel is written to a temporary directory, with an updated `RECORD`. This is the list of files and hashes that installers use.
 6. It moves to its place in one step. If there was nothing to remove, it is a copy of the original.
 7. The function returns a `SlimReport`, and `cli` turns that into text or JSON.

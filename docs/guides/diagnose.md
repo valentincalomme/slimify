@@ -26,7 +26,7 @@ By itself, `diagnose` only imports every module. Give it your tests to find what
 $ slimify diagnose dist/*.whl --docstrings all --command "pytest -x"
 ```
 
-The command finds the wheel through `PYTHONPATH`. It has to use the wheel and not your source directory, and slimify checks that it does. If your package is at the top of the repository instead of in `src`, set `--import-mode=importlib` for pytest and run it from another directory.
+The command finds the wheel through `PYTHONPATH`. It has to use the wheel and not your source directory, and [slimify checks that it does](verify.md#when-the-command-says-nothing).
 
 The command runs many times: about 10 to 15 times for each docstring that is needed. So pick the tests that matter, and leave out tests that sometimes fail for no reason.
 

@@ -71,16 +71,18 @@ For the others:
 
 Flit can't leave files out of a wheel, only out of the sdist. That still works if you build the wheel from the sdist, which `uv build` and `python -m build` do when you run them without `--wheel`.
 
-`--build` and the [hook](limits.md#before-you-push) build the wheel straight from your project. So they still see files that only your settings for the sdist leave out, with any backend. In that case, build first and check the result:
+`--build` and the [hook](limits.md#before-you-push) build the wheel that way too. So they see what you release: a file that your settings leave out of the sdist isn't in the wheel either, with any backend. The price is that each build starts from a fresh copy, so a package with compiled code is compiled again every time.
+
+If you release with `--wheel`, or with a tool that builds straight from the project, the two can differ. In that case, build first and check the result:
 
 ```bash
-uv build
+uv build --wheel
 slimify check dist/*.whl
 ```
 
 ## setuptools, and files from an earlier build
 
-setuptools keeps files in `build` and in a directory that ends in `.egg-info`, and uses them again. After you exclude or delete something, it can still end up in the next wheel. Remove both directories after such a change. A fresh checkout, as in CI, doesn't have this problem.
+setuptools keeps files in `build` and in a directory that ends in `.egg-info`, and uses them again. After you exclude or delete something, it can still end up in the next wheel, also in one from `--build`. Remove both directories after such a change. A fresh checkout, as in CI, doesn't have this problem.
 
 ## When to run slimify
 

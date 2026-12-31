@@ -65,7 +65,7 @@ It counts dependencies for one version of Python, which you can choose, on the s
 
 ## Before you push
 
-There is a hook for [prek](https://prek.j178.dev) and [pre-commit](https://pre-commit.com). It builds the wheel and checks it before each push, because building takes too long for every commit.
+There is a hook for [prek](https://prek.j178.dev) and [pre-commit](https://pre-commit.com). It builds the wheel and checks it before each push, because building takes too long for every commit. Like a release, it [builds the source distribution first](backends.md#flit-and-other-settings-for-the-sdist), and the wheel from that.
 
 ```yaml
 repos:

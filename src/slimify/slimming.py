@@ -52,7 +52,7 @@ CODE = -1  # What the setting `code` removes from a module
 
 @dataclass(frozen=True)
 class ChangedFile:
-    """A module that comments, docstrings or code were removed from."""
+    """A module or type stub that comments, docstrings or code were removed from."""
 
     path: str
     size: int
@@ -63,7 +63,7 @@ class ChangedFile:
 
 @dataclass(frozen=True)
 class SkippedFile:
-    """A module that was left as it was, because changing it was not safe."""
+    """A module or type stub that stays as it was, because changing it was not safe."""
 
     path: str
     reason: str
@@ -185,7 +185,7 @@ def _edit_modules(
     if not settings.changes_code:
         return edits
     for name in track(
-        contents.python_files,
+        [*contents.python_files, *contents.stubs],
         "Shortening modules",
         lambda name: contents.files[name].file_size,
     ):

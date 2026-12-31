@@ -1,5 +1,5 @@
 # Merging a pull request that changes the version publishes that version to PyPI, and makes
-# the tag and the GitHub release. Any other merge publishes nothing.
+# the tag, the GitHub release and the documentation. Any other merge publishes nothing.
 # PyPI trusts this workflow, with the environment "pypi", so no token is stored anywhere.
 # The steps of a release are in docs/contributing/releasing.md.
 #
@@ -125,3 +125,12 @@ jobs:
           if [ "$PRERELEASE" = false ]; then
             echo "::notice title=Show $TAG on the GitHub Marketplace::Tick the box and save, on $GITHUB_SERVER_URL/$GH_REPO/releases/edit/$TAG"
           fi
+
+  # A tag that a workflow makes doesn't start other workflows, so this one is called
+  docs:
+    needs: github-release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write # GitHub Pages uses it to check where the site comes from
+    uses: ./.github/workflows/deploy-docs.yml

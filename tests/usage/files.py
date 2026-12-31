@@ -21,6 +21,21 @@ def summary(function):
 HELP = {"greet": summary(greet)}
 """
 
+# Reads a docstring too, but only when someone asks for help.
+HELPER = """\
+def describe(function):
+    return function.__doc__ or ""
+"""
+
+HELPER_TEST = """\
+from greetings.core import greet
+from greetings.helper import describe
+
+
+def test_help():
+    assert describe(greet)
+"""
+
 
 LANGUAGES = ("de", "es", "it", "pl", "pt", "sv")
 NEXT = {
@@ -60,6 +75,9 @@ def prepare(directory: Path, *settings: str) -> None:
             "greetings/libwords.so.2": library,
         },
     )
+    build_wheel(directory / "helper", {"greetings/helper.py": HELPER})
+    (directory / "tests").mkdir()
+    (directory / "tests" / "test_help.py").write_text(HELPER_TEST, encoding="utf-8")
     # The release before, and the next one with more languages and a shorter command.
     build_wheel(directory / "packages")
     build_wheel(directory / "next", NEXT, "1.1")

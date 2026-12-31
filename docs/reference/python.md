@@ -50,6 +50,8 @@ This runs the code of the package.
 --8<-- "tests/usage/test_api.py:verify"
 ```
 
+With `command="pytest"`, that has to succeed with both wheels too.
+
 ## Find what a package needs
 
 This runs the code of the package, many times.
@@ -78,4 +80,4 @@ The functions print nothing. They use the standard `logging` module, with logger
 
 ## Errors
 
-`InvalidWheelError` from `slimify.inspection` means that a file is not a wheel that slimify can read or rewrite. `SettingsError` from `slimify.settings` means that a setting is not understood. `DependencyError` from `slimify.dependencies` means that the dependencies can't be found. `DiagnosisError` from `slimify.diagnosis` means that the original wheel doesn't work here, so nothing can be compared with it.
+`InvalidWheelError` from `slimify.inspection` means that a file is not a wheel that slimify can read or rewrite. `SettingsError` from `slimify.settings` means that a setting is not understood. `DependencyError` from `slimify.dependencies` means that the dependencies can't be found. `DiagnosisError` from `slimify.diagnosis` means that the original wheel doesn't work here, so nothing can be compared with it. `VerificationError` from `slimify.verification` means that the command fails with the original wheel, or doesn't use it.
