@@ -25,5 +25,8 @@ exclude = [
 "docs/contributing/issues.md" = ["first-line-heading"]
 "docs/reference/configuration.md" = ["first-line-heading"]
 
+[no-inline-html]
+allowed-elements = ["img"] # Markdown can't set the size of the logo in the README
+
 [single-title]
 front-matter-title = "" # The title above a page is the one for the browser

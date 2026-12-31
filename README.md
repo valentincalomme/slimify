@@ -1,5 +1,7 @@
 # Slimify
 
+<img src="https://valentincalomme.github.io/slimify/assets/logo.png" alt="Logo of slimify: a snake that squeezes a package" width="180">
+
 [![Version](https://img.shields.io/github/v/release/valentincalomme/slimify?include_prereleases&label=version)](https://pypi.org/project/slimify/#history)
 [![Python versions](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fvalentincalomme%2Fslimify%2Fmain%2Fpyproject.toml)](https://github.com/valentincalomme/slimify/blob/main/pyproject.toml)
 [![Downloads per month](https://img.shields.io/pypi/dm/slimify)](https://pypistats.org/packages/slimify)
