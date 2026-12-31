@@ -1,6 +1,6 @@
-# Settings of the tools that we develop with, in a file for each tool. The names of their
-# files are in the justfile, except for mise, which looks here by itself. What has to stay at
-# the top of the repository is in docs/contributing/setup.md.
+# Settings of the tools that we develop with, in a file for each tool. mise, rumdl and Tombi
+# look here by themselves, and the justfile has the paths for the others. What has to be in
+# another place is listed in docs/contributing/setup.md.
 !/*.lock
 !/*.toml
 !/ast-grep.yml

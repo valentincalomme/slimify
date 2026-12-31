@@ -9,8 +9,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # Let a running deployment finish, and skip the ones in between
 concurrency:
@@ -25,6 +23,10 @@ jobs:
 
   deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write # GitHub Pages uses it to check where the site comes from
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

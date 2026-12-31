@@ -124,6 +124,15 @@ def test_every_category_of_files_is_explained() -> None:
     assert table("docs/guides/slimming.md", "Category") == list(Category)
 
 
+def test_hooks_have_no_versions_of_their_own() -> None:
+    """A hook from another repository can run another version than uv.lock has."""
+    hooks = read(".pre-commit-config.yaml")
+    sources = set(re.findall(r"^ *- repo: (\S+)", hooks, flags=re.MULTILINE))
+    assert sources == {"builtin", "local"}, (
+        "add the tool to pyproject.toml and `just lint` instead of a hook"
+    )
+
+
 def test_the_types_of_commits_are_explained() -> None:
     """Commitizen accepts what its pattern lists."""
     [types] = re.findall(r"\((feat\|[a-z|]+)\)", read(".config/commitizen.toml"))

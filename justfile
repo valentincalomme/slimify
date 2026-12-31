@@ -31,14 +31,13 @@ install:
     uv sync
     uv run prek install --prepare-hooks
 
-# Upgrade uv, just, D2, VHS, all dependencies and the git hooks. Needs mise.
+# Upgrade uv, just, D2, VHS and all dependencies. Needs mise.
 [group("setup")]
 upgrade:
     mise --env docs,record upgrade --bump
     mise --env docs,record lock
     uv lock --upgrade
     uv sync
-    uv run prek update
 
 # Run the linters, type checker and tests
 [group("check")]
@@ -51,12 +50,19 @@ ci: check changes docs build
 # Run the linters, and all git hooks that check files
 [group("check")]
 lint:
+    uv run actionlint
     uv run ast-grep scan --rule .config/ast-grep.yml {{ code }}
     just --fmt --check
     uv run deptry src
     uv run ruff check --no-fix {{ code }}
     uv run ruff check --no-fix --config .config/ruff.toml pyproject.toml
     uv run ruff format --check {{ code }}
+    uv run rumdl check .
+    uv run ryl check --config-file .config/ryl.toml .
+    uv run ryl format --config-file .config/ryl.toml --check .
+    uv run tombi lint --offline --error-on-warnings
+    uv run tombi format --offline --check
+    uv run zizmor --offline --no-progress .
     uv run prek run --all-files --skip lint --skip typecheck
 
 # Run the type checker
@@ -71,6 +77,9 @@ fix:
     uv run ruff check --fix {{ code }}
     uv run ruff check --fix --config .config/ruff.toml pyproject.toml
     uv run ruff format {{ code }}
+    uv run rumdl fmt .
+    uv run ryl format --config-file .config/ryl.toml .
+    uv run tombi format --offline
 
 # Check the messages of the commits that are not on main yet
 [group("check")]

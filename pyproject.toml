@@ -2,10 +2,6 @@
 requires = ["uv_build >= 0.14.0, < 0.15"]
 build-backend = "uv_build"
 
-# Next to the package itself, the source distribution only gets what this lists.
-[tool.uv.build-backend]
-source-include = ["CHANGELOG.md", "tests/**"]
-
 [project]
 name = "slimify"
 description = "Python Build Slimmer: Only What You Need."
@@ -46,11 +42,17 @@ docs = [
     "zensical >= 0.1.8",
 ]
 lint = [
+    "actionlint-py >= 1.7.12.25", # Checks the workflows of GitHub
     "ast-grep-cli >= 0.51.4", # Checks what Ruff has no rule for, see .config/ast-grep.yml
     "commitizen >= 4.21.3",
     "deptry >= 0.25.1", # Finds imports in the package that users don't have, such as tests
     "ruff >= 0.17.0",
+    "rumdl >= 0.4.5", # Checks and formats Markdown
+    "ryl >= 0.31.0", # Checks and formats YAML
+    "shellcheck-py >= 0.12.0.1", # Actionlint uses it for the scripts in workflows
+    "tombi >= 1.12.11", # Checks and formats TOML
     "ty >= 1.5.0",
+    "zizmor >= 1.34.0", # Finds security problems in workflows
 ]
 # Not part of dev, because only `just build` and `just release` need it.
 release = [
@@ -67,6 +69,10 @@ test = [
     "pytest-xdist >= 3.6.1",
     "towncrier >= 25.8.0",
 ]
+
+# Next to the package itself, the source distribution only gets what this lists.
+[tool.uv.build-backend]
+source-include = ["CHANGELOG.md", "tests/**"]
 
 # `just build` slims the wheel with these, and the documentation shows them.
 # --8<-- [start:slimify]
