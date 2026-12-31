@@ -59,6 +59,30 @@ uv downloads every version of Python that you don't have yet. [prek](https://pre
 
 `test-on`, `test-lowest`, `test-highest`, `test-all` and `test-upcoming` use an environment of their own. They don't change `.venv` or `uv.lock`.
 
+## What checks which files
+
+`just lint` runs all of these, and so do CI and the git hook. `just fix` formats the same files.
+
+| Files | Checked by | Formatted by |
+| --- | --- | --- |
+| Python | [Ruff](https://docs.astral.sh/ruff/), [ast-grep](https://ast-grep.github.io) and [deptry](https://deptry.com) | Ruff |
+| Markdown | [rumdl](https://rumdl.dev) | rumdl |
+| TOML | [Tombi](https://tombi-toml.github.io/tombi/) | Tombi |
+| YAML | [ryl](https://github.com/owenlamont/ryl) | ryl |
+| Workflows | [actionlint](https://github.com/rhysd/actionlint) with [ShellCheck](https://www.shellcheck.net), and [zizmor](https://docs.zizmor.sh) | ryl |
+| Actions | zizmor | ryl |
+| Forms for issues | [check-jsonschema](https://check-jsonschema.readthedocs.io), as a git hook | ryl |
+| `justfile` | just | just |
+| All files | The hooks that are part of prek, for things like stray spaces and private keys | |
+
+These are left out on purpose:
+
+- The Python examples in the `.txt` files of `tests/usage` show code before and after a change.
+- The pages with the commands contain loops, which rumdl takes for broken tables.
+- The Dockerfile, the JSON and the CSS are one short file each, so they only get the checks for all files.
+
+`uv.lock` has the version of every tool except just, which is in `mise.toml`. The git hooks have no versions of their own, so they can't differ from CI.
+
 ## When a linter complains
 
 [Ruff](https://docs.astral.sh/ruff/) runs with every rule on, except those that `pyproject.toml` turns off and gives a reason for. When it reports something, try these in order:

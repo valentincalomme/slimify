@@ -1,0 +1,28 @@
+# Checks and formats Markdown. rumdl finds this file by itself, as do editors.
+[global]
+flavor = "mkdocs" # Zensical reads the same Markdown
+disable = [
+    # A paragraph is one line, so that a small change doesn't move the lines after it
+    "line-length",
+    # A command without output still needs the $, because the site colours it as a prompt
+    "commands-show-output",
+]
+exclude = [
+    # These hold loops, which look like broken tables
+    "docs/contributing/setup.md",
+    "docs/reference/commands.md",
+]
+
+[per-file-ignores]
+# Towncrier writes it, with two blank lines between versions
+"CHANGELOG.md" = ["no-multiple-blanks"]
+# An entry is one sentence without a heading
+"changes/*.md" = ["first-line-heading"]
+# It only includes the real one
+"docs/changelog.md" = ["first-line-heading"]
+# In these, a comment for the template comes first
+"docs/contributing/issues.md" = ["first-line-heading"]
+"docs/reference/configuration.md" = ["first-line-heading"]
+
+[single-title]
+front-matter-title = "" # The title above a page is the one for the browser

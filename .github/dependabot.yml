@@ -20,19 +20,6 @@ updates:
     commit-message:
       prefix: ci
 
-  # The git hooks in .pre-commit-config.yaml
-  - package-ecosystem: pre-commit
-    directory: /
-    schedule:
-      interval: weekly
-    cooldown:
-      default-days: 7
-    groups:
-      hooks:
-        patterns: ["*"]
-    commit-message:
-      prefix: build
-
   # The images of the devcontainer
   - package-ecosystem: docker
     directory: /.devcontainer

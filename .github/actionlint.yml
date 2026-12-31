@@ -1,0 +1,6 @@
+# Settings of actionlint, which only looks for them here
+paths:
+  .github/workflows/**/*.yml:
+    ignore:
+      # It doesn't know yet that `$/` stands for this repository
+      - 'specifying action "\$/.+" in invalid format'
