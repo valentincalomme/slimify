@@ -4,6 +4,32 @@ What changed in each release, for people who use slimify. The changes for the ne
 
 <!-- towncrier release notes start -->
 
+## 0.1.0rc3 (2026-12-31)
+
+### Added
+
+- Add `slimify compare`, which shows what made a wheel larger or smaller than an older one, such as the latest release on PyPI. ([#97](https://github.com/valentincalomme/slimify/pull/97))
+- Add the setting `code`, which removes asserts, debug logs, type hints, spaces, empty lines, or code for versions and systems that the wheel is not for. ([#93](https://github.com/valentincalomme/slimify/pull/93))
+- Add a build hook for Hatch, which slims every wheel while it is built. It uses the same settings as `slimify slim`. ([#98](https://github.com/valentincalomme/slimify/pull/98))
+- Add `slimify slim --verify`, which installs what the package needs in a temporary directory, and only writes a smaller wheel if it still works. ([#71](https://github.com/valentincalomme/slimify/pull/71))
+- Add `output`, `verify`, `python-version`, `comments` and `docstrings` to the GitHub Action, so that one step slims, compares and checks your wheels. ([#71](https://github.com/valentincalomme/slimify/pull/71))
+- Add `--command` to `slimify verify` and `slimify slim --verify`, which runs your tests with both wheels, and fails if only the original one passes. ([#99](https://github.com/valentincalomme/slimify/pull/99))
+- Add a suggestion to `slimify inspect` and `slimify check` for the setting that leaves unnecessary files out of the build. It works for Hatchling, uv, Poetry, PDM and Flit, and links to the guide for other backends. ([#104](https://github.com/valentincalomme/slimify/pull/104))
+- Add advice to `slimify inspect` about symbols for debuggers in compiled code for Linux, and about files that are in a wheel more than once. ([#105](https://github.com/valentincalomme/slimify/pull/105))
+- Add a warning in `slimify slim`, `check` and `inspect` for each pattern in `keep`, `remove` or `overrides` that matches no file, so that a typing mistake doesn't go unnoticed. ([#91](https://github.com/valentincalomme/slimify/pull/91))
+- Add colour to the output, bars to `slimify inspect`, and a progress bar when something takes long. Only a terminal shows them, and `NO_COLOR` turns colours off. ([#72](https://github.com/valentincalomme/slimify/pull/72))
+
+### Changed
+
+- Remove more with `comments`: those in type stubs, except for type checkers, and TODOs and comments for tools inside a licence notice. So a slimmed wheel passes `check --forbid-comments` with the same kinds. ([#101](https://github.com/valentincalomme/slimify/pull/101))
+- Build the wheel from the source distribution with `--build` and in the hook, as `uv build` and `python -m build` do, so that the check sees the wheel that you release. This takes longer. ([#103](https://github.com/valentincalomme/slimify/pull/103))
+- Speed up slimming: files are compressed on several threads, and checking the code takes less time. The new wheel stays the same. ([#107](https://github.com/valentincalomme/slimify/pull/107))
+
+### Fixed
+
+- Fix the error for wheels in which the name of a file is damaged. They ended in a traceback. ([#102](https://github.com/valentincalomme/slimify/pull/102))
+
+
 ## 0.1.0rc2 (2026-12-30)
 
 ### Added

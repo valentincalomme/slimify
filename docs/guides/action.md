@@ -10,7 +10,7 @@ One step makes the wheels that you built smaller, checks them, and writes what t
 
 ```yaml
 - run: uv build
-- uses: valentincalomme/slimify@v0.1.0rc2
+- uses: valentincalomme/slimify@v0.1.0rc3
   with:
     output: dist
     verify: true
@@ -26,7 +26,7 @@ Without `output`, no wheel changes. The step fails when a wheel holds unnecessar
 
 ```yaml
 - run: uv build
-- uses: valentincalomme/slimify@v0.1.0rc2
+- uses: valentincalomme/slimify@v0.1.0rc3
 ```
 
 ## Inputs
