@@ -1,12 +1,12 @@
 name: record
-# Records the terminal and adds the result to the branch. This only runs when a push
-# changes a .tape file, or the output of the commands in it or its colours, or by hand.
+# Records the terminal, so that a mistake in the script shows before the merge, and the
+# reviewer can look at the result. It is only a preview: deploy-docs.yml makes the recording
+# that people see.
 on:
-  push:
-    branches-ignore:
-      - main
+  pull_request:
     paths:
       - "**/*.tape"
+      - .github/workflows/record.yml
       # What the recording shows. The tests fail when these differ from the real output.
       - tests/usage/inspect.console
       - tests/usage/slim.console
@@ -16,48 +16,17 @@ on:
 
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  contents: read
 
 concurrency:
   group: record-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # A push that merges main can bring in a change that main has a recording of already
-  compare:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    outputs:
-      changed: ${{ steps.compare.outputs.changed }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Compare the scripts with main
-        id: compare
-        run: |
-          git fetch --depth=1 origin main
-          if git diff --quiet FETCH_HEAD HEAD -- "*.tape" tests/usage/{inspect,slim}.console \
-            src/slimify/_{as_text,terminal}.py; then
-            echo "The scripts, their output and its colours are the same as on main."
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
-
   record:
-    needs: compare
-    # Someone who starts it by hand always gets a recording, except on main, because
-    # nothing is pushed there directly
-    if: >-
-      github.ref_name != github.event.repository.default_branch
-      && (needs.compare.outputs.changed || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: write # To push the recording
     steps:
       - uses: $/.github/actions/setup
 
@@ -65,20 +34,9 @@ jobs:
       - name: Record the terminal
         run: just record
 
-      - name: Add the recording to the branch
-        env:
-          BRANCH: ${{ github.ref_name }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git add docs/assets/demo.gif
-          if git diff --cached --quiet; then
-            echo "The recording is the same."
-            exit
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit --message "docs: record the terminal again"
-          gh auth setup-git
-          # Someone may have pushed another commit in the meantime
-          git pull --rebase origin "$BRANCH"
-          git push origin "HEAD:refs/heads/$BRANCH"
+      # The summary of the run links to it. Without a zip around it, the browser can show it.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: site/assets/demo.gif
+          archive: false
+          if-no-files-found: error

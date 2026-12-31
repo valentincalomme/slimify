@@ -103,10 +103,31 @@ If a link works in a browser but not in the check, add it to `exclude` in `.conf
 
 ## The terminal recording
 
-`docs/assets/demo.gif` is at the top of the README and the documentation. [VHS](https://github.com/charmbracelet/vhs) makes it from the script `docs/demo.tape`.
+At the top of the README and the documentation is a recording of the terminal. [VHS](https://github.com/charmbracelet/vhs) makes it from the script `docs/demo.tape`. It is not in the repository. The `deploy-docs` workflow makes it when the documentation is published, and both show it from `https://valentincalomme.github.io/slimify/assets/demo.gif`. If nothing changed in the script, the code or the example wheel, the workflow uses the last recording again. If a command in the script fails, nothing is published, and the site stays as it was.
 
-When you push a change to a `.tape` file, to the output of its commands in `tests/usage/inspect.console` and `slim.console`, or to the modules with the text and colours, `_as_text` and `_terminal`, the `record` workflow makes the recording again and adds it to your branch as a commit. So you don't need VHS yourself. Run `git pull` before you continue, and look at the new recording in the pull request. If a command in the script fails, so does the workflow. In a fork, turn on Actions first, or run `just record`.
+When a pull request changes a `.tape` file, the output of its commands in `tests/usage/inspect.console` and `slim.console`, or the modules with the text and colours, `_as_text` and `_terminal`, the `record` workflow makes a preview. Open the run under "Checks", and look at `demo.gif` under "Artifacts". So you don't need VHS yourself. You can also start the [workflow](https://github.com/valentincalomme/slimify/actions/workflows/record.yml) by hand on your branch.
 
-You can also start the [workflow](https://github.com/valentincalomme/slimify/actions/workflows/record.yml) by hand on your branch.
+To try out a script, use `just record`, and open `site/assets/demo.gif`. The first time, [mise](https://mise.jdx.dev) downloads VHS, ffmpeg and the font, about 70 MB. `mise install` leaves them out, because few people need them. The versions are in `.config/mise.record.toml`, and the workflows use the same ones. On macOS and Windows, VHS only finds fonts that are installed on the system, so install [JetBrains Mono](https://www.jetbrains.com/lp/mono/) yourself there. Without it, the recording has another font.
 
-To try out a script, use `just record`. The first time, [mise](https://mise.jdx.dev) downloads VHS, ffmpeg and the font, about 70 MB. `mise install` leaves them out, because few people need them. The versions are in `.config/mise.record.toml`, and the workflow uses the same ones. On macOS and Windows, VHS only finds fonts that are installed on the system, so install [JetBrains Mono](https://www.jetbrains.com/lp/mono/) yourself there. Without it, the recording has another font.
+## Files that a tool makes
+
+A file that a tool can make again is not in the repository. The tool writes it to `site`, and the `deploy-docs` workflow publishes it from there. Git ignores that folder, and a git hook, which CI runs too, refuses every file that `.gitignore` leaves out, even after `git add --force`.
+
+| File | Made from |
+| --- | --- |
+| The pages, with the reference and the diagrams | `docs`, and the code of slimify |
+| `badge.json`, for the badge in the README | The wheel of slimify |
+| `assets/demo.gif` | `docs/demo.tape` |
+
+To add one, write it to `site` in `just docs`, or in a recipe of its own if it needs a large download, as the recording does. Run that recipe in `deploy-docs.yml`. Outside the site, use the address where it is published.
+
+A few files are made by a tool and are in the repository anyway, because something reads them there:
+
+| File | Why it is there | What keeps it right |
+| --- | --- | --- |
+| `uv.lock` and the `.lock` files of mise | Everyone gets the same versions of the tools | CI fails if `uv.lock` doesn't fit `pyproject.toml` |
+| Examples in `tests/usage` | The tests compare them with the real output, and a pull request shows what changes for users | The tests |
+| Copies of examples in the README | GitHub and PyPI can't include files | A test |
+| `CHANGELOG.md` | It is the only place that keeps the entries after a release | `just release` writes it |
+
+If such a file is never worth reading in a pull request, mark it as `linguist-generated` in `.gitattributes`, and GitHub collapses it.

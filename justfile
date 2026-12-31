@@ -160,14 +160,15 @@ docs: docs-wheel
 # Find dead links in the documentation, the README and the code, on the internet too
 [group("docs")]
 links: docs
-    uv run lychee --config .config/lychee.toml --remap "^https://valentincalomme.github.io/slimify file://{{ justfile_directory() }}/site" site README.md CONTRIBUTING.md .github/SECURITY.md 'src/slimify/*.py'
+    @# The recording is only made when the documentation is published, so look for that one online
+    uv run lychee --config .config/lychee.toml --remap '^(https://valentincalomme.github.io/slimify/assets/demo.gif)$ $1' --remap "^https://valentincalomme.github.io/slimify file://{{ justfile_directory() }}/site" site README.md CONTRIBUTING.md .github/SECURITY.md 'src/slimify/*.py'
 
 # Show the documentation while you work on it
 [group("docs")]
 serve-docs: docs-wheel
     uv run python -m zensical serve
 
-# Record the terminal for the README and the documentation. Needs mise, which gets the rest.
+# Record the terminal, to look at in site/assets/demo.gif. Needs mise, which gets the rest.
 [group("docs")]
 record:
     mise --env record exec -- uv run vhs docs/demo.tape

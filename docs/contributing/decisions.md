@@ -171,6 +171,12 @@ The price is that these texts also have to work in a terminal, so they have no l
 
 *Decided.* Each script has to be maintained. For example, a script for releases was replaced with bump-my-version, towncrier and a few lines in the `justfile`, and a script for the format of commits and changelog entries with Commitizen and a few patterns.
 
+### Files that a tool makes stay out of the repository
+
+*Decided* that there is one way to handle them. How it works is a *working choice*. They are made when the documentation is published, and a git hook refuses them in a commit. So they are never older than what they are made from, and no workflow has to push to a branch. The price is that a pull request doesn't show how they change, and that publishing takes a minute longer when the recording has to be made again.
+
+A file stays in the repository when something reads it there, such as `uv.lock` or an example that the tests compare. [Files that a tool makes](documentation.md#files-that-a-tool-makes) lists them.
+
 ## What we left out, for now
 
 These were considered and measured. They may still come, see [Ideas](ideas.md).
