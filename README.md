@@ -29,10 +29,10 @@ That also helps you to share only what you mean to. Tests can show bugs that are
 
 ## Install
 
-The first release is still being tried out. Until it is final, you need `--prerelease allow`, because without it you get an older, empty package. You need Python 3.11 or later. Slimify has no dependencies, and works with every build backend.
+You need Python 3.11 or later. Slimify has no dependencies, and works with every build backend.
 
 ```bash
-uv tool install --prerelease allow slimify
+uv tool install slimify
 ```
 
 ## Quick start
@@ -94,7 +94,7 @@ Add one step after the one that builds your wheels. It replaces them with smalle
 
 ```yaml
 - run: uv build
-- uses: valentincalomme/slimify@v0.1.0rc3
+- uses: valentincalomme/slimify@v0.1.0
   with:
     output: dist
     verify: true

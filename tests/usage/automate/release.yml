@@ -16,7 +16,7 @@ jobs:
 
       - run: uv build
 
-      - uses: valentincalomme/slimify@v0.1.0rc3
+      - uses: valentincalomme/slimify@v0.1.0
         with:
           output: dist # The small wheel replaces the original
           verify: true

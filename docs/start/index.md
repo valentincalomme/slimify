@@ -3,18 +3,16 @@
 ## Install slimify
 
 <!-- --8<-- [start:install] -->
-The first release is still being tried out. Until it is final, you need the option in these commands, because without it you get an older, empty package.
-
 === "uv"
 
     ```bash
-    uv tool install --prerelease allow slimify
+    uv tool install slimify
     ```
 
 === "pip"
 
     ```bash
-    pip install --pre slimify
+    pip install slimify
     ```
 <!-- --8<-- [end:install] -->
 

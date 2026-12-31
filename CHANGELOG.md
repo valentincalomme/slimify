@@ -4,6 +4,11 @@ What changed in each release, for people who use slimify. The changes for the ne
 
 <!-- towncrier release notes start -->
 
+## 0.1.0 (2026-12-31)
+
+The first final version. Apart from a new logo, it is the same as 0.1.0rc3. The parts about the trial versions below describe everything that slimify can do.
+
+
 ## 0.1.0rc3 (2026-12-31)
 
 ### Added

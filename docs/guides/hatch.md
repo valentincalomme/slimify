@@ -40,7 +40,7 @@ If your package is often built from source, for example by Linux distributions, 
 
 ```toml
 [tool.hatch.build.targets.wheel.hooks.slimify]
-dependencies = ["slimify >= 0.1.0rc3"]
+dependencies = ["slimify >= 0.1.0"]
 enable-by-default = false
 ```
 

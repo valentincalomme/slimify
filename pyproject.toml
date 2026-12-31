@@ -9,7 +9,7 @@ authors = [{ name = "Valentin Calomme", email = "mail@valentincalomme.com" }]
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-version = "0.1.0rc3"
+version = "0.1.0"
 
 requires-python = ">=3.11"
 dependencies = []

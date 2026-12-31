@@ -58,7 +58,7 @@ The exit code is 0 when all is well, 1 when a wheel fails, and 2 when something 
 
 ```yaml
 - run: uv build
-- uses: valentincalomme/slimify@v0.1.0rc3
+- uses: valentincalomme/slimify@v0.1.0
 ```
 
 It counts dependencies for one version of Python, which you can choose, on the system of the job.
@@ -70,7 +70,7 @@ There is a hook for [prek](https://prek.j178.dev) and [pre-commit](https://pre-c
 ```yaml
 repos:
   - repo: https://github.com/valentincalomme/slimify
-    rev: v0.1.0rc3
+    rev: v0.1.0
     hooks:
       - id: slimify-check
 ```
