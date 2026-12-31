@@ -37,6 +37,12 @@ By default slimify only removes files, and leaves your code as it is. `slimify i
 
 A name alone can mislead: `django.test` is part of Django's public API. So slimify reads the code with `ast`, follows the imports from the rest of the package and from its entry points, and leaves the files it reaches alone. It also leaves most files alone whose name appears in a string in the code, because the package may open them.
 
+### Instructions for coding agents
+
+Some packages ship an [Agent Skill](https://agentskills.io), such as `greetings/.agents/skills/greetings/SKILL.md`. Slimify leaves the directory of a skill alone, also if it holds examples or a `README.md`, because agents read those. A skill in a directory that goes, such as `tests`, goes too.
+
+If you don't want to ship a skill, name it with `--remove "greetings/.agents"`.
+
 ## Choose files yourself
 
 Other packages may use your tests, and slimify can't see that. Use `--keep` for files that have to stay, and `--remove` for files that can go too. Both can be repeated, and `--keep` wins.

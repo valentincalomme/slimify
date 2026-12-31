@@ -17,7 +17,7 @@ from pathlib import Path, PurePosixPath
 from slimify._advice import BuildAdvice, advise
 from slimify._progress import step
 from slimify._references import References, defines_tests, find_references, parse
-from slimify._rules import Category, categorize, is_test_filename
+from slimify._rules import Category, categorize, find_skill, is_test_filename
 from slimify._source import CannotSlimError, slim_source
 from slimify._target import Target, find_target
 from slimify.settings import (
@@ -250,7 +250,11 @@ class WheelContents:
                 yield name, Category.CHOSEN
                 continue
             category = categorize(path, siblings)
-            if category is None and is_test_filename(path):
+            if (
+                category is None
+                and is_test_filename(path)
+                and find_skill(path, siblings) is None
+            ):
                 tree = parse(self.archive.read(name))
                 if tree is not None and defines_tests(tree):
                     category = Category.TESTS

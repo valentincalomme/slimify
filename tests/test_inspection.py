@@ -81,6 +81,47 @@ class TestUnnecessaryFiles:
         assert flagged(make_wheel({**CORE, path: "x = 1"})) == {}
 
     @pytest.mark.parametrize(
+        "name",
+        [
+            "README.md",
+            "examples/first.md",
+            "docs/index.md",
+            "tests/test_script.py",
+            "scripts/test_script.py",
+            "assets/pyproject.toml",
+        ],
+    )
+    @pytest.mark.parametrize("folder", ["demo/.agents/skills/demo", "demo/skills/docs"])
+    def test_do_not_include_parts_of_a_skill(
+        self, make_wheel: MakeWheel, folder: str, name: str
+    ) -> None:
+        """A coding agent reads all of it, and only SKILL.md says what is in there."""
+        files = {f"{folder}/SKILL.md": "", f"{folder}/{name}": TEST}
+        assert flagged(make_wheel({**CORE, **files})) == {}
+
+    def test_include_a_skill_among_the_tests(self, make_wheel: MakeWheel) -> None:
+        """A package that works with skills has some to test with."""
+        folder = "demo/tests/skills/demo"
+        files = {f"{folder}/SKILL.md": "", f"{folder}/examples/first.md": ""}
+        found = flagged(make_wheel({**CORE, **files}))
+        assert found == dict.fromkeys(files, Category.TESTS)
+
+    def test_include_bytecode_in_a_skill(self, make_wheel: MakeWheel) -> None:
+        """Python makes it again when it runs the script."""
+        folder = "demo/skills/demo"
+        bytecode = f"{folder}/scripts/__pycache__/run.cpython-312.pyc"
+        files = {f"{folder}/SKILL.md": "", bytecode: ""}
+        assert flagged(make_wheel({**CORE, **files})) == {bytecode: Category.BYTECODE}
+
+    def test_are_found_in_a_package_with_a_skill_at_its_top(
+        self, make_wheel: MakeWheel
+    ) -> None:
+        """Otherwise the whole package would count as the skill."""
+        test = "demo/tests/test_core.py"
+        files = {"demo/SKILL.md": "", test: TEST}
+        assert flagged(make_wheel({**CORE, **files})) == {test: Category.TESTS}
+
+    @pytest.mark.parametrize(
         ("code", "is_test"),
         [
             pytest.param("async def test_run(): ...", True, id="function"),

@@ -143,6 +143,12 @@ def categorize(path: PurePosixPath, siblings: Container[str]) -> Category | None
         path.suffix in {".pyc", ".pyo"} and str(path.with_suffix(".py")) in siblings
     ):
         return Category.BYTECODE
+    if (skill := find_skill(path, siblings)) is not None:
+        # Agents read all of it, also its examples. So it goes or stays as a whole, by
+        # the directories in front of it. Its own name says nothing: a skill called
+        # `docs` can be about writing them.
+        directories = set(skill.parts[:-1])
+        path = skill.parent / "SKILL.md"
     if directories & TEST_DIRECTORIES or path.name == "conftest.py":
         return Category.TESTS
     if directories & LEFTOVER_DIRECTORIES or any(
@@ -153,6 +159,25 @@ def categorize(path: PurePosixPath, siblings: Container[str]) -> Category | None
         return Category.DOCS
     if path.suffix in SOURCE_SUFFIXES and "include" not in directories:
         return Category.SOURCES
+    return None
+
+
+def find_skill(path: PurePosixPath, siblings: Container[str]) -> PurePosixPath | None:
+    """Return the directory of the skill for coding agents that a file is part of.
+
+    That is a directory with a `SKILL.md`, see https://agentskills.io. A package with
+    one at its top is not a skill as a whole, so its tests can still go.
+
+    >>> skill = "demo/.agents/skills/demo"
+    >>> path = PurePosixPath(skill, "examples/first.md")
+    >>> str(find_skill(path, frozenset({f"{skill}/SKILL.md"})))
+    'demo/.agents/skills/demo'
+    """
+    # The first two are what holds everything, and the package. After those, the outer
+    # one counts, because a skill can have another one as an example.
+    for directory in list(reversed(path.parents))[2:]:
+        if str(directory / "SKILL.md") in siblings:
+            return directory
     return None
 
 

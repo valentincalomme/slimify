@@ -22,7 +22,7 @@ A file with one of these names looks unnecessary. It still stays if [the package
 | `docs` | {{ names(rules.DOC_DIRECTORIES) }} | {{ names(rules.DOC_NAMES) }}, alone or with {{ names(rules.DOC_SUFFIXES) }} behind it, in capitals or not |
 | `sources` | | Everything that ends in {{ names(rules.SOURCE_SUFFIXES) }}, except in a directory called `include` |
 
-If several fit, the first one in the table counts. A file defines tests if it has a function that starts with `test`, or a class that starts with `Test` or ends in `Test` or `Tests`, at the top level.
+If several fit, the first one in the table counts. A directory with a `SKILL.md` holds [instructions for coding agents](../guides/slimming.md#instructions-for-coding-agents), and stays with everything in it, except for bytecode. That doesn't count for a `SKILL.md` at the top of the package itself. A file defines tests if it has a function that starts with `test`, or a class that starts with `Test` or ends in `Test` or `Tests`, at the top level.
 
 [`slimify inspect`](../guides/makeup.md) calls files that end in {{ names(makeup.COMPILED_SUFFIXES) }} compiled code. A name such as `libwords.so.2` counts too.
 

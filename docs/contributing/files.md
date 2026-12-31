@@ -4,7 +4,7 @@ This is the core of slimify, and the part where a mistake hurts most. It works i
 
 ## Step 1: look at the path
 
-`categorize` in `_rules` gets a path and nothing else, and returns a category or `None`:
+`categorize` in `_rules` gets a path and the names of the other files, but not what is in them, and returns a category or `None`:
 
 ```python
 --8<-- "tests/usage/test_internals.py:rules"
@@ -16,6 +16,7 @@ Some things are left out of the rules on purpose:
 
 - **Headers and `.pxd` files.** Other packages compile against them. The same is true for everything in an `include` directory.
 - **A `.pyc` file without a `.py` file.** It is the only copy of that module.
+- **Skills for coding agents.** Whatever is next to a `SKILL.md` belongs to it, so `find_skill` looks for that file, and only the directories in front of the skill count.
 - **A file such as `test_data.py`.** Its name says little, so slimify only flags such a file when it defines tests.
 
 ## Step 2: follow the imports
