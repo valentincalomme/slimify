@@ -1,4 +1,6 @@
-name: slimify
+# The GitHub Marketplace refuses the name of another user or organization, and there is an
+# organization called Slimify. This name is also in the address of the page there.
+name: Slimify Python wheels
 description: Make your Python wheels smaller, and fail when they are broken, untidy or too large.
 branding:
   icon: package
