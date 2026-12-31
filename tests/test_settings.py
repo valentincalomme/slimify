@@ -32,9 +32,8 @@ class TestSources:
     @pytest.mark.parametrize(
         ("name", "header"),
         [
-            pytest.param("slimify.toml", "", id="slimify.toml"),
             pytest.param(".slimify.toml", "", id=".slimify.toml"),
-            pytest.param(".config/slimify.toml", "", id=".config/slimify.toml"),
+            pytest.param("slimify.toml", "", id="slimify.toml"),
             pytest.param("pyproject.toml", "[tool.slimify]", id="pyproject.toml"),
         ],
     )
@@ -42,7 +41,6 @@ class TestSources:
         self, tmp_path: Path, name: str, header: str
     ) -> None:
         """Only pyproject.toml needs a header, since other tools use it too."""
-        (tmp_path / name).parent.mkdir(exist_ok=True)
         write(
             tmp_path / name,
             f"""
@@ -100,15 +98,32 @@ class TestSources:
         with subtests.test("a pyproject.toml without settings for slimify"):
             assert load_settings(directory=tmp_path, environ={}) == Settings()
         write(tmp_path / "pyproject.toml", '[tool.slimify]\nkeep = ["a"]\n')
-        (tmp_path / ".config").mkdir()
-        write(tmp_path / ".config" / "slimify.toml", 'comments = "todos"\n')
+        write(tmp_path / "slimify.toml", 'comments = "all"\n')
         with subtests.test("a file for slimify comes before pyproject.toml"):
             settings = load_settings(directory=tmp_path, environ={})
-            assert settings == Settings(comments=("todos",))
-        write(tmp_path / ".slimify.toml", 'comments = "all"\n')
-        with subtests.test("a file at the top comes before the one in .config"):
-            settings = load_settings(directory=tmp_path, environ={})
             assert settings == Settings(comments=("all",))
+
+    def test_files_are_found_in_the_order_of_mise(
+        self, tmp_path: Path, subtests: pytest.Subtests
+    ) -> None:
+        """Who knows where mise looks, also knows where slimify does."""
+        names = (
+            ".slimify.toml",
+            "slimify.toml",
+            "slimify/config.toml",
+            ".slimify/config.toml",
+            ".config/slimify.toml",
+            ".config/slimify/slimify.toml",
+            ".config/slimify/config.toml",
+        )
+        for name in names:
+            (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+            write(tmp_path / name, "keep = []")
+        for name in names:
+            with subtests.test(name):
+                settings = load_settings(directory=tmp_path, environ={})
+                assert settings.origins == {"keep": name}
+            (tmp_path / name).unlink()
 
     def test_messages_say_which_file_it_is(
         self,

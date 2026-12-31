@@ -33,9 +33,9 @@ def build_parser() -> argparse.ArgumentParser:
     group.add_argument(
         "--config",
         metavar="FILE",
-        help="read settings from this file, instead of `slimify.toml`, "
-        "`.slimify.toml`, `.config/slimify.toml` or `pyproject.toml` in the current "
-        "directory",
+        help="read settings from this file, instead of the first one in the current "
+        "directory, such as `slimify.toml`, `.config/slimify.toml` or "
+        "`pyproject.toml`",
     )
     group.add_argument(
         "--keep",

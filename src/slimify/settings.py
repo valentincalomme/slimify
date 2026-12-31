@@ -28,11 +28,16 @@ __all__ = [
 _LOG = logging.getLogger(__name__)
 
 # The first one with settings counts, so a file for slimify alone wins over
-# pyproject.toml.
+# pyproject.toml. The others have the names and the order that mise has for its files:
+# https://mise.jdx.dev/configuration.html#mise-toml
 CONFIG_FILES = (
-    "slimify.toml",
     ".slimify.toml",
+    "slimify.toml",
+    "slimify/config.toml",
+    ".slimify/config.toml",
     ".config/slimify.toml",
+    ".config/slimify/slimify.toml",
+    ".config/slimify/config.toml",
     "pyproject.toml",
 )
 # Undoes a setting of the file. An empty environment variable can't do that, because it

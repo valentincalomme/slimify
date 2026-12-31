@@ -27,6 +27,7 @@ from docs.study import read_results
 from slimify._options import build_parser
 from slimify._source import slim_source
 from slimify.settings import (
+    CONFIG_FILES,
     KEYS,
     Comments,
     Docstrings,
@@ -69,6 +70,7 @@ def define_env(env: "MacroEnv") -> None:
         (key, f"SLIMIFY_{name.upper()}", options[f"--{key}"])
         for key, name in KEYS.items()
     ]
+    env.variables["config_files"] = CONFIG_FILES
     env.variables["comments"] = tuple(Comments)
     env.variables["docstrings"] = tuple(Docstrings)
     action = yaml.safe_load((ROOT / "action.yml").read_text(encoding="utf-8"))

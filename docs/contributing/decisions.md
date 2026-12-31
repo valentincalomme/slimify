@@ -168,6 +168,10 @@ The price is that some files stay that could go. That is the right side to be wr
 
 The list is meant to be pasted in public. So it shows only the server of an index, also when there is no password in front of it, because some indexes put a token in the path.
 
+### Settings files have the names and order of mise
+
+*Decided* that slimify looks for its file in the same places as mise, in the same order, with `pyproject.toml` last. A *working choice* that it stops at the first file. mise also combines files, and reads personal ones and those in directories above. With those, the same project could give another wheel on another computer.
+
 ### Leave passwords to pip
 
 *Working choice.* A private index often needs a password. pip can already find one in an address, a `.netrc` file or a keyring, so slimify never looks for one itself. The price is that files are downloaded when the index doesn't tell their size without a password.

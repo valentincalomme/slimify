@@ -15,7 +15,13 @@ Settings come from four places. Each one wins over the next:
 
 ## In a file
 
-Slimify uses the first of these files that exists: `slimify.toml`, `.slimify.toml`, `.config/slimify.toml`, and `pyproject.toml` if it has a `tool.slimify` table. Files are not combined. Use `--config FILE` for a file in another place.
+Slimify uses the first of these files that exists in the current directory:
+
+{% for file in config_files -%}
+
+1. `{{ file }}`{{ ", if it has a `tool.slimify` table" if file == "pyproject.toml" else "" }}
+{% endfor %}
+Except for `pyproject.toml`, this is the order in which [mise](https://mise.jdx.dev/configuration.html#mise-toml) ranks its own files in a directory. Unlike mise, slimify doesn't combine files, and doesn't look in your home directory or the directories above. So a wheel comes out the same for everyone who builds the project. Use `--config FILE` for a file in another place.
 
 === "slimify.toml"
 
