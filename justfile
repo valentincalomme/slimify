@@ -172,7 +172,7 @@ serve-docs: docs-wheel
 # Measure the most popular packages again, for the study. Takes about five minutes.
 [group("docs")]
 study:
-    uv run python docs/study.py
+    uv run python -c "from docs.study import main; main()"
 
 # Record the terminal, to look at in site/assets/demo.gif. Needs mise, which gets the rest.
 [group("docs")]

@@ -106,7 +106,3 @@ def read_results() -> dict[str, Any]:
         "steps": steps,
         "recompressed": 1 - removed / steps["files"]["saved"],
     }
-
-
-if __name__ == "__main__":
-    main()

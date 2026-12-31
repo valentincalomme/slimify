@@ -2,9 +2,13 @@
 [run]
 branch = true
 # By name and not by path, or the example projects in the tests count too.
-source_pkgs = ["slimify"]
+source_pkgs = ["slimify", "docs"]
 
 [report]
 fail_under = 100
 show_missing = true
 skip_covered = true
+# By default, a comment such as `pragma: no cover` leaves code out, and so do `...` and
+# `if TYPE_CHECKING`. With these, nothing is left out, and 100% means all code.
+exclude_lines = []
+partial_branches = []

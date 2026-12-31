@@ -15,16 +15,26 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from functools import partial
 from pathlib import Path, PurePosixPath
-from typing import TYPE_CHECKING
 
 import yaml
 from pymdownx.superfences import SuperFencesException
+from zensical.extensions.macros import MacroEnv
 
 from docs.study import read_results
-from slimify import __version__
+from slimify import (
+    __version__,
+    _advice,
+    _code,
+    _comments,
+    _rules,
+    _source,
+    _target,
+    _trim,
+    makeup,
+)
 from slimify._options import build_parser
 from slimify._source import slim_source
 from slimify.settings import (
@@ -38,9 +48,6 @@ from slimify.settings import (
 )
 from slimify.slimming import slim_wheel
 
-if TYPE_CHECKING:
-    from zensical.extensions.macros import MacroEnv
-
 ROOT = Path(__file__).parent.parent
 REPOSITORY = "https://github.com/valentincalomme/slimify"
 
@@ -48,7 +55,7 @@ REPOSITORY = "https://github.com/valentincalomme/slimify"
 SHORTEST_EXAMPLE = 10
 
 
-def define_env(env: "MacroEnv") -> None:
+def define_env(env: MacroEnv) -> None:
     """Make the parser and its commands available. Zensical calls this for a page."""
     parser = build_parser()
     [commands] = [
@@ -81,6 +88,17 @@ def define_env(env: "MacroEnv") -> None:
     env.variables["recipes"] = _find_recipes()
     env.variables["issue_forms"] = tuple(_find_issue_forms())
     env.variables["study"] = read_results()
+    # The page about what slimify recognizes shows the lists in these. A name that is
+    # gone fails the build.
+    env.variables["advice"] = _advice
+    env.variables["code"] = _code
+    env.variables["comment_rules"] = _comments
+    env.variables["makeup"] = makeup
+    env.variables["rules"] = _rules
+    env.variables["source"] = _source
+    env.variables["target"] = _target
+    env.variables["trim"] = _trim
+    env.macro(names)
     env.macro(format_size)
     env.macro(percent)
     env.macro(terabytes)
@@ -101,6 +119,11 @@ def tables(command: argparse.ArgumentParser) -> Iterator[tuple[str, dict[str, st
         }
         if rows:
             yield str(group.title).capitalize(), rows
+
+
+def names(values: Iterable[str]) -> str:
+    """Write names as code, in the order of the alphabet, because sets have none."""
+    return ", ".join(f"`{value}`" for value in sorted(values, key=str.lower))
 
 
 def percent(share: float, digits: int = 1) -> str:
@@ -246,10 +269,11 @@ def _find_recipes() -> dict[str, dict[str, str]]:
             for parameter in recipe["parameters"]
             if parameter["kind"] == "singular" and parameter["default"] is None
         ]
-        for attribute in recipe["attributes"]:
-            if isinstance(attribute, Mapping) and "group" in attribute:
-                rows = groups.setdefault(attribute["group"], {})
-                rows[" ".join(["just", name, *needed])] = recipe["doc"]
+        # An attribute without a value is only text.
+        attributes = [a for a in recipe["attributes"] if isinstance(a, Mapping)]
+        for group in [a["group"] for a in attributes if "group" in a]:
+            rows = groups.setdefault(group, {})
+            rows[" ".join(["just", name, *needed])] = recipe["doc"]
     return groups
 
 

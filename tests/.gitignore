@@ -2,6 +2,7 @@
 # source/ removes comments and docstrings from code, with a file for each subject.
 # cli/ runs the commands, with a file for each.
 # e2e/ builds, installs and runs real packages, which is slower.
+# docs/ tests the Python code in docs, which fills the pages.
 # properties/ has rules for any input, which Hypothesis makes up.
 # usage/ has the examples that the documentation shows.
 !*/

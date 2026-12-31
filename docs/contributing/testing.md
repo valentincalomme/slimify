@@ -10,6 +10,8 @@
 | `tests/test_in_sync.py` | Facts that are written in more than one file, such as the supported versions of Python | Fast |
 | `tests/properties` | Rules that hold for every input, with examples that Hypothesis makes up | Fast |
 | `tests/test_repeatable.py` | That slimming always gives the same result, and that slimming twice changes nothing | Fast |
+| `tests/docs` | The code in `docs` that fills the pages, without building the site | Fast |
+| `tests/test_action.py` | The script in `action.yml`, run as GitHub does | Fast |
 | Examples in docstrings | That the example is right | Fast |
 | `tests/usage` | Everything that the documentation shows | Fast, except for a few that build packages |
 | `tests/e2e` | That slimmed wheels install and work, with real packages from PyPI | Slow |
@@ -70,7 +72,7 @@ Two of these rules are settings: pytest refuses two cases with the same name, an
 
 ## Coverage
 
-The tests have to cover every line and every branch, and `just coverage` fails below 100%. Tests that install wheels or start other test suites are left out of that, so the fast tests have to do it by themselves. If a line can't be reached, remove it instead of excluding it.
+The tests have to cover every line and every branch, and `just coverage` fails below 100%. Tests that install wheels or start other test suites are left out of that, so the fast tests have to do it by themselves. This is about the package and the Python code in `docs`. If a line can't be reached, remove it. Comments such as `pragma: no cover` have no effect here, and neither do the exceptions that Coverage.py makes by default, so 100% means every line.
 
 ## Slow tests
 
