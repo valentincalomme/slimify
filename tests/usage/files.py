@@ -22,6 +22,16 @@ HELP = {"greet": summary(greet)}
 """
 
 
+LANGUAGES = ("de", "es", "it", "pl", "pt", "sv")
+NEXT = {
+    "greetings/cli.py": "from greetings.core import greet\n\nmain = greet\n",
+    **{
+        f"greetings/languages/{code}.json": f'{{"language": "{code}"}}\n'
+        for code in LANGUAGES
+    },
+}
+
+
 def noise(size: int) -> bytes:
     """Return bytes that look random, so that they stay as large when compressed."""
     return hashlib.shake_128(b"noise").digest(size)
@@ -50,6 +60,9 @@ def prepare(directory: Path, *settings: str) -> None:
             "greetings/libwords.so.2": library,
         },
     )
+    # The release before, and the next one with more languages and a shorter command.
+    build_wheel(directory / "packages")
+    build_wheel(directory / "next", NEXT, "1.1")
     # A web shop, with the packages that it needs.
     build_package(
         directory / "shop",

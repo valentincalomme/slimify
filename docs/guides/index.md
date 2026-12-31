@@ -40,6 +40,10 @@ Each guide answers one question. If slimify is new to you, [get started](../star
 
     Leave out symbols for debuggers and second copies when you build.
 
+- **[See why a wheel grew](growth.md)**
+
+    What a new version adds, compared with the last release.
+
 - **[Limit the size](limits.md)**
 
     Stop wheels that are too large, with a GitHub Action or a hook.

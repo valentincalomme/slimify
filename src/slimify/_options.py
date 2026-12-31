@@ -138,6 +138,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _set_up_check(check)
 
+    compare = commands.add_parser(
+        "compare",
+        parents=[files, lookup],
+        help="show what made a wheel larger or smaller than an older one",
+        description="Show how much larger or smaller a wheel is than an older one, "
+        "and which kinds of content and which files make the difference. The exit code "
+        "is 0, also when the wheel grew.",
+    )
+    _set_up_compare(compare)
+
     verify = commands.add_parser(
         "verify",
         parents=[common],
@@ -233,6 +243,27 @@ def _set_up_check(parser: argparse.ArgumentParser) -> None:
     _add_wheels(parser)
     parser.add_argument("--all", action="store_true", help="list every comment found")
     _add_extras(parser)
+
+
+def _set_up_compare(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "wheels",
+        nargs="*",
+        metavar="WHEEL",
+        help="the old `.whl` file, and then the new one",
+    )
+    parser.add_argument(
+        "--package",
+        metavar="NAME",
+        help="download the old wheel, for example `rich` for the latest release or "
+        "`rich==15.0.0`",
+    )
+    parser.add_argument(
+        "--build",
+        action="store_true",
+        help="build the new wheel from the project in the current directory",
+    )
+    _add_output_options(parser, show_all="list every file that changed in size")
 
 
 def _set_up_verify(parser: argparse.ArgumentParser) -> None:
