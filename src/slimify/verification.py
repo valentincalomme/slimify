@@ -1,4 +1,4 @@
-"""Compare two wheels by importing every module of both."""
+"""Compare two wheels by importing every module of both, and by running a command."""
 
 import json
 import logging
@@ -7,20 +7,24 @@ import subprocess
 import sys
 import tempfile
 import zipfile
-from collections.abc import Collection
+from collections.abc import Collection, Generator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
-from slimify._log import redact
+from slimify._log import redact, run
 from slimify._progress import step
 from slimify.inspection import WheelContents, open_wheel
 from slimify.settings import Settings
 
-__all__ = ["Difference", "Verification", "verify_wheel"]
+__all__ = ["Difference", "Verification", "VerificationError", "verify_wheel"]
 
 _LOG = logging.getLogger(__name__)
 
 TIMEOUT = 300
+
+# An error, because a command could still succeed with modules that are only empty.
+EMPTIED = b'raise ImportError("slimify emptied this module")\n'
 
 # Writes a line before and after each import, so that a crash can be told apart. It
 # writes to a file, because the modules can print anything. It catches BaseException,
@@ -50,6 +54,10 @@ with open(sys.argv[1], "a", encoding="utf-8") as log:
 """
 
 
+class VerificationError(Exception):
+    """The command can't tell a good wheel from a bad one."""
+
+
 @dataclass(frozen=True)
 class Outcome:
     """What happened when a module was imported."""
@@ -77,30 +85,56 @@ class Verification:
     not_importable: tuple[str, ...]
     """Modules that could not be imported from the first wheel either."""
     differences: tuple[Difference, ...]
+    command: str | None = None
+    """The command that succeeded with the first wheel, if one was given."""
+    command_problem: str | None = None
+    """What went wrong when the command ran with the second wheel."""
+
+    @property
+    def conclusive(self) -> bool:
+        """Whether something was compared."""
+        # The command can use a Python that has the dependencies while this one doesn't,
+        # so it counts without any import.
+        return bool(self.compared) or self.command is not None
 
     @property
     def passed(self) -> bool:
         """Whether something was compared, and all of it is the same."""
-        return bool(self.compared) and not self.differences
+        same = not self.differences and self.command_problem is None
+        return self.conclusive and same
 
 
 def verify_wheel(
     before: str | os.PathLike[str],
     after: str | os.PathLike[str],
     dependencies: str | os.PathLike[str] | None = None,
+    command: str | None = None,
 ) -> Verification:
     """Import every module that both wheels have, and compare the results.
+
+    With `command`, for example `pytest`, that has to succeed with both wheels too. It
+    runs in a shell, and finds the unpacked wheel through `PYTHONPATH`.
 
     This runs the code of the package, in the Python environment that slimify runs
     in. The dependencies of the package have to be installed there, or in the
     directory `dependencies`, see `install_dependencies`.
 
-    Raises `InvalidWheelError` if a file is not a wheel, and `OSError` if it can't be
+    Raises `VerificationError` if the command fails with the first wheel or doesn't use
+    it, `InvalidWheelError` if a file is not a wheel, and `OSError` if it can't be
     opened.
     """
     modules = sorted(_modules(before) & _modules(after))
-    old = _import_all(before, modules, dependencies)
-    new = _import_all(after, modules, dependencies)
+    problem = None
+    with _unpack(before) as old_site, _unpack(after) as new_site:
+        step(f"Importing {len(modules)} modules from {Path(before).name}")
+        old = import_modules(old_site, modules, dependencies)
+        step(f"Importing {len(modules)} modules from the other wheel")
+        new = import_modules(new_site, modules, dependencies)
+        if command is not None:
+            if fault := find_fault(command, old_site, dependencies):
+                raise VerificationError(fault)
+            step("Running the command with the other wheel")
+            problem = run_command(command, new_site, dependencies)
 
     compared = tuple(m for m in modules if old[m].problem is None)
     problems = {m: compare_outcomes(old[m], new[m]) for m in compared}
@@ -108,6 +142,8 @@ def verify_wheel(
         compared=compared,
         not_importable=tuple(m for m in modules if old[m].problem is not None),
         differences=tuple(Difference(m, text) for m, text in problems.items() if text),
+        command=command,
+        command_problem=problem,
     )
 
 
@@ -194,18 +230,55 @@ def compare_outcomes(old: Outcome, new: Outcome) -> str | None:
     return None
 
 
-def _import_all(
-    wheel: str | os.PathLike[str],
-    modules: Collection[str],
-    dependencies: str | os.PathLike[str] | None,
-) -> dict[str, Outcome]:
+def run_command(
+    command: str, site: Path, dependencies: str | os.PathLike[str] | None = None
+) -> str | None:
+    """Run a command with an unpacked wheel, and return what went wrong, if anything."""
+    # The user wrote this command, to be run on their own computer.
+    code, output = run(command, environment_for(site, dependencies))
+    if not code:
+        return None
+    lines = [line.strip() for line in output.splitlines() if line.strip()]
+    # Pytest names the test that failed on such a line.
+    named = [line for line in lines if line.startswith(("FAILED ", "ERROR "))]
+    last = lines[-1:] or [f"exit code {code}"]
+    return (named or last)[0]
+
+
+def find_fault(
+    command: str, site: Path, dependencies: str | os.PathLike[str] | None = None
+) -> str | None:
+    """Return why a command can't tell whether the original wheel works, if so.
+
+    It has to succeed with that wheel, and fail when every module in it is broken.
+    Without the second check, tests that import the source instead would always pass.
+    """
+    step("Running the command with the original wheel")
+    if problem := run_command(command, site, dependencies):
+        return f"the command already fails with the original wheel: {problem}"
+    step("Checking that the command uses the wheel")
+    originals = {path: path.read_bytes() for path in site.rglob("*.py")}
+    for path in originals:
+        path.write_bytes(EMPTIED)
+    ignored = run_command(command, site, dependencies) is None
+    for path, source in originals.items():
+        path.write_bytes(source)
+    if ignored:
+        return (
+            "the command also succeeds when every module of the wheel is broken, "
+            "so it doesn't use the wheel; does it find the source first?"
+        )
+    return None
+
+
+@contextmanager
+def _unpack(wheel: str | os.PathLike[str]) -> Generator[Path]:
     with tempfile.TemporaryDirectory(
         prefix="slimify-", ignore_cleanup_errors=True
     ) as directory:
-        step(f"Importing {len(modules)} modules from {Path(wheel).name}")
         with zipfile.ZipFile(wheel) as archive:
             archive.extractall(directory)
-        return import_modules(Path(directory), modules, dependencies)
+        yield Path(directory)
 
 
 def _modules(wheel: str | os.PathLike[str]) -> set[str]:

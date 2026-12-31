@@ -322,7 +322,7 @@ The test suites of ten of these packages ran before and after slimming, in three
 - **`asserts` turned off checks.** FastAPI, Flask and Pydantic use some to tell developers about mistakes, and 27 tests noticed that these were gone.
 - **`debug-logs`** made 3 tests fail in packaging and urllib3, which look for such a message.
 
-All modules could still be imported, so `slimify verify` alone doesn't find such problems. Run your tests against the slimmed wheel, for example with [`slimify diagnose --command`](diagnose.md).
+All modules could still be imported, so `slimify verify` alone doesn't find such problems. [Give it your tests](verify.md#run-your-tests-too) to find them.
 
 Several statements on one line, as tools for JavaScript write them, would make most wheels a little larger. So slimify doesn't do that.
 

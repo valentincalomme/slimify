@@ -143,7 +143,8 @@ def build_parser() -> argparse.ArgumentParser:
         parents=[common],
         help="import every module of two wheels and compare the results",
         description="Import every module that both wheels have, and exit with 1 if "
-        "one stops working or loses a name. This runs the code of the package, so its "
+        "one stops working or loses a name. With `--command`, also run your tests "
+        "with each wheel. This runs the code of the package, so its "
         "dependencies have to be installed next to slimify.",
     )
     _set_up_verify(verify)
@@ -226,6 +227,7 @@ def _set_up_slim(parser: argparse.ArgumentParser) -> None:
         "if nothing is different; runs the code of the package, with its dependencies "
         "in a temporary directory",
     )
+    _add_command(parser, "with `--verify`, ")
     _add_output_options(parser)
 
 
@@ -238,17 +240,12 @@ def _set_up_check(parser: argparse.ArgumentParser) -> None:
 def _set_up_verify(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("before", metavar="BEFORE", help="the original wheel")
     parser.add_argument("after", metavar="AFTER", help="the slimmed wheel")
+    _add_command(parser)
 
 
 def _set_up_diagnose(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("wheel", metavar="WHEEL", help="a `.whl` file")
-    parser.add_argument(
-        "--command",
-        metavar="COMMAND",
-        dest="test_command",
-        help="a command that has to succeed too, such as `pytest -x`; "
-        "it imports the package from the wheel",
-    )
+    _add_command(parser)
     parser.add_argument(
         "-o",
         "--output",
@@ -285,6 +282,17 @@ def _add_wheels(parser: argparse.ArgumentParser) -> None:
         "--build",
         action="store_true",
         help="build the wheel of the project in the current directory, and use that",
+    )
+
+
+def _add_command(parser: argparse.ArgumentParser, condition: str = "") -> None:
+    parser.add_argument(
+        "--command",
+        metavar="COMMAND",
+        # `command` is already the command of slimify itself.
+        dest="test_command",
+        help=f"{condition}a command that has to succeed too, such as `pytest -x`; "
+        "it imports the package from the wheel",
     )
 
 

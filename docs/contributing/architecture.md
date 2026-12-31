@@ -14,7 +14,7 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `slimming` | Writes the smaller wheel |
 | `comments` | Finds the comments that a wheel still holds, for `slimify check` |
 | `makeup` | Measures what a wheel is made of |
-| `verification` | Imports every module of two wheels, and compares what happens |
+| `verification` | Imports every module of two wheels, or runs a command with each, and compares what happens |
 | `diagnosis` | Searches for what a package can't do without |
 | `dependencies` | Finds out what else gets downloaded, and how large that is |
 | `badge` | Makes a badge from two sizes |

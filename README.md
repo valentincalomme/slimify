@@ -89,7 +89,7 @@ Add `--dry-run` instead of `-o slimmed` to see the same report without writing a
 - `slimify slim` writes smaller wheels. By default it only removes files. On request it also removes comments, all of them or only directives such as `noqa` and TODOs, and parts of docstrings, of all docstrings or for example only private ones. It can go further with code for other systems, asserts, type hints and spaces.
 - `slimify check` fails when a wheel is larger than the limit you set, or holds unnecessary files, or comments that you forbid. There is a hook for prek and pre-commit.
 - The [GitHub Action](https://valentincalomme.github.io/slimify/guides/action/) slims, verifies and checks your wheels in one step.
-- `slimify verify` imports every module of the old and the new wheel, and reports differences. `slimify slim --verify` does that before it writes anything.
+- `slimify verify` imports every module of the old and the new wheel, and reports differences. With `--command "pytest"` it runs your tests with both too. `slimify slim --verify` does that before it writes anything.
 - `slimify inspect --dependencies` shows how much is downloaded along with a wheel, and because of which dependency.
 - `slimify inspect --package rich` looks inside any package from PyPI.
 - `slimify diagnose` finds the docstrings and files that a package breaks without, shows which line needs them, and suggests what to change.

@@ -60,7 +60,7 @@ Each guide answers one question. If slimify is new to you, [get started](../star
 
 - **[Compare two wheels](verify.md)**
 
-    Whether the smaller one still works.
+    Whether the smaller one still works, and passes your tests.
 
 - **[Find what a package needs](diagnose.md)**
 

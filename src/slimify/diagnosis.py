@@ -7,7 +7,6 @@ from collections.abc import Callable, Collection, Container, Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-from slimify._log import run
 from slimify._progress import step
 from slimify._source import CannotSlimError, find_docstrings
 from slimify.inspection import WheelContents, open_wheel
@@ -16,17 +15,15 @@ from slimify.slimming import CODE, COMMENTS, Item, SlimReport, slim_module, slim
 from slimify.verification import (
     Outcome,
     compare_outcomes,
-    environment_for,
+    find_fault,
     import_modules,
     importable_names,
+    run_command,
 )
 
 __all__ = ["Diagnosis", "DiagnosisError", "Need", "Problem", "diagnose_wheel"]
 
 _LOG = logging.getLogger(__name__)
-
-# An error, because a command could still succeed with modules that are only empty.
-EMPTIED = b'raise ImportError("slimify emptied this module")\n'
 
 
 class DiagnosisError(Exception):
@@ -189,11 +186,6 @@ class _Trial:
         except CannotSlimError:
             return source
 
-    def empty(self, *, empty: bool) -> None:
-        """Make every module fail, or put them back."""
-        for name, source in self.originals.items():
-            (self.site / name).write_bytes(EMPTIED if empty else source)
-
     def line(self, path: str, number: int) -> str:
         """Return a line of a module, as it is in the wheel."""
         lines = self.originals.get(path, b"").decode(errors="replace").splitlines()
@@ -219,19 +211,8 @@ class _Checks:
                 msg = "no module can be imported, are the dependencies installed?"
                 raise DiagnosisError(msg)
             return
-        step("Running the command with the original wheel")
-        if problem := self.run_command():
-            msg = f"the command fails with the original wheel too: {problem.message}"
-            raise DiagnosisError(msg)
-        trial.empty(empty=True)
-        ignored = self.run_command() is None
-        trial.empty(empty=False)
-        if ignored:
-            msg = (
-                "the command also succeeds when every module of the wheel is broken, "
-                "so it doesn't use the wheel; does it find the source first?"
-            )
-            raise DiagnosisError(msg)
+        if fault := find_fault(command, trial.site):
+            raise DiagnosisError(fault)
 
     def import_all(self) -> Problem | None:
         """Return the first problem with importing any module."""
@@ -254,15 +235,8 @@ class _Checks:
         """Return the problem if the command fails."""
         if self.command is None:
             return None
-        # The user wrote this command, to be run on their own computer.
-        code, output = run(self.command, environment_for(self.trial.site))
-        if not code:
-            return None
-        lines = [line.strip() for line in output.splitlines() if line.strip()]
-        # Pytest names the test that failed on such a line.
-        named = [line for line in lines if line.startswith(("FAILED ", "ERROR "))]
-        last = lines[-1:] or [f"exit code {code}"]
-        return Problem((named or last)[0])
+        message = run_command(self.command, self.trial.site)
+        return Problem(message) if message else None
 
 
 Check = Callable[[], Problem | None]

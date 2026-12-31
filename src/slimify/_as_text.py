@@ -195,6 +195,11 @@ def verification_as_text(verification: Verification) -> str:
     outcome = red(f"{different} changed") if different else green("no differences")
     modules = f"{compared} module{'' if compared == 1 else 's'}"
     lines.append(f"Compared {modules}: {outcome}.")
+    if verification.command_problem is not None:
+        problem = red(printable(verification.command_problem))
+        lines.append(f"The command fails with the slimmed wheel: {problem}")
+    elif verification.command is not None:
+        lines.append(f"The command {green('succeeds')} with both wheels.")
     return "\n".join(lines)
 
 

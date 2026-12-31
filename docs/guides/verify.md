@@ -20,6 +20,31 @@ render_macros: true
 
 Here you don't have to install anything first. Slimify asks pip for the dependencies of the package, and puts them in a temporary directory. It uses wheels only, because building a package would run its code. [The GitHub Action](action.md) does the same with `verify: true`.
 
+## Run your tests too
+
+An import doesn't show whether a function still works when it is called. Your tests do, so give them with `--command`:
+
+```console
+--8<-- "tests/usage/verify_command.console"
+```
+
+Slimify runs the command with each wheel. It exits with 1 if that succeeds with the original and fails with the smaller one. `--verbose` shows everything that the command prints.
+
+The same option of `slimify slim` writes a wheel only if your tests pass:
+
+```console
+$ slimify slim dist/*.whl -o slimmed --docstrings all --verify --command "pytest -x"
+```
+
+The command finds the wheel through `PYTHONPATH`, and needs whatever your tests import, such as pytest. Your tests have to be outside of the package, because slimify removes those inside it.
+
+### When the command says nothing
+
+A comparison only means something if the tests can tell a good wheel from a bad one. So slimify first checks two things, and exits with 2 if one of them is wrong:
+
+- **The command succeeds with the original wheel.** If it doesn't, the smaller wheel is not to blame. A dependency may be missing.
+- **The command fails when every module of the wheel is broken.** If it still succeeds, it tests your source directory instead of the wheel. This happens when your package is at the top of the repository instead of in `src`. Set `--import-mode=importlib` for pytest, and run it from another directory.
+
 ## On slimify itself
 
 Slimify's own wheel, without its comments and docstrings, against the original:
@@ -31,5 +56,3 @@ Slimify's own wheel, without its comments and docstrings, against the original:
 `slimify verify` runs the code of the package, so its dependencies have to be installed in the same environment as slimify. Modules that can't be imported from the first wheel either are listed, and don't count.
 
 To find out which docstrings or files cause a difference, use [`slimify diagnose`](diagnose.md).
-
-Importing is a first check. To be sure, install the slimmed wheel and run your own tests against it.
