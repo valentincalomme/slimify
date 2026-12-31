@@ -1,5 +1,10 @@
 $ slimify check dist/*.whl
-greetings-1.0-py3-none-any.whl (4.9 kB): 3 files to remove (2.2 kB), see slimify inspect
+greetings-1.0-py3-none-any.whl (4.9 kB): 3 files to remove (2.2 kB)
+
+Unnecessary files:
+  greetings/tests/names.csv
+  greetings/tests/test_core.py
+  greetings/tests/__init__.py
 
 To leave this out of the build, add this to pyproject.toml:
 

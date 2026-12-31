@@ -20,6 +20,9 @@ inputs:
   python-version:
     description: The version of Python that runs slimify, and that imports the modules.
     default: "3.13"
+  config:
+    description: The file with your settings, if slimify doesn't find it by itself.
+    default: ""
   comments:
     description: Comments to remove, such as directives or all.
     default: ""
@@ -55,6 +58,7 @@ runs:
         WHEELS: ${{ inputs.wheels }}
         OUTPUT: ${{ inputs.output }}
         VERIFY: ${{ inputs.verify }}
+        CONFIG: ${{ inputs.config }}
         SLIMIFY_COMMENTS: ${{ inputs.comments || env.SLIMIFY_COMMENTS }}
         SLIMIFY_DOCSTRINGS: ${{ inputs.docstrings || env.SLIMIFY_DOCSTRINGS }}
         SLIMIFY_CODE: ${{ inputs.code || env.SLIMIFY_CODE }}
@@ -74,16 +78,23 @@ runs:
           true:) echo "::error::verify compares the smaller wheels with the originals, so it needs output too."; exit 2 ;;
           *) echo "::error::verify has to be true or false."; exit 2 ;;
         esac
+        config=()
+        if [ -n "$CONFIG" ]; then config=(--config "$CONFIG"); fi
+        # Without this, nobody notices that a file with settings is in the wrong place.
+        "$PYTHON" -P -m slimify config "${config[@]}"
+        echo
         if [ -n "$OUTPUT" ]; then
           # The output gets the wheels at the end, so nothing is there after a failure.
           slimmed="$(mktemp -d "$RUNNER_TEMP/slimify.XXXXXX")"
-          options=(-o "$slimmed")
+          options=(-o "$slimmed" --summary "$GITHUB_STEP_SUMMARY")
           if [ "$VERIFY" = true ]; then options+=(--verify); fi
-          "$PYTHON" -P -m slimify slim "$WHEELS" "${options[@]}"
+          # It names the temporary directory, but `cp` shows where the wheels end up.
+          "$PYTHON" -P -m slimify slim "$WHEELS" "${options[@]}" "${config[@]}" |
+            sed '/^Written to /d'
           WHEELS="$slimmed/*.whl"
         fi
-        "$PYTHON" -P -m slimify inspect --markdown "$WHEELS" >> "$GITHUB_STEP_SUMMARY"
-        "$PYTHON" -P -m slimify check "$WHEELS"
+        "$PYTHON" -P -m slimify inspect --markdown "$WHEELS" "${config[@]}" >> "$GITHUB_STEP_SUMMARY"
+        "$PYTHON" -P -m slimify check "$WHEELS" "${config[@]}"
         if [ -n "$OUTPUT" ]; then
           mkdir -p "$OUTPUT"
           cp -v "$slimmed"/*.whl "$OUTPUT"

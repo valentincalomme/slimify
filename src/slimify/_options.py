@@ -34,7 +34,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--config",
         metavar="FILE",
         help="read settings from this file, instead of `slimify.toml`, "
-        "`.slimify.toml` or `pyproject.toml` in the current directory",
+        "`.slimify.toml`, `.config/slimify.toml` or `pyproject.toml` in the current "
+        "directory",
     )
     group.add_argument(
         "--keep",
@@ -238,12 +239,26 @@ def _set_up_slim(parser: argparse.ArgumentParser) -> None:
         "in a temporary directory",
     )
     _add_command(parser, "with `--verify`, ")
+    parser.add_argument(
+        "--summary",
+        metavar="FILE",
+        help="also add a Markdown table with the old and new sizes to the end of this "
+        "file, such as the summary of a job in GitHub Actions",
+    )
     _add_output_options(parser)
 
 
 def _set_up_check(parser: argparse.ArgumentParser) -> None:
     _add_wheels(parser)
-    parser.add_argument("--all", action="store_true", help="list every comment found")
+    parser.add_argument(
+        "--slim",
+        action="store_true",
+        help="check what `slimify slim` would make of each wheel, with the same "
+        "settings, instead of the wheel as it is",
+    )
+    parser.add_argument(
+        "--all", action="store_true", help="list every file and comment found"
+    )
     _add_extras(parser)
 
 

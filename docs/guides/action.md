@@ -6,7 +6,7 @@ render_macros: true
 
 # Use the GitHub Action
 
-One step makes the wheels that you built smaller, checks them, and writes what they are made of to the summary of the run.
+One step makes the wheels that you built smaller and checks them. The summary of the run shows how much smaller they are, and what they are made of.
 
 ```yaml
 - run: uv build
@@ -39,13 +39,17 @@ All of them are optional.
 | `{{ name }}` | {{ "`" ~ input.default ~ "`" if input.default else "" }} | {{ input.description }} |
 {% endfor %}
 
-An input wins over [the settings of your project](../reference/configuration.md), which the action reads too. So what your computer and GitHub should have in common, such as the comments to remove, is best kept there. For a setting without an input, set its variable under `env`, such as `SLIMIFY_KEEP`.
+An input wins over [the settings of your project](../reference/configuration.md), which the action reads too. So what your computer and GitHub should have in common, such as the comments to remove, is best kept there. The log of the step starts with [every setting that it uses](../reference/configuration.md#see-which-settings-are-used), and where each comes from. For a setting without an input, set its variable under `env`, such as `SLIMIFY_KEEP`.
 
 ## Verify
 
 With `verify`, the action imports every module of both wheels, as [`slimify slim --verify`](verify.md#while-you-slim) does. This runs the code of your package.
 
 If you build a wheel for each system, use the action in the job that built it. A wheel for another system, or for another version of Python than `python-version`, can't be imported there, so the step fails.
+
+## Pin it to a commit
+
+The examples name a version. Some teams want the commit instead, and [zizmor](https://docs.zizmor.sh) asks for it, because a tag can be moved in most repositories. Releases of slimify can't be changed, tag included, but a check can't see that. [pinact](https://github.com/suzuki-shunsuke/pinact) replaces versions by commits, and Dependabot keeps those up to date.
 
 ## Next
 

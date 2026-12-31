@@ -77,6 +77,10 @@ repos:
 
 Install it with `prek install --hook-type pre-push`, or the same with `pre-commit`. The limit comes from your settings, or from `args: [--max-size=500kB]`.
 
+- **If you slim after the build**, as [the action](action.md) does, add `args: [--slim]`. The hook then checks the wheel as it will be after slimming, so the hook and the action can share one limit, and [`forbid-comments`](privacy.md#let-slimify-guard-it) only counts comments that stay. Without it, the hook checks the wheel as you build it, and also tells you about unnecessary files.
+- **What it builds** are the files on your disk, and not the commit that you push. If you deleted a test but didn't commit that, the hook doesn't see the test. The action does, because it only has what you pushed.
+- **To pin the hook to a commit**, which [zizmor](https://docs.zizmor.sh) asks for, run `prek update --freeze` or `pre-commit autoupdate --freeze`.
+
 ## Without a hook
 
-`slimify check --build` does the same by hand. It needs [build](https://pypi.org/project/build/) next to slimify, or uv.
+`slimify check --build` does the same by hand, also with `--slim`. It needs [build](https://pypi.org/project/build/) next to slimify, or uv.

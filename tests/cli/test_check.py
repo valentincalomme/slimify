@@ -26,6 +26,45 @@ class TestCheck:
             assert "over the limit of 1.0 kB\n\nMade of:\n" in result.out
             assert "Largest files:" in result.out
 
+    def test_names_the_unnecessary_files(self, wheel: Path, slimify: Slimify) -> None:
+        """A wheel from `--build` is gone afterwards, so nobody can look inside."""
+        result = slimify("check", wheel)
+        assert result.code == 1
+        assert "Unnecessary files:\n  greetings/tests/names.csv\n" in result.out
+
+
+class TestCheckAfterSlimming:
+    """`--slim` is for those who slim later, such as in a workflow on GitHub."""
+
+    STRICT = ("--forbid-comments", "all", "--max-size", "3kB")
+
+    def test_looks_at_what_is_left(
+        self,
+        wheel: Path,
+        slimify: Slimify,
+        monkeypatch: pytest.MonkeyPatch,
+        subtests: pytest.Subtests,
+    ) -> None:
+        """The same limits then fit before and after slimming."""
+        monkeypatch.setenv("SLIMIFY_COMMENTS", "all")
+        original = wheel.read_bytes()
+        with subtests.test("as it is"):
+            assert slimify("check", wheel, *self.STRICT).code == 1
+        with subtests.test("after slimming"):
+            result = slimify("check", wheel, *self.STRICT, "--slim")
+            assert result.code == 0, result.out
+            assert "B after slimming): ok" in result.out
+        with subtests.test("the wheel itself stays as it was"):
+            assert wheel.read_bytes() == original
+
+    def test_still_fails_for_what_slimming_leaves(
+        self, wheel: Path, slimify: Slimify
+    ) -> None:
+        """Without a setting that removes the comments, they will be published."""
+        result = slimify("check", wheel, "--forbid-comments", "all", "--slim")
+        assert result.code == 1
+        assert "4 forbidden comments" in result.out
+
 
 class TestCheckTotal:
     """The total with dependencies has a limit of its own."""

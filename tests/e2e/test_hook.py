@@ -22,6 +22,14 @@ version = "1.0"
 [tool.slimify]
 max-size = "10kB"
 """
+CONFIG = """\
+repos:
+  - repo: "{repo}"
+    rev: {revision}
+    hooks:
+      - id: slimify-check
+        args: [--slim]
+"""
 ONLY_FOR_THE_SDIST = """
 [tool.hatch.build.targets.sdist]
 exclude = ["greetings/data.bin"]
@@ -72,6 +80,21 @@ def test_hook_builds_and_checks_the_wheel(
     with subtests.test("a large package fails"):
         output = run(command, check=False, PREK_HOME=home)
         assert "over the limit of 10.0 kB" in output
+
+    revision = run(["git", "-C", str(hooks), "rev-parse", "HEAD"]).strip()
+    (project / ".pre-commit-config.yaml").write_text(
+        CONFIG.format(repo=hooks.as_posix(), revision=revision), encoding="utf-8"
+    )
+    (project / ".config").mkdir()
+    (project / ".config" / "slimify.toml").write_text(
+        'max-size = "10kB"\nremove = ["greetings/data.bin"]\n', encoding="utf-8"
+    )
+    run(["git", "-C", str(project), "add", ".pre-commit-config.yaml"])
+    with subtests.test("it can check what is left after slimming"):
+        configured = [sys.executable, "-m", "prek", "run", "--stage", "pre-push", "-v"]
+        output = run(configured, PREK_HOME=home)
+        assert "after slimming): ok" in output
+    shutil.rmtree(project / ".config")
 
     # The setting is only for the sdist, but a release builds the wheel from that.
     (project / "pyproject.toml").write_text(

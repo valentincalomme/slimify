@@ -1,5 +1,8 @@
 $ slimify check dist/*.whl
-recipes-1.0.0-py3-none-any.whl (1.8 kB): 1 file to remove (286 B), see slimify inspect
+recipes-1.0.0-py3-none-any.whl (1.8 kB): 1 file to remove (286 B)
+
+Unnecessary files:
+  recipes/tests/test_scaling.py
 
 To leave this out of the build, add this to pyproject.toml:
 

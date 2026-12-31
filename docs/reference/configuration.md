@@ -15,7 +15,7 @@ Settings come from four places. Each one wins over the next:
 
 ## In a file
 
-Slimify uses the first of these files that exists: `slimify.toml`, `.slimify.toml`, and `pyproject.toml` if it has a `tool.slimify` table. Files are not combined. Use `--config FILE` for a file in another place.
+Slimify uses the first of these files that exists: `slimify.toml`, `.slimify.toml`, `.config/slimify.toml`, and `pyproject.toml` if it has a `tool.slimify` table. Files are not combined. Use `--config FILE` for a file in another place.
 
 === "slimify.toml"
 

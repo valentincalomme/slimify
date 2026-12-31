@@ -29,7 +29,12 @@ _LOG = logging.getLogger(__name__)
 
 # The first one with settings counts, so a file for slimify alone wins over
 # pyproject.toml.
-CONFIG_FILES = ("slimify.toml", ".slimify.toml", "pyproject.toml")
+CONFIG_FILES = (
+    "slimify.toml",
+    ".slimify.toml",
+    ".config/slimify.toml",
+    "pyproject.toml",
+)
 # Undoes a setting of the file. An empty environment variable can't do that, because it
 # counts as one that isn't set.
 NONE = "none"
@@ -264,19 +269,20 @@ def load_settings(
         _LOG.debug("no settings in %s of %s", _choices(CONFIG_FILES), where)
     else:
         _LOG.debug("reading settings from %s", path.resolve())
-        content = dict(_read_config(path) or {})
+        name = _name_config(path, directory)
+        content = dict(_read_config(path, name) or {})
         if OVERRIDES in content:
-            origin = f"{path.name}: {OVERRIDES}"
+            origin = f"{name}: {OVERRIDES}"
             values[OVERRIDES] = _convert_overrides(content.pop(OVERRIDES), origin)
-            origins[OVERRIDES] = path.name
+            origins[OVERRIDES] = name
         for key, value in content.items():
             if key not in KEYS:
                 choices = _choices([*KEYS, OVERRIDES])
-                msg = f"{path.name}: unknown setting {key!r}, use {choices}"
+                msg = f"{name}: unknown setting {key!r}, use {choices}"
                 raise SettingsError(msg)
-            origin = f"{path.name}: {key}"
+            origin = f"{name}: {key}"
             values[KEYS[key]] = converted = _convert(key, value, origin)
-            origins[key] = path.name
+            origins[key] = name
             # These files are usually committed, and often end up in a public place.
             if key in ADDRESSES and urllib.parse.urlsplit(str(converted)).password:
                 msg = (
@@ -374,23 +380,34 @@ def find_unmatched(
 def _find_config(directory: Path) -> Path | None:
     for name in CONFIG_FILES:
         path = directory / name
-        if path.is_file() and _read_config(path) is not None:
+        if path.is_file() and _read_config(path, name) is not None:
             return path
     return None
 
 
-def _read_config(path: Path) -> dict[str, object] | None:
+def _name_config(path: Path, directory: str | os.PathLike[str]) -> str:
+    """Return how to call a settings file, in messages that people may share.
+
+    There can be files with the same name in several directories, so the name alone is
+    not enough. But a full path often holds the name of a user.
+    """
+    if path.is_relative_to(directory):
+        path = path.relative_to(directory)
+    return path.name if path.is_absolute() else path.as_posix()
+
+
+def _read_config(path: Path, name: str) -> dict[str, object] | None:
     """Return the settings in a file, or None for a `pyproject.toml` without any."""
     try:
         content = tomllib.loads(path.read_text(encoding="utf-8"))
     except (tomllib.TOMLDecodeError, UnicodeDecodeError) as error:
-        msg = f"{path.name}: {error}"
+        msg = f"{name}: {error}"
         raise SettingsError(msg) from error
     if path.name != "pyproject.toml":
         return content
     table = content.get("tool", {}).get("slimify")
     if table is not None and not isinstance(table, dict):
-        msg = f"{path.name}: tool.slimify is not a table"
+        msg = f"{name}: tool.slimify is not a table"
         raise SettingsError(msg)
     return table
 

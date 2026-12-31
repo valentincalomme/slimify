@@ -49,9 +49,13 @@ It is also a *working choice* that slimify doesn't search for passwords and keys
 
 ### Forbidding comments is a setting of its own
 
-*Decided* that `slimify check` can refuse a wheel that still holds comments. It is a *working choice* that `forbid-comments` does this, and not `comments`. The hook checks a wheel before it is slimmed, so with one setting it would fail for everyone who lets slimify remove comments later.
+*Decided* that `slimify check` can refuse a wheel that still holds comments. It is a *working choice* that `forbid-comments` does this, and not `comments`. Without `--slim`, the hook checks a wheel before it is slimmed, so with one setting it would fail for everyone who lets slimify remove comments later.
 
 What someone chose to keep is accepted. A module that can't be read is not, because a check that passes without looking gives false comfort.
+
+### The hook checks the wheel as it is built
+
+*Working choice.* `slimify check --slim`, also in the hook, checks what slimming would leave, but only for those who ask. If the hook always did that, it would never report an unnecessary file, and people who don't slim their wheels would publish it.
 
 ### Pure Python, without dependencies
 

@@ -34,6 +34,7 @@ class TestSources:
         [
             pytest.param("slimify.toml", "", id="slimify.toml"),
             pytest.param(".slimify.toml", "", id=".slimify.toml"),
+            pytest.param(".config/slimify.toml", "", id=".config/slimify.toml"),
             pytest.param("pyproject.toml", "[tool.slimify]", id="pyproject.toml"),
         ],
     )
@@ -41,6 +42,7 @@ class TestSources:
         self, tmp_path: Path, name: str, header: str
     ) -> None:
         """Only pyproject.toml needs a header, since other tools use it too."""
+        (tmp_path / name).parent.mkdir(exist_ok=True)
         write(
             tmp_path / name,
             f"""
@@ -98,10 +100,43 @@ class TestSources:
         with subtests.test("a pyproject.toml without settings for slimify"):
             assert load_settings(directory=tmp_path, environ={}) == Settings()
         write(tmp_path / "pyproject.toml", '[tool.slimify]\nkeep = ["a"]\n')
-        write(tmp_path / ".slimify.toml", 'comments = "all"\n')
+        (tmp_path / ".config").mkdir()
+        write(tmp_path / ".config" / "slimify.toml", 'comments = "todos"\n')
         with subtests.test("a file for slimify comes before pyproject.toml"):
             settings = load_settings(directory=tmp_path, environ={})
+            assert settings == Settings(comments=("todos",))
+        write(tmp_path / ".slimify.toml", 'comments = "all"\n')
+        with subtests.test("a file at the top comes before the one in .config"):
+            settings = load_settings(directory=tmp_path, environ={})
             assert settings == Settings(comments=("all",))
+
+    def test_messages_say_which_file_it_is(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        subtests: pytest.Subtests,
+    ) -> None:
+        """Files in two directories can have the same name."""
+        monkeypatch.chdir(tmp_path)
+        folder = tmp_path / ".config"
+        folder.mkdir()
+        other = write(folder / "slimify.toml", "keep = []")
+        relative = other.relative_to(tmp_path)
+        for given, shown in {
+            None: ".config/slimify.toml",
+            relative: ".config/slimify.toml",
+            # The rest of the path can hold the name of a user.
+            other: "slimify.toml",
+        }.items():
+            with subtests.test("origin", config=str(given)):
+                settings = load_settings(config=given, environ={})
+                assert settings.origins == {"keep": shown}
+        write(other, "kep = []")
+        with (
+            subtests.test("mistake"),
+            pytest.raises(SettingsError, match=r"^\.config/slimify\.toml: unknown"),
+        ):
+            load_settings(environ={})
 
     def test_config_replaces_the_search(
         self, tmp_path: Path, subtests: pytest.Subtests

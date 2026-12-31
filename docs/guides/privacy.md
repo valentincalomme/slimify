@@ -78,7 +78,7 @@ It takes the same kinds as [`--comments`](slimming.md#comments), so `todos` only
 
 What you chose to keep, with `keep` or a comment for slimify, doesn't count. To allow comments in some modules, give those [settings of their own](slimming.md#settings-for-some-files). A module or type stub that slimify can't read makes the check fail too, because it may hold anything.
 
-Run this on the small wheel, just before you upload it. In a file or the environment, the setting is called [`forbid-comments`](../reference/configuration.md#all-settings). Then it also counts for the [hook](limits.md#before-you-push), which looks at the wheel before slimming, so it would refuse every comment in your code.
+Run this on the small wheel, just before you upload it. In a file or the environment, the setting is called [`forbid-comments`](../reference/configuration.md#all-settings). Then it also counts for the [hook](limits.md#before-you-push), which needs `args: [--slim]` to look at the wheel after slimming. Otherwise it refuses every comment in your code.
 
 ## The other ways out
 
