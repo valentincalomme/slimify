@@ -14,6 +14,10 @@ Each guide answers one question. If slimify is new to you, [get started](../star
 
     What your users can do without, for each kind of package.
 
+- **[See what popular packages could save](study.md)**
+
+    How much smaller the packages with the most downloads get, and what that means for traffic.
+
 - **[Keep internal notes private](privacy.md)**
 
     What a wheel can give away about you, and what slimify can and can't do about it.

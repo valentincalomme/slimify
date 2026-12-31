@@ -20,6 +20,7 @@ nav = [
         { "Make wheels smaller" = [
             { "Slim a wheel" = "guides/slimming.md" },
             { "Choose your settings" = "guides/profiles.md" },
+            { "See what popular packages could save" = "guides/study.md" },
             { "Keep internal notes private" = "guides/privacy.md" },
             { "Use the GitHub Action" = "guides/action.md" },
             { "Use any build backend" = "guides/backends.md" },

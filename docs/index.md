@@ -100,3 +100,5 @@ Then write a smaller copy of a wheel:
 ## What to expect
 
 --8<-- "README.md:savings"
+
+[What popular packages could save](guides/study.md) has more packages, and estimates how much traffic it would save.

@@ -19,7 +19,7 @@ towncrier := "--config .config/towncrier.toml --dir ."
 
 # Markdown is left out, because the formatter breaks the lines that include an example
 
-code := "src tests docs/commands.py"
+code := "src tests docs/commands.py docs/study.py"
 
 # List the commands
 default:
@@ -167,6 +167,11 @@ links: docs
 [group("docs")]
 serve-docs: docs-wheel
     uv run python -m zensical serve
+
+# Measure the most popular packages again, for the study. Takes about five minutes.
+[group("docs")]
+study:
+    uv run python docs/study.py
 
 # Record the terminal, to look at in site/assets/demo.gif. Needs mise, which gets the rest.
 [group("docs")]

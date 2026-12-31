@@ -93,6 +93,12 @@ Tests also fail when the documentation is incomplete:
 
 Each push to `main` publishes the documentation.
 
+## The study of popular packages
+
+[What popular packages could save](../guides/study.md) shows measurements of one day, with the date. Nothing repeats them on a schedule, because the page is right about that day and a job would be more to maintain.
+
+To measure again, use `just study`. It looks up which packages have the most downloads, downloads their newest wheels, slims each of them in four ways, and writes the sizes to `docs/study.json`. Every table, total and name on the page is worked out from that file, so you don't have to change the text. Do read the page afterwards, to see if its conclusions still make sense.
+
 ## Dead links
 
 `just links` builds the site and opens every link in it, in the README, in `CONTRIBUTING.md`, in `.github/SECURITY.md` and in the comments of the code, with [lychee](https://lychee.cli.rs). Links to a heading fail too when the heading is gone. Links in code blocks are left out, because they are often made up.
@@ -128,6 +134,7 @@ A few files are made by a tool and are in the repository anyway, because somethi
 | `uv.lock` and the `.lock` files of mise | Everyone gets the same versions of the tools | CI fails if `uv.lock` doesn't fit `pyproject.toml` |
 | Examples in `tests/usage` | The tests compare them with the real output, and a pull request shows what changes for users | The tests |
 | Copies of examples in the README | GitHub and PyPI can't include files | A test |
+| `docs/study.json` | It holds measurements of one day, which nobody can make again later | Nothing. The page has its date |
 | `CHANGELOG.md` | It is the only place that keeps the entries after a release | `just release` writes it |
 
 If such a file is never worth reading in a pull request, mark it as `linguist-generated` in `.gitattributes`, and GitHub collapses it.
