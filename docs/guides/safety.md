@@ -12,7 +12,7 @@ A smaller wheel is only worth it if it does the same. This is what slimify does 
 ## For the wheel
 
 - `RECORD`, the list of files and hashes in a wheel, is updated to match.
-- Metadata, licences in the metadata, headers, scripts and type stubs are left alone.
+- Metadata, licences in the metadata, headers and scripts are left alone. From type stubs, only comments can go.
 - Order, timestamps and permissions stay the same.
 - The new wheel appears in one step. If something goes wrong, the original is still there.
 

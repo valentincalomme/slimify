@@ -9,6 +9,7 @@ from slimify.cli import main
 from slimify.comments import Comment
 from slimify.comments import find_comments as find_in_wheel
 from slimify.settings import Override, Settings, SettingsError
+from slimify.slimming import slim_wheel
 from tests.demo import CORE, build_wheel
 
 MODULE = "greetings/extra.py"
@@ -106,6 +107,29 @@ class TestInAWheel:
         report = find_in_wheel(wheel, Settings(forbid_comments=("todos",)))
         assert report.comments == (Comment("greetings/extra.pyi", 1, "# TODO: stub"),)
         assert report.unreadable == ()
+
+    def test_slimmed_wheel_passes(self, tmp_path: Path) -> None:
+        """With the same kinds, slimming leaves nothing that the check refuses."""
+        files = {
+            MODULE: "# Copyright me\n# TODO: fix the licence\nx = 1\n",
+            "greetings/extra.pyi": "# TODO: internal\nx: int  # type: ignore\n",
+        }
+        wheel = build_wheel(tmp_path, files)
+        settings = Settings(comments=("all",), forbid_comments=("all",))
+        paths = {comment.path for comment in find_in_wheel(wheel, settings).comments}
+        assert files.keys() <= paths, "the example has nothing to find"
+        slimmed = slim_wheel(wheel, tmp_path / "slimmed", settings).output
+        assert slimmed is not None
+        assert find_in_wheel(slimmed, settings).comments == ()
+
+    def test_broken_stub_is_left_alone_and_reported(self, tmp_path: Path) -> None:
+        """This only matters to those who remove comments."""
+        path = "greetings/extra.pyi"
+        wheel = build_wheel(tmp_path, {path: "x: # TODO: ask Bob"})
+        report = slim_wheel(wheel, None, Settings(comments=("all",)))
+        assert [file.path for file in report.skipped] == [path]
+        report = slim_wheel(wheel, None, Settings(docstrings=("all",)))
+        assert report.skipped == (), "nothing had to go from the stub"
 
     def test_looks_for_all_comments_by_default(self, tmp_path: Path) -> None:
         """Whoever calls it from Python without settings wants to see everything."""

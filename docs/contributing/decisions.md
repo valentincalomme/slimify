@@ -61,6 +61,11 @@ The price is that slimify reads the conditions in requirements, such as `python_
 
 *Decided* that all comments may go for those who ask, including the ones for tools. A *working choice* that licence and copyright notices always stay, without a setting. Many licences ask you to keep the notice, and a mistake with that isn't visible in any test.
 
+Two more *working choices* follow from this:
+
+- A TODO or a comment for a tool inside a notice can go, because it is not a part of it. If it looks like a notice itself, as in `# Black: Copyright 2018`, it stays.
+- In type stubs, comments for type checkers always stay. They can change what a stub means to the users of a package, and in old stubs, `# type: int` is the type hint itself.
+
 ### Scopes only add up
 
 *Working choice.* `sections,private:all` means both, and nothing can be excluded. Then the order of the list doesn't matter, and it is always clear why something was removed. `# slimify: keep` protects a single docstring.

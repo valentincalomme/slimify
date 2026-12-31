@@ -155,6 +155,9 @@ class WheelContents:
         self.python_files = [
             name for name, path in self.installed.items() if path.suffix == ".py"
         ]
+        self.stubs = [
+            name for name, path in self.installed.items() if path.suffix == ".pyi"
+        ]
         # Two files can have the same name as a module, such as `a.py` and
         # `a/__init__.py`, so not every Python file is in here.
         self.modules = {

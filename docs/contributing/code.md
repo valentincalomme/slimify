@@ -18,11 +18,13 @@ Lines that become empty stay. Tracebacks from users then show the same line numb
 2. **Find comments** with `tokenize`. Unlike a search for `#`, this can't mistake a part of a string for a comment.
 3. **Look for comments for slimify**, such as `# slimify: keep`. They [protect a line or the whole file](../guides/slimming.md#protect-code), and stay themselves. Otherwise a second run would remove more than the first.
 4. **Remove code** with `_code`, if the settings ask for it. This comes first, because it can take comments along, and the only use of a docstring.
-5. **Remove comments** of the chosen kinds. Licence notices, the `#!` line and the encoding stay.
+5. **Remove comments** of the chosen kinds, with `_comments`. Licence notices, the `#!` line and the encoding stay. `slimify check` asks the same function, so it never refuses a comment that slimming can't remove.
 6. **Choose docstrings.** Each one gets a set of scopes, such as `methods`, `private` and `private-methods`. The settings say what has to go for each scope.
 7. **Edit docstrings**, starting with the last one, so that the positions of the others stay right.
 8. **Compare.** The result has to be the same program.
 9. **Remove spaces and lines** with `_layout`, and compare again. This comes last, because it can move lines.
+
+Type stubs only go through the steps for comments.
 
 ## The comparison
 

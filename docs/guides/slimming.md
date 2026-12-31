@@ -108,6 +108,11 @@ These always stay:
 
 - licence and copyright notices, wherever they are
 - the `#!` line and the encoding at the top of a file
+- comments for type checkers in type stubs (`.pyi` files), such as `# type: ignore`
+
+A TODO or a comment for a tool in the middle of a licence notice does go. A line with only `#` takes its place, so the notice stays in one piece.
+
+From type stubs, slimify only removes comments. Their docstrings and code stay.
 
 ## Docstrings
 

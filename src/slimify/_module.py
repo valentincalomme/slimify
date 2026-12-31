@@ -1,17 +1,14 @@
-"""Read the source of a module, and find the comments that always stay in it."""
+"""Read the source of a module, and find its comments."""
 
 import ast
 import io
 import re
 import tokenize
-from collections.abc import Collection, Iterable, Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 
 from slimify._references import parse
 
-# This also finds comments that only mention a licence. Those stay too, because a notice
-# that is gone by mistake is worse than a comment that is left.
-LICENCE = re.compile(r"copyright|licen[cs]e|spdx-|\(c\)\s*\d{4}|©", re.IGNORECASE)
 # Slimming leaves the whole line with one of these alone. Without it, a second run would
 # not know what to keep, and remove more than the first.
 DIRECTIVE = re.compile(
@@ -73,36 +70,6 @@ def find_directives(
         line: match[1]
         for line, column in found
         if (match := DIRECTIVE.search(lines[line - 1][column:]))
-    }
-
-
-def licence_lines(lines: Sequence[str], found: Collection[tuple[int, int]]) -> set[int]:
-    """Return the lines of comments that hold a licence or copyright notice.
-
-    A notice at the top of a file often has several paragraphs, so everything up to
-    the first line of code belongs to it.
-    """
-    alone = {n for n, column in found if not lines[n - 1][:column].strip()}
-    blocks: list[list[int]] = []
-    for number, _ in found:
-        follows = blocks and blocks[-1][-1] == number - 1
-        if follows and {number, number - 1} <= alone:
-            blocks[-1].append(number)
-        else:
-            blocks.append([number])
-
-    header = []
-    for number, line in enumerate(lines, 1):
-        if number in alone:
-            header.append(number)
-        elif line.strip():
-            break
-    blocks.append(header)
-    return {
-        number
-        for block in blocks
-        if LICENCE.search("\n".join(lines[n - 1] for n in block))
-        for number in block
     }
 
 
