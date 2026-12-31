@@ -7,7 +7,7 @@ name = "greetings"
 version = "1.0"
 
 [tool.hatch.build.targets.wheel.hooks.slimify]
-dependencies = ["slimify >= 0.1.0"]
+dependencies = ["slimify >= 0.1.1"]
 
 [tool.slimify]
 comments = "all"

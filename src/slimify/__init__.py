@@ -1,3 +1,3 @@
 """Python Build Slimmer: Only What You Need."""
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
