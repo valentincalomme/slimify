@@ -119,9 +119,11 @@ Changing docstrings is not safe for every package. For example, `import numpy.ma
 - [Guides](https://valentincalomme.github.io/slimify/guides/) for what you want to do, such as [choosing settings](https://valentincalomme.github.io/slimify/guides/profiles/) or [limiting the size](https://valentincalomme.github.io/slimify/guides/limits/).
 - [Reference](https://valentincalomme.github.io/slimify/reference/) for every command and setting.
 
+This describes the last release. What is new on `main` is in the [documentation of the version in development](https://valentincalomme.github.io/slimify/dev/).
+
 ## Contributing
 
-The [documentation for contributors](https://valentincalomme.github.io/slimify/contributing/) takes you through a first change, and explains how slimify is built and why.
+The [documentation for contributors](https://valentincalomme.github.io/slimify/dev/contributing/) takes you through a first change, and explains how slimify is built and why.
 
 ## License
 

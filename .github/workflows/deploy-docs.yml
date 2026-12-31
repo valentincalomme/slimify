@@ -1,58 +1,105 @@
 name: deploy-docs
+# Publishes the documentation of the last release, and that of main in the folder dev.
+# docs/contributing/documentation.md explains what people see at which address.
 on:
   push:
     branches:
       - main
 
+  # A release runs this too, when its tag is there
+  workflow_call:
+
   # Allows publishing by hand, from the Actions tab
   workflow_dispatch:
+
+  # Only builds the site, to see whether a change in this file works. Nothing is published.
+  pull_request:
+    paths:
+      - .github/workflows/deploy-docs.yml
 
 permissions:
   contents: read
 
 # Let a running deployment finish, and skip the ones in between
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   # A dead link fails this workflow, so that GitHub sends an email, but the documentation is
   # still published. Otherwise, another site that is down for a moment would hold back a fix.
   links:
+    if: github.event_name != 'pull_request'
     uses: ./.github/workflows/links.yml
 
-  deploy:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: $/.github/actions/setup
+        with:
+          fetch-depth: 0 # with the tags
+
+      - name: Build the documentation of main
+        run: just docs
+        env:
+          # Zensical adds this to the address of the site, and then our theme shows a banner
+          MIKE_DOCS_VERSION: dev
+
+      - name: Get the last release
+        id: release
+        run: |
+          tags="$(git tag --list 'v*' --sort=-version:refname)"
+          # Trial versions only count as long as there is no final one
+          tag="$(grep -v rc <<< "$tags" || echo "$tags")"
+          tag="${tag%%$'\n'*}"
+          git worktree add released "$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Build the documentation of the last release
+        run: just docs
+        working-directory: released
+
+      # Recording takes over a minute, so it is only done once for each release. GitHub
+      # removes what isn't used for a week, and then it is made again.
+      - name: Look for a recording of the same version
+        id: recording
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: released/site/assets/demo.gif
+          key: recording-${{ steps.release.outputs.tag }}
+
+      - name: Record the terminal
+        if: steps.recording.outputs.cache-hit != 'true'
+        run: just record
+        working-directory: released
+
+      # The release goes on top of main. So a page that is new on main also has the address
+      # that it gets with the next release, with the banner, and links to it already work.
+      - name: Put both in one site
+        run: |
+          # Without its banner, the documentation of main would pass for that of the release
+          grep --quiet 'Go to the last release' site/index.html
+          cp -R site published
+          cp -R site published/dev
+          cp -R released/site/. published
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: published
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
-      contents: read
       pages: write
       id-token: write # GitHub Pages uses it to check where the site comes from
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: $/.github/actions/setup
-
-      - name: Build the documentation
-        run: just docs
-
-      # Recording takes over a minute, so it is only done again when something changed that
-      # can be seen in it. GitHub removes what isn't used for a week, and then it is made again.
-      - name: Look for a recording of the same version
-        id: recording
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: site/assets/demo.gif
-          key: recording-${{ hashFiles('docs/demo.tape', 'src/**/*.py', 'tests/demo.py', '.config/mise.record.*') }}
-
-      - name: Record the terminal
-        if: steps.recording.outputs.cache-hit != 'true'
-        run: just record
-
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        with:
-          path: site
-
       - name: Publish to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

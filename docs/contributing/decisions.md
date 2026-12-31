@@ -193,6 +193,12 @@ The price is that these texts also have to work in a terminal, so they have no l
 
 *Decided.* Each script has to be maintained. For example, a script for releases was replaced with bump-my-version, towncrier and a few lines in the `justfile`, and a script for the format of commits and changelog entries with Commitizen and a few patterns.
 
+### The documentation describes the last release
+
+*Decided* that people don't read about features that they can't install yet. A *working choice* how: the last release has the main address, and `main` is next to it in [`dev`](documentation.md#what-gets-published). Zensical has no versions of its own yet. Its replacement for now, a copy of mike, needs a second long-lived branch and would move every page to another address.
+
+The price is that a correction in the text waits for the next release, and that there is no menu to choose a version.
+
 ### Files that a tool makes stay out of the repository
 
 *Decided* that there is one way to handle them. How it works is a *working choice*. They are made when the documentation is published, and a git hook refuses them in a commit. So they are never older than what they are made from, and no workflow has to push to a branch. The price is that a pull request doesn't show how they change, and that publishing takes a minute longer when the recording has to be made again.

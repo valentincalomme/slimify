@@ -6,7 +6,7 @@
 2. Open a pull request called `chore: release 0.2.0`, with nothing else in it.
 3. Merge it when CI is green. A version on PyPI can be hidden, but never replaced.
 
-The `release` workflow does the rest. It runs CI, publishes to PyPI, and then makes the tag and the GitHub release. It stops if the version already has a tag, or has no release notes.
+The `release` workflow does the rest. It runs CI, publishes to PyPI, makes the tag and the GitHub release, and then publishes [the documentation of that version](documentation.md#what-gets-published). It stops if the version already has a tag, or has no release notes.
 
 The wheel on PyPI is slimmed by slimify itself, with the settings in `pyproject.toml`. `just build` does that, and fails if the small wheel doesn't work or still has comments. The original stays in `built`, and what gets published is in `dist`. The source distribution is not changed.
 
