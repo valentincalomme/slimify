@@ -29,7 +29,7 @@ Slimify uses the first of these files that exists: `slimify.toml`, `.slimify.tom
     --8<-- "tests/usage/pyproject.toml"
     ```
 
-A key or value that slimify doesn't know is an error, so a typing mistake never passes unnoticed.
+A key or value that slimify doesn't know is an error, so a typing mistake never passes unnoticed. For a pattern that matches no file, slimify prints [a warning](../guides/slimming.md#choose-files-yourself).
 
 ## In the environment
 

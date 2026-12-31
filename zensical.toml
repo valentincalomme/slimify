@@ -9,65 +9,65 @@ copyright = "MIT License, Valentin Calomme"
 extra_css = ["assets/extra.css"]
 # Each part is a tab, and its index.md is the page behind the name of the tab.
 nav = [
-  { "Home" = "index.md" },
-  { "Get started" = [
-    "start/index.md",
-    { "Your first small wheel" = "start/first-wheel.md" },
-    { "Slim every release" = "start/every-release.md" },
-  ] },
-  { "Guides" = [
-    "guides/index.md",
-    { "Make wheels smaller" = [
-      { "Slim a wheel" = "guides/slimming.md" },
-      { "Choose your settings" = "guides/profiles.md" },
-      { "Keep internal notes private" = "guides/privacy.md" },
-      { "Use any build backend" = "guides/backends.md" },
+    { "Home" = "index.md" },
+    { "Get started" = [
+        "start/index.md",
+        { "Your first small wheel" = "start/first-wheel.md" },
+        { "Slim every release" = "start/every-release.md" },
     ] },
-    { "Keep an eye on the size" = [
-      { "See what a wheel is made of" = "guides/makeup.md" },
-      { "Limit the size" = "guides/limits.md" },
-      { "Use a private index" = "guides/private-index.md" },
-      { "Make a badge" = "guides/badge.md" },
+    { "Guides" = [
+        "guides/index.md",
+        { "Make wheels smaller" = [
+            { "Slim a wheel" = "guides/slimming.md" },
+            { "Choose your settings" = "guides/profiles.md" },
+            { "Keep internal notes private" = "guides/privacy.md" },
+            { "Use any build backend" = "guides/backends.md" },
+        ] },
+        { "Keep an eye on the size" = [
+            { "See what a wheel is made of" = "guides/makeup.md" },
+            { "Limit the size" = "guides/limits.md" },
+            { "Use a private index" = "guides/private-index.md" },
+            { "Make a badge" = "guides/badge.md" },
+        ] },
+        { "Be sure that it works" = [
+            { "How it stays safe" = "guides/safety.md" },
+            { "Compare two wheels" = "guides/verify.md" },
+            { "Find what a package needs" = "guides/diagnose.md" },
+            { "Solve problems" = "guides/problems.md" },
+        ] },
+        { "Go beyond slimify" = [
+            { "Write less code" = "guides/concise.md" },
+            { "Ship type stubs separately" = "guides/stubs.md" },
+        ] },
     ] },
-    { "Be sure that it works" = [
-      { "How it stays safe" = "guides/safety.md" },
-      { "Compare two wheels" = "guides/verify.md" },
-      { "Find what a package needs" = "guides/diagnose.md" },
-      { "Solve problems" = "guides/problems.md" },
+    { "Reference" = [
+        "reference/index.md",
+        { "Commands" = "reference/commands.md" },
+        { "Configuration" = "reference/configuration.md" },
+        { "Use it from Python" = "reference/python.md" },
+        { "Changelog" = "changelog.md" },
     ] },
-    { "Go beyond slimify" = [
-      { "Write less code" = "guides/concise.md" },
-      { "Ship type stubs separately" = "guides/stubs.md" },
+    { "Contribute" = [
+        "contributing/index.md",
+        { "Work on slimify" = [
+            { "Make your first change" = "contributing/first-change.md" },
+            { "Set up the project" = "contributing/setup.md" },
+            { "Write tests" = "contributing/testing.md" },
+            { "Write documentation" = "contributing/documentation.md" },
+            { "Commits and pull requests" = "contributing/pull-requests.md" },
+            { "Release a version" = "contributing/releasing.md" },
+        ] },
+        { "How it is built" = [
+            { "Overview" = "contributing/architecture.md" },
+            { "Finding unnecessary files" = "contributing/files.md" },
+            { "Changing code" = "contributing/code.md" },
+            { "Running and measuring packages" = "contributing/running.md" },
+        ] },
+        { "Why it is built this way" = [
+            { "Design decisions" = "contributing/decisions.md" },
+            { "Ideas" = "contributing/ideas.md" },
+        ] },
     ] },
-  ] },
-  { "Reference" = [
-    "reference/index.md",
-    { "Commands" = "reference/commands.md" },
-    { "Configuration" = "reference/configuration.md" },
-    { "Use it from Python" = "reference/python.md" },
-    { "Changelog" = "changelog.md" },
-  ] },
-  { "Contribute" = [
-    "contributing/index.md",
-    { "Work on slimify" = [
-      { "Make your first change" = "contributing/first-change.md" },
-      { "Set up the project" = "contributing/setup.md" },
-      { "Write tests" = "contributing/testing.md" },
-      { "Write documentation" = "contributing/documentation.md" },
-      { "Commits and pull requests" = "contributing/pull-requests.md" },
-      { "Release a version" = "contributing/releasing.md" },
-    ] },
-    { "How it is built" = [
-      { "Overview" = "contributing/architecture.md" },
-      { "Finding unnecessary files" = "contributing/files.md" },
-      { "Changing code" = "contributing/code.md" },
-      { "Running and measuring packages" = "contributing/running.md" },
-    ] },
-    { "Why it is built this way" = [
-      { "Design decisions" = "contributing/decisions.md" },
-      { "Ideas" = "contributing/ideas.md" },
-    ] },
-  ] },
 ]
 
 [[project.extra.social]]
@@ -83,21 +83,21 @@ logo = "assets/logo.svg"
 favicon = "assets/logo.svg"
 icon.repo = "fontawesome/brands/github"
 features = [
-  "content.action.edit",
-  "content.code.copy",
-  "content.tabs.link",
-  "navigation.footer",
-  "navigation.indexes",
-  "navigation.instant",
-  "navigation.instant.progress",
-  "navigation.path",
-  "navigation.sections",
-  "navigation.tabs",
-  "navigation.tabs.sticky",
-  "navigation.top",
-  "navigation.tracking",
-  "search.highlight",
-  "toc.follow",
+    "content.action.edit",
+    "content.code.copy",
+    "content.tabs.link",
+    "navigation.footer",
+    "navigation.indexes",
+    "navigation.instant",
+    "navigation.instant.progress",
+    "navigation.path",
+    "navigation.sections",
+    "navigation.tabs",
+    "navigation.tabs.sticky",
+    "navigation.top",
+    "navigation.tracking",
+    "search.highlight",
+    "toc.follow",
 ]
 
 [[project.theme.palette]]
@@ -130,9 +130,15 @@ pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
 pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
 pymdownx.highlight = {}
 pymdownx.superfences.custom_fences = [
-  { name = "d2", class = "d2", format = "docs.commands.draw" },
+    { name = "d2", class = "d2", format = "docs.commands.draw" },
 ]
 pymdownx.tabbed.alternate_style = true
+
+# The examples come from the tests, so they are known to work.
+[project.markdown_extensions.pymdownx.snippets]
+base_path = ["."]
+check_paths = true
+dedent_subsections = true
 
 # The command reference comes from the code, and the guides show what slimify makes of itself.
 # Only pages with `render_macros: true` use this.
@@ -141,9 +147,3 @@ module_name = "docs/commands"
 render_by_default = false
 on_error_fail = true
 on_undefined = "strict"
-
-# The examples come from the tests, so they are known to work.
-[project.markdown_extensions.pymdownx.snippets]
-base_path = ["."]
-check_paths = true
-dedent_subsections = true

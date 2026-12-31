@@ -10,7 +10,7 @@ Every command is also a function.
 
 Without a directory, nothing is written and the report is the same. To replace a wheel, pass the directory that it is in.
 
-`report.skipped` lists modules that slimify left as they were, with the reason. `report.reads_docstrings` lists modules that may notice that docstrings changed.
+`report.skipped` lists modules that slimify left as they were, with the reason. `report.reads_docstrings` lists modules that may notice that docstrings changed. `report.unmatched` lists patterns in the settings that match no file.
 
 ## List unnecessary files
 

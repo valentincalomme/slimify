@@ -25,7 +25,7 @@ from slimify.inspection import (
     WheelContents,
     open_wheel,
 )
-from slimify.settings import Settings
+from slimify.settings import Settings, UnmatchedPattern
 
 __all__ = ["ChangedFile", "Item", "SkippedFile", "SlimReport", "slim_wheel"]
 
@@ -81,6 +81,8 @@ class SlimReport:
     skipped: tuple[SkippedFile, ...]
     reads_docstrings: tuple[str, ...]
     """Modules that read docstrings while running, if docstrings were changed."""
+    unmatched: tuple[UnmatchedPattern, ...]
+    """Patterns in the settings that match no file of the package."""
 
     @property
     def savings(self) -> int:
@@ -154,6 +156,7 @@ def slim_wheel(
         changed=tuple(edits.changed),
         skipped=tuple(edits.skipped),
         reads_docstrings=tuple(edits.reads_docstrings),
+        unmatched=contents.unmatched,
     )
 
 
