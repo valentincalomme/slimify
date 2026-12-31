@@ -12,6 +12,7 @@ from slimify._terminal import (
     red,
     yellow,
 )
+from slimify.comparison import Comparison
 from slimify.dependencies import Dependencies, Package
 from slimify.diagnosis import Diagnosis, Need, Problem
 from slimify.inspection import Category, FlaggedFile, Report
@@ -182,6 +183,41 @@ def slimming_as_text(
     return "\n".join(lines)
 
 
+def comparison_as_text(comparison: Comparison, *, show_all: bool) -> str:
+    """Return what `slimify compare` prints."""
+    before, after = comparison.before.name, comparison.after.name
+    lines = [
+        f"Old: {bold(printable(before))} ({format_size(comparison.size)})",
+        f"New: {bold(printable(after))} ({format_size(comparison.new_size)})",
+        "",
+    ]
+    if comparison.parts:
+        lines += [bold("What changed in size:")]
+        lines += [
+            f"  {_growth_column(part.growth)}  {_title(part.kind)}"
+            for part in comparison.parts
+        ]
+        lines += [""]
+    if comparison.files:
+        rows = []
+        for file in comparison.files:
+            note = " (new)" if file.size is None else ""
+            note = " (removed)" if file.new_size is None else note
+            rows.append(
+                f"  {_growth_column(file.growth)}  {printable(file.path)}{note}"
+            )
+        lines += [bold("In these files:"), *_limited(rows, show_all=show_all), ""]
+    growth = f"{format_size(abs(comparison.growth))}"
+    percent = f"{abs(comparison.growth_percent):.1f}%"
+    if comparison.growth > 0:
+        lines.append(f"The new wheel is {yellow(f'{growth} ({percent}) larger')}.")
+    elif comparison.growth < 0:
+        lines.append(f"The new wheel is {green(f'{growth} ({percent}) smaller')}.")
+    else:
+        lines.append("Both wheels have the same size.")
+    return "\n".join(lines)
+
+
 def verification_as_text(verification: Verification) -> str:
     """Return what `slimify verify` prints."""
     lines = [
@@ -195,6 +231,11 @@ def verification_as_text(verification: Verification) -> str:
     outcome = red(f"{different} changed") if different else green("no differences")
     modules = f"{compared} module{'' if compared == 1 else 's'}"
     lines.append(f"Compared {modules}: {outcome}.")
+    if verification.command_problem is not None:
+        problem = red(printable(verification.command_problem))
+        lines.append(f"The command fails with the slimmed wheel: {problem}")
+    elif verification.command is not None:
+        lines.append(f"The command {green('succeeds')} with both wheels.")
     return "\n".join(lines)
 
 
@@ -391,6 +432,11 @@ def _section(title: str, files: Sequence[FlaggedFile], *, show_all: bool) -> lis
 
 def _size_column(size: int) -> str:
     return cyan(f"{format_size(size):>9}")
+
+
+def _growth_column(growth: int) -> str:
+    text = f"{'+' if growth > 0 else '-'}{format_size(abs(growth))}"
+    return yellow(f"{text:>9}") if growth > 0 else green(f"{text:>9}")
 
 
 def _highlight_savings(size: int, percent: float) -> str:

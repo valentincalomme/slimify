@@ -34,6 +34,14 @@ The settings say which comments to look for. `report.unreadable` lists modules t
 
 Sizes are in bytes. `freed` is what would no longer be downloaded without that dependency.
 
+## See why a wheel grew
+
+```python
+--8<-- "tests/usage/test_api.py:compare"
+```
+
+Sizes are in bytes. `comparison.parts` has the same for each kind of content.
+
 ## Compare two wheels
 
 This runs the code of the package.
@@ -41,6 +49,8 @@ This runs the code of the package.
 ```python
 --8<-- "tests/usage/test_api.py:verify"
 ```
+
+With `command="pytest"`, that has to succeed with both wheels too.
 
 ## Find what a package needs
 
@@ -70,4 +80,4 @@ The functions print nothing. They use the standard `logging` module, with logger
 
 ## Errors
 
-`InvalidWheelError` from `slimify.inspection` means that a file is not a wheel that slimify can read or rewrite. `SettingsError` from `slimify.settings` means that a setting is not understood. `DependencyError` from `slimify.dependencies` means that the dependencies can't be found. `DiagnosisError` from `slimify.diagnosis` means that the original wheel doesn't work here, so nothing can be compared with it.
+`InvalidWheelError` from `slimify.inspection` means that a file is not a wheel that slimify can read or rewrite. `SettingsError` from `slimify.settings` means that a setting is not understood. `DependencyError` from `slimify.dependencies` means that the dependencies can't be found. `DiagnosisError` from `slimify.diagnosis` means that the original wheel doesn't work here, so nothing can be compared with it. `VerificationError` from `slimify.verification` means that the command fails with the original wheel, or doesn't use it.

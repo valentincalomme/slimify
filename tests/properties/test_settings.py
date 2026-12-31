@@ -8,6 +8,7 @@ from hypothesis import assume, example, given
 from hypothesis import strategies as st
 
 from slimify._config import format_settings, hide_address
+from slimify._log import redact
 from slimify.settings import Override, Settings, load_settings
 from tests.properties.helpers import same_directory
 
@@ -73,6 +74,7 @@ class TestShowingSettings:
         size=st.none() | st.integers(0),
         files=TEXTS.filter(bool),
     )
+    @example(keep=(), comments=(), size=None, files=("0:0@",))
     def test_shown_settings_can_be_used_again(
         self,
         tmp_path: Path,
@@ -84,8 +86,9 @@ class TestShowingSettings:
         """Whatever is in them, `slimify config` makes a file with the same settings."""
         override = Override(files=files, comments=comments)
         original = Settings(comments, keep=keep, max_size=size, overrides=(override,))
-        # Addresses lose their password, so these are not the same afterwards.
-        assume("://" not in repr(original))
+        # What looks like a password is hidden in every setting, because people share
+        # the output. Those settings are not the same afterwards.
+        assume(all(redact(text) == text for text in (*keep, *comments, *files)))
         path = tmp_path / "slimify.toml"
         path.write_text(format_settings(original), encoding="utf-8")
         assert load_settings(config=path, environ={}) == original, (

@@ -111,8 +111,15 @@ def open_wheel(
             raise
         msg = f"not a readable wheel: {error}"
         raise InvalidWheelError(msg) from error
-    except (zipfile.BadZipFile, zlib.error, EOFError, RuntimeError) as error:
-        # RuntimeError covers encrypted files and unknown compression methods.
+    except (
+        zipfile.BadZipFile,
+        zlib.error,
+        EOFError,
+        # Encrypted files, and unknown compression methods.
+        RuntimeError,
+        # The name of a file.
+        UnicodeDecodeError,
+    ) as error:
         msg = f"not a readable wheel: {error}"
         raise InvalidWheelError(msg) from error
 
@@ -155,6 +162,9 @@ class WheelContents:
         self.installed = dict(_installed_paths(self.files))
         self.python_files = [
             name for name, path in self.installed.items() if path.suffix == ".py"
+        ]
+        self.stubs = [
+            name for name, path in self.installed.items() if path.suffix == ".pyi"
         ]
         # Two files can have the same name as a module, such as `a.py` and
         # `a/__init__.py`, so not every Python file is in here.

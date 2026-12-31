@@ -54,8 +54,9 @@ For files that slimify doesn't know, use [`remove`](slimming.md#choose-files-you
 | --- | --- |
 | The code, with its names, texts and error messages | Expect that people read it |
 | Public docstrings | Write them for users, or remove them with `docstrings = ["all"]`. [A few always stay](slimming.md#what-always-stays) |
-| Comments that belong to a licence or copyright notice. At the top of a file, those are all comments up to the first line of code | Put other comments below the first line of code |
-| Comments in type stubs, scripts, and files that aren't Python, such as JavaScript or SQL | Clean them up before you build. `slimify check` can only find those in type stubs |
+| Comments that belong to a licence or copyright notice, except TODOs and those for tools. At the top of a file, these are all comments up to the first line of code | Put other comments below the first line of code |
+| Docstrings in type stubs, and comments for type checkers there, such as `# type: ignore` | Keep notes out of them |
+| Comments in scripts, and in files that aren't Python, such as JavaScript or SQL | Clean them up before you build. `slimify check` can't find them |
 | Modules that slimify can't read. The report lists them | Run slimify with the newest Python that you support |
 | What you protect with `keep` or [a comment for slimify](slimming.md#protect-code) | Check that it holds no notes |
 | Tests that the rest of the package imports | Move what is needed out of the tests |
@@ -73,12 +74,9 @@ Slimify's own wheel holds comments too. Its repository is public, so that is fin
 
 {{ run_on_itself("slimify check dist/*.whl --forbid-comments all") }}
 
-It takes the same kinds as [`--comments`](slimming.md#comments), so `todos` only refuses those. It also looks at what slimming leaves alone:
+It takes the same kinds as [`--comments`](slimming.md#comments), so `todos` only refuses those. A wheel that was slimmed with some kinds passes the check with the same kinds. So licence notices are fine, but a TODO in one is not.
 
-- comments in type stubs
-- a TODO in a licence notice, although the notice itself is fine
-
-What you chose to keep, with `keep` or a comment for slimify, doesn't count. To allow comments in some modules, give those [settings of their own](slimming.md#settings-for-some-files). A module that slimify can't read makes the check fail too, because it may hold anything.
+What you chose to keep, with `keep` or a comment for slimify, doesn't count. To allow comments in some modules, give those [settings of their own](slimming.md#settings-for-some-files). A module or type stub that slimify can't read makes the check fail too, because it may hold anything.
 
 Run this on the small wheel, just before you upload it. In a file or the environment, the setting is called [`forbid-comments`](../reference/configuration.md#all-settings). Then it also counts for the [hook](limits.md#before-you-push), which looks at the wheel before slimming, so it would refuse every comment in your code.
 
@@ -113,3 +111,15 @@ grep -rniE "todo|fixme|hack|acme" unpacked
 ```
 
 Add the names of your customers, projects and internal systems. No output means that none of these words were found, not that nothing private is left.
+
+### Search for passwords and keys
+
+A tool that looks for secrets in your repository can miss one that ends up in the wheel. It doesn't see files that git ignores, but [some build backends](backends.md#what-ends-up-in-the-wheel) put those in the wheel. Slimify removes the few that it knows by name, such as `.env`, and doesn't look for secrets itself.
+
+So let such a tool search the unpacked wheel too. With [Gitleaks](https://github.com/gitleaks/gitleaks), for example:
+
+```bash
+gitleaks dir unpacked
+```
+
+Don't point it at `dist` instead. Gitleaks 8.30 doesn't open files that end in `.whl`, and then says "no leaks found". If you publish the source distribution as well, unpack and search that too.

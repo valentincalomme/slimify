@@ -19,6 +19,31 @@ def summary(function):
 HELP = {"greet": summary(greet)}
 """
 
+# Reads a docstring too, but only when someone asks for help.
+HELPER = """\
+def describe(function):
+    return function.__doc__ or ""
+"""
+
+HELPER_TEST = """\
+from greetings.core import greet
+from greetings.helper import describe
+
+
+def test_help():
+    assert describe(greet)
+"""
+
+
+LANGUAGES = ("de", "es", "it", "pl", "pt", "sv")
+NEXT = {
+    "greetings/cli.py": "from greetings.core import greet\n\nmain = greet\n",
+    **{
+        f"greetings/languages/{code}.json": f'{{"language": "{code}"}}\n'
+        for code in LANGUAGES
+    },
+}
+
 
 def prepare(directory: Path, *settings: str) -> None:
     """Fill a directory."""
@@ -26,6 +51,12 @@ def prepare(directory: Path, *settings: str) -> None:
     # The start of a source distribution, for the page about problems.
     (directory / "dist" / "greetings-1.0.tar.gz").write_bytes(b"\x1f\x8b")
     build_wheel(directory / "shell", {"greetings/shell.py": SHELL})
+    build_wheel(directory / "helper", {"greetings/helper.py": HELPER})
+    (directory / "tests").mkdir()
+    (directory / "tests" / "test_help.py").write_text(HELPER_TEST, encoding="utf-8")
+    # The release before, and the next one with more languages and a shorter command.
+    build_wheel(directory / "packages")
+    build_wheel(directory / "next", NEXT, "1.1")
     # A web shop, with the packages that it needs.
     build_package(
         directory / "shop",

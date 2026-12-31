@@ -14,6 +14,7 @@ from collections.abc import Collection, Container, MutableSequence
 from pathlib import PurePosixPath
 from types import UnionType
 
+from slimify._comments import licence_lines
 from slimify._module import (
     CannotSlimError,
     Module,
@@ -21,7 +22,6 @@ from slimify._module import (
     find_directives,
     is_same_tree,
     is_string,
-    licence_lines,
     read_module,
 )
 from slimify._references import Documented, parse

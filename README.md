@@ -83,13 +83,28 @@ Written to slimmed/greetings-1.0-py3-none-any.whl
 
 Add `--dry-run` instead of `-o slimmed` to see the same report without writing anything.
 
+## In GitHub Actions
+
+Add one step after the one that builds your wheels. It replaces them with smaller ones, and fails if those don't work, or are larger than the limit that you set:
+
+```yaml
+- run: uv build
+- uses: valentincalomme/slimify@v0.1.0rc2
+  with:
+    output: dist
+    verify: true
+```
+
+[Use the GitHub Action](https://valentincalomme.github.io/slimify/guides/action/) explains every input, and how to only check wheels without changing them.
+
 ## Features
 
 - `slimify inspect` shows what a wheel is made of, and lists unnecessary files.
 - `slimify slim` writes smaller wheels. By default it only removes files. On request it also removes comments, all of them or only directives such as `noqa` and TODOs, and parts of docstrings, of all docstrings or for example only private ones. It can go further with code for other systems, asserts, type hints and spaces.
 - `slimify check` fails when a wheel is larger than the limit you set, or holds unnecessary files, or comments that you forbid. There is a hook for prek and pre-commit.
 - The [GitHub Action](https://valentincalomme.github.io/slimify/guides/action/) slims, verifies and checks your wheels in one step.
-- `slimify verify` imports every module of the old and the new wheel, and reports differences. `slimify slim --verify` does that before it writes anything.
+- `slimify compare` shows what made a wheel larger than an older one, for example than your latest release on PyPI.
+- `slimify verify` imports every module of the old and the new wheel, and reports differences. With `--command "pytest"` it runs your tests with both too. `slimify slim --verify` does that before it writes anything.
 - `slimify inspect --dependencies` shows how much is downloaded along with a wheel, and because of which dependency.
 - `slimify inspect --package rich` looks inside any package from PyPI.
 - `slimify diagnose` finds the docstrings and files that a package breaks without, shows which line needs them, and suggests what to change.
@@ -119,9 +134,11 @@ Changing docstrings is not safe for every package. For example, `import numpy.ma
 - [Guides](https://valentincalomme.github.io/slimify/guides/) for what you want to do, such as [choosing settings](https://valentincalomme.github.io/slimify/guides/profiles/) or [limiting the size](https://valentincalomme.github.io/slimify/guides/limits/).
 - [Reference](https://valentincalomme.github.io/slimify/reference/) for every command and setting.
 
+This describes the last release. What is new on `main` is in the [documentation of the version in development](https://valentincalomme.github.io/slimify/dev/).
+
 ## Contributing
 
-The [documentation for contributors](https://valentincalomme.github.io/slimify/contributing/) takes you through a first change, and explains how slimify is built and why.
+The [documentation for contributors](https://valentincalomme.github.io/slimify/dev/contributing/) takes you through a first change, and explains how slimify is built and why.
 
 ## License
 

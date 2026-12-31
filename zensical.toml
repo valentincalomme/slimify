@@ -26,6 +26,7 @@ nav = [
         ] },
         { "Keep an eye on the size" = [
             { "See what a wheel is made of" = "guides/makeup.md" },
+            { "See why a wheel grew" = "guides/growth.md" },
             { "Limit the size" = "guides/limits.md" },
             { "Use a private index" = "guides/private-index.md" },
             { "Make a badge" = "guides/badge.md" },
@@ -81,6 +82,7 @@ icon = "fontawesome/brands/python"
 link = "https://pypi.org/project/slimify/"
 
 [project.theme]
+custom_dir = ".config/theme"
 logo = "assets/logo.png"
 favicon = "assets/logo.png"
 icon.repo = "fontawesome/brands/github"

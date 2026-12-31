@@ -24,12 +24,14 @@ from typing import TypeVar
 
 from slimify import __version__
 from slimify._as_json import (
+    comparison_as_dict,
     diagnosis_as_dict,
     inspection_as_dict,
     slimming_as_dict,
 )
 from slimify._as_text import (
     MESSAGE_LENGTH,
+    comparison_as_text,
     count_files,
     dependencies_section,
     describe_item,
@@ -57,6 +59,7 @@ from slimify._terminal import (
 )
 from slimify.badge import badge_json, badge_markdown
 from slimify.comments import find_comments
+from slimify.comparison import compare_wheels
 from slimify.dependencies import (
     DependencyError,
     download_wheel,
@@ -82,7 +85,7 @@ from slimify.settings import (
     load_settings,
 )
 from slimify.slimming import SlimReport, slim_wheel
-from slimify.verification import Verification, verify_wheel
+from slimify.verification import Verification, VerificationError, verify_wheel
 
 Result = TypeVar("Result")
 
@@ -91,7 +94,7 @@ _LOG = logging.getLogger(__name__)
 ISSUES = "https://github.com/valentincalomme/slimify/issues"
 
 # Something outside slimify went wrong, so the message alone may not explain it.
-NEEDS_LOG = (BuildError, DependencyError, DiagnosisError)
+NEEDS_LOG = (BuildError, DependencyError, DiagnosisError, VerificationError)
 
 
 def main(argv: Iterable[str] | None = None) -> int:
@@ -120,6 +123,7 @@ def _run(options: argparse.Namespace) -> int:
         BuildError,
         DiagnosisError,
         DependencyError,
+        VerificationError,
     ) as error:
         return _fail(str(error), error, needs_log=isinstance(error, NEEDS_LOG))
     except OSError as error:
@@ -237,14 +241,15 @@ def _find_wheels(
 
 
 def _slim(options: argparse.Namespace, settings: Settings) -> int:
+    if options.test_command is not None and not options.verify:
+        msg = "--command only makes sense with --verify"
+        raise SettingsError(msg)
+
     def slim(wheel: str) -> tuple[SlimReport, Verification | None]:
-        directory = None if options.dry_run else Path(wheel).parent
-        if options.output is not None:
-            if Path(options.output).resolve() == Path(wheel).parent.resolve():
-                msg = "the output would replace it, use --in-place if you want that"
-                raise SettingsError(msg)
-            directory = Path(options.output)
-        verification = _try_out(wheel, settings) if options.verify else None
+        directory = _find_destination(wheel, options)
+        verification = None
+        if options.verify:
+            verification = _try_out(wheel, settings, options.test_command)
         if verification is not None and not verification.passed:
             directory = None
         return slim_wheel(wheel, directory, settings), verification
@@ -263,15 +268,25 @@ def _slim(options: argparse.Namespace, settings: Settings) -> int:
     return code
 
 
+def _find_destination(wheel: str, options: argparse.Namespace) -> Path | None:
+    """Return the directory for the smaller wheel, or None for a dry run."""
+    if options.output is None:
+        return None if options.dry_run else Path(wheel).parent
+    if Path(options.output).resolve() == Path(wheel).parent.resolve():
+        msg = "the output would replace it, use --in-place if you want that"
+        raise SettingsError(msg)
+    return Path(options.output)
+
+
 def _explain_failure(wheel: Path, verification: Verification) -> int:
     """Return the exit code, and say what is wrong if the report doesn't."""
-    if verification.compared:
+    if verification.conclusive:
         return 1
     msg = f"{wheel}: nothing could be compared, so it was not written"
     return _fail(msg, needs_log=True)
 
 
-def _try_out(wheel: str, settings: Settings) -> Verification:
+def _try_out(wheel: str, settings: Settings, command: str | None) -> Verification:
     """Compare a wheel with a smaller copy that only exists for a moment."""
     with TemporaryDirectory(prefix="slimify-", ignore_cleanup_errors=True) as directory:
         dependencies = Path(directory, "dependencies")
@@ -280,7 +295,7 @@ def _try_out(wheel: str, settings: Settings) -> Verification:
         # afterwards is what was compared here.
         smaller = Path(directory, "slimmed")
         slim_wheel(wheel, smaller, settings)
-        return verify_wheel(wheel, smaller / Path(wheel).name, dependencies)
+        return verify_wheel(wheel, smaller / Path(wheel).name, dependencies, command)
 
 
 def _check(options: argparse.Namespace, settings: Settings) -> int:
@@ -369,19 +384,44 @@ def _check_comments(
 
 def _verify(options: argparse.Namespace, _: Settings) -> int:
     with _show_progress():
-        result = verify_wheel(options.before, options.after)
+        result = verify_wheel(
+            options.before, options.after, command=options.test_command
+        )
     show(verification_as_text(result), sys.stdout)
-    if not result.compared:
+    if not result.conclusive:
         msg = "nothing could be compared, are the dependencies installed?"
         return _fail(msg, needs_log=True)
     return 0 if result.passed else 1
 
 
-def _diagnose(options: argparse.Namespace, settings: Settings) -> int:
-    wheel, *others = _expand(options.wheel)
-    if others:
-        msg = f"{options.wheel} matches {len(others) + 1} files, choose one wheel"
+def _compare(options: argparse.Namespace, settings: Settings) -> int:
+    given = [_expand_one(pattern) for pattern in options.wheels]
+    if len(given) != 2 - options.build - (options.package is not None):
+        msg = (
+            "give an old and a new wheel. --package can download the old one, and "
+            "--build can build the new one"
+        )
         raise SettingsError(msg)
+    with TemporaryDirectory(prefix="slimify-") as directory, _show_progress():
+        if options.package is not None:
+            old = Path(directory, "old")
+            index_url = settings.index_url
+            given.insert(
+                0, str(download_wheel(options.package, old, index_url=index_url))
+            )
+        if options.build:
+            given.append(str(build_wheel(Path.cwd(), Path(directory, "new"))))
+        before, after = given
+        comparison = compare_wheels(before, after, settings)
+    if options.json:
+        print(json.dumps(comparison_as_dict(comparison), indent=2))
+    else:
+        show(comparison_as_text(comparison, show_all=options.all), sys.stdout)
+    return 0
+
+
+def _diagnose(options: argparse.Namespace, settings: Settings) -> int:
+    wheel = _expand_one(options.wheel)
     if options.output is not None:
         directory = Path(wheel).parent
         if Path(options.output).resolve() == directory.resolve():
@@ -437,6 +477,15 @@ def _expand(pattern: str) -> list[str]:
     return glob.glob(pattern) or [pattern]
 
 
+def _expand_one(pattern: str) -> str:
+    """Return the only file that matches, for a command where each wheel has a role."""
+    wheel, *others = _expand(pattern)
+    if others:
+        msg = f"{pattern} matches {len(others) + 1} files, choose one wheel"
+        raise SettingsError(msg)
+    return wheel
+
+
 def _for_each_wheel(
     wheels: Iterable[str], action: Callable[[str], Result]
 ) -> tuple[list[Result], int]:
@@ -451,6 +500,7 @@ def _for_each_wheel(
             InvalidWheelError,
             SettingsError,
             DependencyError,
+            VerificationError,
             OSError,
         ) as error:
             reason = error.strerror if isinstance(error, OSError) else None
@@ -509,6 +559,7 @@ COMMANDS: Mapping[str, Callable[[argparse.Namespace, Settings], int]] = {
     "inspect": _inspect,
     "slim": _slim,
     "check": _check,
+    "compare": _compare,
     "verify": _verify,
     "diagnose": _diagnose,
     "badge": _badge,

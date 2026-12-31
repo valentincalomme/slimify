@@ -48,7 +48,7 @@ The total can change without a change of yours, because it uses the newest versi
 
 ## Raise a limit
 
-When a wheel has to grow, raise the limit in the same change. That way it is a decision that someone can review.
+When a wheel has to grow, raise the limit in the same change. That way it is a decision that someone can review. [`slimify compare`](growth.md) shows what made it grow.
 
 The exit code is 0 when all is well, 1 when a wheel fails, and 2 when something else is wrong, such as a file that can't be read.
 
@@ -65,7 +65,7 @@ It counts dependencies for one version of Python, which you can choose, on the s
 
 ## Before you push
 
-There is a hook for [prek](https://prek.j178.dev) and [pre-commit](https://pre-commit.com). It builds the wheel and checks it before each push, because building takes too long for every commit.
+There is a hook for [prek](https://prek.j178.dev) and [pre-commit](https://pre-commit.com). It builds the wheel and checks it before each push, because building takes too long for every commit. Like a release, it [builds the source distribution first](backends.md#flit-and-other-settings-for-the-sdist), and the wheel from that.
 
 ```yaml
 repos:

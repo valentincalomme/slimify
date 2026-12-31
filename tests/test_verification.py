@@ -3,6 +3,7 @@
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
@@ -12,6 +13,7 @@ from slimify import verification
 from slimify.verification import (
     Difference,
     Outcome,
+    VerificationError,
     compare_outcomes,
     environment_for,
     verify_wheel,
@@ -20,6 +22,9 @@ from tests.demo import build_wheel
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+
+PYTHON = subprocess.list2cmdline([sys.executable]) + " -P"
 
 
 class TestComparingWheels:
@@ -86,6 +91,71 @@ class TestComparingWheels:
         result = verify_wheel(wheel, wheel)
         assert result.not_importable == ("greetings.a",)
         assert result.differences == (), "slimming didn't break it"
+
+
+class TestCommand:
+    """A command, such as the tests of a package, finds what an import doesn't."""
+
+    COMMAND = f'{PYTHON} -c "import greetings.a as a; print(a.f())"'
+    GOOD = "def f():\n    return 1"
+    # It can be imported, and fails when it is called.
+    BAD = "def f():\n    return 1 / 0"
+
+    def test_finds_a_function_that_fails_when_it_is_called(
+        self, tmp_path: Path, subtests: pytest.Subtests
+    ) -> None:
+        """Every module can still be imported, so only the command notices."""
+        good = build_wheel(tmp_path / "old", {"greetings/a.py": self.GOOD})
+        bad = build_wheel(tmp_path / "new", {"greetings/a.py": self.BAD})
+        with subtests.test("the imports are the same"):
+            assert verify_wheel(good, bad).passed
+        with subtests.test("the command fails"):
+            result = verify_wheel(good, bad, command=self.COMMAND)
+            assert result.command_problem == "ZeroDivisionError: division by zero"
+            assert result.differences == ()
+            assert not result.passed, "the problem of the command doesn't count"
+        with subtests.test("the command succeeds"):
+            result = verify_wheel(good, good, command=self.COMMAND)
+            assert result.command_problem is None
+            assert result.passed
+
+    def test_counts_if_nothing_can_be_imported_here(self, tmp_path: Path) -> None:
+        """It can run a Python that has the dependencies, unlike the one of slimify."""
+        needed = tmp_path / "needed"
+        needed.mkdir()
+        (needed / "elsewhere.py").touch()
+        code = f"import elsewhere\n{self.GOOD}"
+        files = {"greetings/__init__.py": "", "greetings/a.py": code}
+        wheel = build_wheel(tmp_path, files)
+        lines = f"import sys; sys.path.append({needed.as_posix()!r})"
+        command = f'{PYTHON} -c "{lines}; import greetings.a"'
+        result = verify_wheel(wheel, wheel, command=command)
+        assert "greetings.a" in result.not_importable
+        assert result.passed
+
+    def test_finds_the_dependencies(self, tmp_path: Path) -> None:
+        """They are in a directory of their own when `slim --verify` installed them."""
+        needed = tmp_path / "needed"
+        needed.mkdir()
+        (needed / "elsewhere.py").touch()
+        code = f"import elsewhere\n{self.GOOD}"
+        wheel = build_wheel(tmp_path, {"greetings/a.py": code})
+        assert verify_wheel(wheel, wheel, needed, self.COMMAND).passed
+
+    @pytest.mark.parametrize(
+        ("code", "message"),
+        [
+            pytest.param("1 / 0", "already fails with the original", id="always fails"),
+            pytest.param("pass", "doesn't use the wheel", id="never fails"),
+        ],
+    )
+    def test_is_refused_if_it_can_not_tell_the_difference(
+        self, tmp_path: Path, code: str, message: str
+    ) -> None:
+        """Tests that find the source first would pass, whatever is in the wheel."""
+        wheel = build_wheel(tmp_path)
+        with pytest.raises(VerificationError, match=message):
+            verify_wheel(wheel, wheel, command=f'{PYTHON} -c "{code}"')
 
 
 class TestRunningModules:

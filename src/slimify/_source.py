@@ -9,7 +9,6 @@ changes that, for those who ask.
 # https://valentincalomme.github.io/slimify/contributing/decisions/#cut-characters-and-compare-the-program
 
 import ast
-import re
 import warnings
 from collections.abc import (
     Collection,
@@ -18,13 +17,12 @@ from collections.abc import (
     Iterator,
     Mapping,
     MutableSequence,
-    Sequence,
 )
 from dataclasses import replace
-from fnmatch import fnmatchcase
 from pathlib import PurePosixPath
 
 from slimify._code import remove_code
+from slimify._comments import choose_comments
 from slimify._layout import compact
 from slimify._module import (
     CannotSlimError,
@@ -32,28 +30,13 @@ from slimify._module import (
     find_directives,
     is_same_tree,
     is_string,
-    licence_lines,
     read_module,
 )
 from slimify._references import Documented, parse
 from slimify._target import ANYWHERE, Target
 from slimify._trim import trim_docstring
-from slimify.settings import Comments, Docstrings, Settings
+from slimify.settings import Docstrings, Settings
 
-CODING = re.compile(r"^[ \t\f]*#.*?coding[:=]")
-LAST_CODING_LINE = 2  # Python ignores an encoding below it
-TODO = re.compile(r"#[\s:!-]*(todo|fixme|xxx|hack)\b", re.IGNORECASE)
-# A line that belongs to the TODO above it is indented further.
-CONTINUATION = re.compile(r"#(\s{2,}|\t)\S")
-TOOL = re.compile(
-    r"#+[:!]?\s*("
-    r"type:\s*ignore\b|noqa\b|nosec\b|nosemgrep\b|noinspection\b|pragma:|"
-    r"(ruff|flake8|isort|yapf|fmt|black|pylint|pyright|pyre|mypy|ty|bandit|"
-    r"coverage|cspell|codespell|autopep8|pyrefly|vulture|pytype)\s*:|"
-    r"(pyre-(ignore|fixme|strict|unsafe)|cspell|spellchecker|codespell)\b|"
-    r"(fmt|yapf):\s*(on|off|skip)\b)",
-    re.IGNORECASE,
-)
 # Click and Typer show the docstrings of these functions as help.
 COMMAND_DECORATORS = frozenset({"callback", "command", "group"})
 
@@ -67,15 +50,21 @@ def slim_source(
 ) -> bytes:
     """Return the source without the comments, docstrings and code that have to go.
 
-    `path` is where the module is installed, which tells what kind of module it is.
-    Docstrings that start on a line in `needed` stay. `target` is where the wheel can be
-    installed, which tells what code can never run.
+    `path` is where the module is installed, which tells what kind of module it is. From
+    a type stub, only comments go. Docstrings that start on a line in `needed` stay.
+    `target` is where the wheel can be installed, which tells what code can never run.
 
     Raises `CannotSlimError` if the result would not be the program it should be.
 
     >>> slim_source(b"x = 1  # one", Settings(comments=("all",)))
     b'x = 1'
     """
+    if _is_stub(path):
+        # Everything else in it is there for editors and type checkers.
+        settings = replace(settings, docstrings=(), code=())
+        if not settings.comments:
+            return source
+
     module = read_module(source)
     lines, found = module.lines, module.comments
     directives = find_directives(lines, found)
@@ -89,7 +78,13 @@ def slim_source(
         if shorter != source:
             source, module = shorter, read_module(shorter)
             lines, found = module.lines, module.comments
-        _remove_comments(lines, found, settings.comments, kept=set(directives))
+        _remove_comments(
+            lines,
+            found,
+            settings.comments,
+            kept=directives,
+            is_stub=_is_stub(path),
+        )
         if settings.docstrings:
             chosen = _choose_docstrings(module.tree, settings, path, directives)
             _edit_docstrings(lines, [c for c in chosen if c[1].lineno not in needed])
@@ -106,11 +101,14 @@ def slim_source(
         raise CannotSlimError(msg) from error
 
 
-def find_comments(source: bytes, kinds: Collection[str]) -> dict[int, str]:
+def find_comments(
+    source: bytes, kinds: Collection[str], path: PurePosixPath = PurePosixPath()
+) -> dict[int, str]:
     r"""Return the line and the text of each comment of these kinds.
 
-    What someone chose to keep with a comment for slimify is left out. A licence notice
-    is not in `all`, but a TODO next to it is, because slimming leaves that one behind.
+    These are the ones that slimming removes. So a licence notice is not in `all`, but a
+    TODO next to it is. What someone chose to keep with a comment for slimify is left
+    out too.
 
     Raises `CannotSlimError` if the source can't be read, since nobody knows then.
 
@@ -123,17 +121,10 @@ def find_comments(source: bytes, kinds: Collection[str]) -> dict[int, str]:
     if not {"skip-file", "keep-comments"}.isdisjoint(directives.values()):
         return {}
 
-    chosen: dict[int, int] = {}
-    if Comments.ALL in kinds:
-        licences = licence_lines(lines, found)
-        chosen = {n: column for n, column in found if n not in licences}
-        kinds = {*kinds, Comments.TODOS}
-    for number, column in _choose_comments(lines, found, kinds):
-        chosen.setdefault(number, column)
     return {
-        number: lines[number - 1][column:].strip()
-        for number, column in sorted(chosen.items())
-        if number not in directives and not _is_for_python(number, lines[number - 1])
+        cut.line: lines[cut.line - 1][cut.column :].strip()
+        for cut in choose_comments(lines, found, kinds, is_stub=_is_stub(path))
+        if cut.line not in directives
     }
 
 
@@ -228,52 +219,22 @@ def _remove_comments(
     lines: MutableSequence[str],
     found: Collection[tuple[int, int]],
     comments: Collection[str],
-    kept: Iterable[int],
+    kept: Container[int],
+    *,
+    is_stub: bool,
 ) -> None:
-    kept_lines = licence_lines(lines, found).union(kept)
-    if Comments.ALL not in comments:
-        found = _choose_comments(lines, found, comments)
-    for number, column in found:
-        line = lines[number - 1]
-        if number in kept_lines or _is_for_python(number, line):
+    # A list, because what is a notice depends on the lines before they change.
+    for cut in list(choose_comments(lines, found, comments, is_stub=is_stub)):
+        if cut.line in kept:
             continue
+        line = lines[cut.line - 1]
         ending = "\r" if line.endswith("\r") else ""
-        lines[number - 1] = line[:column].rstrip() + ending
+        new = line[: cut.column] + cut.replacement
+        lines[cut.line - 1] = new.rstrip() + ending
 
 
-def _is_for_python(number: int, line: str) -> bool:
-    """Tell whether this is the `#!` line or the encoding, which have a meaning."""
-    return (number == 1 and line.startswith("#!")) or (
-        number <= LAST_CODING_LINE and CODING.match(line) is not None
-    )
-
-
-def _choose_comments(
-    lines: Sequence[str], found: Iterable[tuple[int, int]], comments: Collection[str]
-) -> list[tuple[int, int]]:
-    """Return the line and column from which each of these comments has to go."""
-    patterns = [pattern for pattern in comments if pattern.startswith("#")]
-    chosen: list[tuple[int, int]] = []
-    todo = None
-    for number, column in found:
-        text = lines[number - 1][column:].rstrip()
-        # Only a comment on its own line can go on with the TODO above it.
-        alone = not lines[number - 1][:column].strip()
-        continues = todo == number - 1 and alone and CONTINUATION.match(text)
-        is_todo = bool(TODO.match(text) or continues)
-        if is_todo:
-            todo = number
-        if (is_todo and Comments.TODOS in comments) or any(
-            fnmatchcase(text, pattern) for pattern in patterns
-        ):
-            chosen.append((number, column))
-        elif Comments.DIRECTIVES in comments and (tool := TOOL.search(text)):
-            # An explanation in front of the directive is for people, so it stays,
-            # unless the user asked to remove what is then left.
-            left = text[: tool.start()].rstrip()
-            whole = any(fnmatchcase(left, pattern) for pattern in patterns)
-            chosen.append((number, column if whole else column + tool.start()))
-    return chosen
+def _is_stub(path: PurePosixPath) -> bool:
+    return path.suffix == ".pyi"
 
 
 def _choose_docstrings(

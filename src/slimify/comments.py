@@ -12,9 +12,6 @@ from slimify.settings import Settings
 
 __all__ = ["Comment", "CommentReport", "find_comments"]
 
-# Slimming leaves type stubs alone, but whoever downloads the wheel can read them too.
-SUFFIXES = frozenset({".py", ".pyi"})
-
 
 @dataclass(frozen=True)
 class Comment:
@@ -32,7 +29,7 @@ class CommentReport:
     wheel: Path
     comments: tuple[Comment, ...]
     unreadable: tuple[str, ...]
-    """Modules that this Python version can't read, so they may hold comments too."""
+    """Files that this Python version can't read, so they may hold comments too."""
 
 
 def find_comments(
@@ -51,15 +48,16 @@ def find_comments(
     unreadable: list[str] = []
     with open_wheel(wheel, settings) as contents:
         skipped = {file.path for file in contents.report().flagged} | contents.kept
+        readable = {*contents.python_files, *contents.stubs}
         for name, path in track(contents.installed.items(), "Looking for comments"):
-            if name in skipped or path.suffix not in SUFFIXES:
+            if name in skipped or name not in readable:
                 continue
             kinds = settings.for_file(path).forbid_comments
             if not kinds:
                 continue
             source = contents.archive.read(name)
             try:
-                found = find_in_source(source, kinds)
+                found = find_in_source(source, kinds, path)
             except CannotSlimError:
                 unreadable.append(name)
                 continue
