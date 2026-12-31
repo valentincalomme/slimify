@@ -83,6 +83,20 @@ Written to slimmed/greetings-1.0-py3-none-any.whl
 
 Add `--dry-run` instead of `-o slimmed` to see the same report without writing anything.
 
+## In GitHub Actions
+
+Add one step after the one that builds your wheels. It replaces them with smaller ones, and fails if those don't work, or are larger than the limit that you set:
+
+```yaml
+- run: uv build
+- uses: valentincalomme/slimify@v0.1.0rc2
+  with:
+    output: dist
+    verify: true
+```
+
+[Use the GitHub Action](https://valentincalomme.github.io/slimify/guides/action/) explains every input, and how to only check wheels without changing them.
+
 ## Features
 
 - `slimify inspect` shows what a wheel is made of, and lists unnecessary files.
