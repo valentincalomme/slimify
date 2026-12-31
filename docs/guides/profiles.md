@@ -75,7 +75,7 @@ This is how much smaller slimify's own wheel gets with each choice:
 | `--docstrings private:all` | {{ measure_itself(docstrings="private:all") }} |
 | `--comments all --docstrings all` | {{ measure_itself(comments="all", docstrings="all") }} |
 
-The wheel on PyPI is made with the settings below. Most people use slimify as a command, so little of its docstrings stays: the first line of the public ones, for those who use it from Python.
+The wheel on PyPI is made with the settings below. Most people use slimify as a command, so little of its docstrings stays: the first line of the public ones, for those who use it from Python. Of the code itself, everything goes that nobody misses.
 
 ```toml title="pyproject.toml"
 --8<-- "pyproject.toml:slimify"

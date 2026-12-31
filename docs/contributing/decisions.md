@@ -165,7 +165,9 @@ The price is that these parts can't be read on GitHub, and that a change in slim
 
 ### Slimify slims its own wheel
 
-*Decided.* The wheel on PyPI has no comments and no private docstrings, and only the first line of the public ones. Most people use slimify as a command. Using it from Python is for advanced users, who can [look things up](../reference/python.md). The price is that editors show less, and that people who read the installed code have to look in the repository for the reasons behind it.
+*Decided.* The wheel on PyPI has no comments and no private docstrings, and only the first line of the public ones. The code loses what it can do without, such as spaces and empty lines. Most people use slimify as a command. Using it from Python is for advanced users, who can [look things up](../reference/python.md). The price is that editors show less, and that people who read the installed code have to look in the repository for the reasons behind it. The line numbers in an error also differ from those in the repository, but Python still shows the line itself.
+
+A *working choice* that hints of functions stay, because type checkers read them in projects that use slimify, and that debug logs stay, because `--verbose` shows them.
 
 ### The code is the source of the reference
 

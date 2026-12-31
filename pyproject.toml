@@ -81,4 +81,15 @@ source-include = ["CHANGELOG.md", "tests/**"]
 [tool.slimify]
 comments = "all"
 docstrings = ["details", "private:all"]
+# Not `debug-logs`, which `--verbose` shows, and not `function-hints`, because type checkers
+# read those in projects that use slimify from Python.
+code = [
+    "asserts",
+    "other-versions",
+    "other-systems",
+    "type-checking",
+    "local-hints",
+    "spaces",
+    "lines",
+]
 # --8<-- [end:slimify]
