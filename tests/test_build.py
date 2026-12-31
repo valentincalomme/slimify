@@ -49,8 +49,7 @@ class TestChoosingATool:
         monkeypatch.setattr(shutil, "which", {"uv": "/bin/uv"}.get)
         assert build_wheel(ROOT, tmp_path).name == WHEEL_NAME
         python = [sys.executable, "-m", "build"]
-        options = ["--wheel", "--outdir", str(tmp_path)]
-        assert commands == [[*python, *options, str(ROOT)]]
+        assert commands == [[*python, "--outdir", str(tmp_path), str(ROOT)]]
 
     def test_uses_uv_otherwise(
         self, tmp_path: Path, commands: list[list[str]], monkeypatch: pytest.MonkeyPatch
@@ -60,7 +59,7 @@ class TestChoosingATool:
         monkeypatch.setattr(importlib.util, "find_spec", {"build": spec}.get)
         monkeypatch.setattr(shutil, "which", {"uv": "/bin/uv"}.get)
         build_wheel(ROOT, tmp_path)
-        options = ["--wheel", "--out-dir", str(tmp_path)]
+        options = ["--out-dir", str(tmp_path)]
         assert commands == [["/bin/uv", "build", *options, str(ROOT)]]
 
     @pytest.mark.usefixtures("commands")

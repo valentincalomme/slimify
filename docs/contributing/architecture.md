@@ -33,7 +33,7 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `_as_text` | Turns reports into text and Markdown |
 | `_as_json` | Turns reports into JSON, with every field they have |
 | `_config` | Shows the settings in use as a settings file, for `slimify config` |
-| `_build` | Builds the wheel of a project, for `--build` |
+| `_build` | Builds the wheel of a project like a release does, for `--build` |
 
 `__main__` makes `python -m slimify` work, and `__init__` only holds the version.
 

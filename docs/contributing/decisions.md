@@ -33,6 +33,10 @@ It is a *working choice* that the defaults stay the same, and that the documenta
 
 It is also a *working choice* that slimify doesn't search for passwords and keys. Other tools do that well, and [the guide](../guides/privacy.md#search-for-passwords-and-keys) shows how to use one on a wheel.
 
+### `--build` builds like a release
+
+*Working choice.* `--build` and the hook make the source distribution first, and the wheel from that, because `uv build` and `python -m build` do so too. A wheel straight from the project can have other files, and then the check is about a wheel that nobody gets. The price is time. In December 2026, the hook took about 6 seconds instead of 3 to build a small package. Compiled packages can lose more, because each build starts from a fresh copy and can't use what an earlier one compiled.
+
 ### Forbidding comments is a setting of its own
 
 *Decided* that `slimify check` can refuse a wheel that still holds comments. It is a *working choice* that `forbid-comments` does this, and not `comments`. The hook checks a wheel before it is slimmed, so with one setting it would fail for everyone who lets slimify remove comments later.
