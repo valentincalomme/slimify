@@ -117,11 +117,14 @@ FILES = {
 
 
 def build_wheel(
-    directory: Path, extra: Mapping[str, str | bytes] | None = None
+    directory: Path,
+    extra: Mapping[str, str | bytes] | None = None,
+    version: str = "1.0",
 ) -> Path:
     """Build the wheel, with a complete RECORD, and with extra files if given."""
     directory.mkdir(parents=True, exist_ok=True)
-    wheel = directory / WHEEL_NAME
+    wheel = directory / WHEEL_NAME.replace("1.0", version)
+    info = f"greetings-{version}.dist-info"
     record = io.StringIO()
     writer = csv.writer(record, lineterminator="\n")
     with zipfile.ZipFile(wheel, "w") as archive:
@@ -132,12 +135,13 @@ def build_wheel(
             info.external_attr = 0o100644 << 16
             archive.writestr(info, data)
 
-        for path, content in {**FILES, **(extra or {})}.items():
+        for name, content in {**FILES, **(extra or {})}.items():
+            path = name.replace("greetings-1.0.dist-info", info)
             data = content.encode() if isinstance(content, str) else content
             add(path, data)
             writer.writerow([path, f"sha256={digest(data)}", len(data)])
-        writer.writerow([RECORD, "", ""])
-        add(RECORD, record.getvalue().encode())
+        writer.writerow([f"{info}/RECORD", "", ""])
+        add(f"{info}/RECORD", record.getvalue().encode())
     return wheel
 
 

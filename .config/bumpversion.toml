@@ -16,6 +16,11 @@ filename = "../src/slimify/__init__.py"
 
 # The version in the examples for the action and the hook
 [[tool.bumpversion.files]]
+filename = "../README.md"
+search = "v{current_version}"
+replace = "v{new_version}"
+
+[[tool.bumpversion.files]]
 filename = "../docs/guides/action.md"
 search = "v{current_version}"
 replace = "v{new_version}"

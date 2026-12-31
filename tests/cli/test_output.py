@@ -15,6 +15,7 @@ import pytest
 from slimify import cli
 from slimify._terminal import COLOR, green, plain, red, yellow
 from slimify.cli import main
+from slimify.comparison import Comparison, FileChange, PartChange
 from slimify.dependencies import Dependencies, DirectDependency, Package
 from slimify.diagnosis import Diagnosis, Need, Problem
 from slimify.inspection import Category, FlaggedFile, Report
@@ -85,6 +86,14 @@ DIAGNOSIS = Diagnosis(
     report=SLIMMED,
     size_without_needs=2900,
     not_importable=("demo.broken",),
+)
+COMPARISON = Comparison(
+    before=WHEEL,
+    after=SLIMMED_WHEEL,
+    size=4000,
+    new_size=5000,
+    parts=(PartChange(Kind.CODE, 3000, 4100), PartChange(Kind.DATA, 500, 400)),
+    files=(FileChange("demo/a.py", None, 1100), FileChange("demo/b.txt", 100, None)),
 )
 
 Replace = Callable[..., None]
@@ -402,6 +411,7 @@ class TestColors:
         "measure_dependencies": DEPENDENCIES,
         "slim_wheel": SLIMMED,
         "diagnose_wheel": DIAGNOSIS,
+        "compare_wheels": COMPARISON,
         "verify_wheel": Verification(("demo",), ("x",), (Difference("demo", "no"),)),
     }
 
@@ -413,6 +423,7 @@ class TestColors:
             ),
             pytest.param("slim w --dry-run", green("25.0% smaller"), id="slim"),
             pytest.param("check w", "\x1b[31m3 files to remove", id="check"),
+            pytest.param("compare a b", yellow("1.0 kB (25.0%) larger"), id="compare"),
             pytest.param("verify a b", red("1 changed"), id="verify"),
             pytest.param("diagnose w", yellow("Problem:"), id="diagnose"),
         ],
