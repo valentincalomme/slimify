@@ -6,6 +6,10 @@ This part of the documentation is for people who want to change slimify, and for
 
 <div class="grid cards" markdown>
 
+- :lucide-circle-dot:{ .lg .middle } **[Raise an issue](issues.md)**
+
+    Report a problem, suggest something or ask a question. No code needed.
+
 - :lucide-sprout:{ .lg .middle } **[Make your first change](first-change.md)**
 
     One small change, from cloning to a pull request.
@@ -42,10 +46,10 @@ This part of the documentation is for people who want to change slimify, and for
 
 ## Ways to help
 
-- **Report a wheel that slimify gets wrong.** A file that it should have kept is the most useful report there is. Name the package and its version, so that others can try it.
-- **Improve a page** that left you with a question.
+- **[Report a wheel](issues.md) that slimify gets wrong.** A file that it should have kept is the most useful report there is. Name the package and its version, so that others can try it.
+- **Improve a page** that left you with a question, or [say what is unclear](issues.md).
 - **Fix a bug**, starting with a test that fails because of it.
-- **Build something new.** Open an [issue](https://github.com/valentincalomme/slimify/issues) first if it adds an option or changes a default, so that you don't build something that doesn't fit.
+- **Build something new.** [Raise an issue](issues.md) first if it adds an option or changes a default, so that you don't build something that doesn't fit.
 
 ## What matters most here
 

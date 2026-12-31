@@ -11,9 +11,11 @@ import sys
 import textwrap
 from collections.abc import (
     Callable,
+    Container,
     Generator,
     Iterable,
     Mapping,
+    Sequence,
 )
 from contextlib import contextmanager
 from pathlib import Path
@@ -57,6 +59,7 @@ from slimify.diagnosis import (
 )
 from slimify.inspection import (
     InvalidWheelError,
+    Report,
     inspect_wheel,
 )
 from slimify.makeup import measure_wheel
@@ -174,6 +177,8 @@ def _inspect(options: argparse.Namespace, settings: Settings) -> int:
             inspection_as_text(*report, show_all=options.all) for report in reports
         ]
         print("\n\n".join(texts))
+    if not code:
+        _warn_unmatched([report for report, *_ in reports], settings)
     return code
 
 
@@ -224,6 +229,8 @@ def _slim(options: argparse.Namespace, settings: Settings) -> int:
     elif reports:
         texts = [slimming_as_text(report, show_all=options.all) for report in reports]
         print("\n\n".join(texts))
+    if not code:
+        _warn_unmatched(reports, settings)
     return code
 
 
@@ -235,15 +242,19 @@ def _check(options: argparse.Namespace, settings: Settings) -> int:
             wheels,
             lambda wheel: _check_wheel(wheel, settings, extras, show_all=options.all),
         )
-    for text, passed in results:
+    for _, text, _ in results:
         print(text)
-        code = code or int(not passed)
-    return code
+    if not code:
+        # In a wheel that was slimmed, what had to be removed is gone.
+        reports = [report for report, *_ in results]
+        _warn_unmatched(reports, settings, leave_out={"remove"})
+    return code or int(not all(passed for *_, passed in results))
 
 
 def _check_wheel(
     wheel: str, settings: Settings, extras: Iterable[str], *, show_all: bool
-) -> tuple[str, bool]:
+) -> tuple[Report, str, bool]:
+    """Return what is in the wheel, what to print about it, and whether it passes."""
     report = inspect_wheel(wheel, settings)
     problems: list[str] = []
     details: list[str] = []
@@ -281,7 +292,7 @@ def _check_wheel(
         details += sections
     name = f"{printable(report.wheel.name)} ({size})"
     lines = [f"{name}: {'; '.join(problems) or 'ok'}", *details]
-    return "\n".join(lines), not problems
+    return report, "\n".join(lines), not problems
 
 
 def _check_comments(
@@ -405,6 +416,28 @@ def _for_each_wheel(
             message = f"{wheel}: {reason or error}"
             code = _fail(message, error, needs_log=needs_log)
     return results, code
+
+
+def _warn_unmatched(
+    reports: Sequence[Report | SlimReport],
+    settings: Settings,
+    leave_out: Container[str] = (),
+) -> None:
+    """Name the patterns that match nothing in any of the wheels.
+
+    One that only matches in some of them is fine, such as a file for Windows. So don't
+    call this if a wheel can't be read, because nobody knows what is in that one.
+    """
+    # The same settings apply to all wheels, so every report has the same order.
+    for found in reports[0].unmatched:
+        if found.setting in leave_out:
+            continue
+        if all(found in report.unmatched for report in reports):
+            message = (
+                f"{found.setting}: {found.pattern!r} matches no file in the package "
+                f"(from {settings.origins[found.setting]})"
+            )
+            print(f"slimify: warning: {_safe_lines(message)}", file=sys.stderr)
 
 
 def _fail(

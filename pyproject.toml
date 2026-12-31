@@ -44,6 +44,7 @@ docs = [
 lint = [
     "actionlint-py >= 1.7.12.25", # Checks the workflows of GitHub
     "ast-grep-cli >= 0.51.4", # Checks what Ruff has no rule for, see .config/ast-grep.yml
+    "check-jsonschema >= 0.40.0", # GitHub silently leaves out a form with a mistake in it
     "commitizen >= 4.21.3",
     "deptry >= 0.25.1", # Finds imports in the package that users don't have, such as tests
     "ruff >= 0.17.0",

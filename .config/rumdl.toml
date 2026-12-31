@@ -20,7 +20,8 @@ exclude = [
 "changes/*.md" = ["first-line-heading"]
 # It only includes the real one
 "docs/changelog.md" = ["first-line-heading"]
-# A comment for the template comes first
+# In these, a comment for the template comes first
+"docs/contributing/issues.md" = ["first-line-heading"]
 "docs/reference/configuration.md" = ["first-line-heading"]
 
 [single-title]

@@ -67,6 +67,10 @@ The price is that slimify reads the conditions in requirements, such as `python_
 
 Overrides only work in a file. An option for them would need a small language of its own, for something that belongs in the repository anyway. They stay in force next to `--comments` and `--docstrings`, because they often protect code that would break.
 
+### A pattern that matches nothing is a warning
+
+*Decided* that slimify says so, because a typing mistake in `keep` can remove a file that someone wanted to protect. A *working choice* that it is not an error. A file can be in the wheel for Windows only, and slimming a wheel for the second time leaves nothing for `remove` to match.
+
 ### Comments for slimify stay
 
 *Decided* that code can say itself what has to stay, and that these comments never go. Slimming twice then gives the same result as slimming once. The price is a few bytes, and that users of the package can see them.

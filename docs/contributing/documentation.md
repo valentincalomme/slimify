@@ -68,7 +68,7 @@ The texts are Markdown in the reference and plain text in the terminal. Put valu
 
 Both pages are templates for the layout, and `docs/commands.py` hands them the parser. Zensical fills them in with [macros](https://zensical.org/docs/compatibility/mkdocs/plugins/), which are only on for pages that ask for them. On GitHub you only see the templates. `just serve-docs` shows a change in `_options.py` after a restart.
 
-The table of commands in [Set up the project](setup.md#commands) comes from the comments in the `justfile` in the same way.
+The table of commands in [Set up the project](setup.md#commands) comes from the comments in the `justfile` in the same way, and the table in [Raise an issue](issues.md) from the forms in `.github/ISSUE_TEMPLATE`.
 
 ## Tests that guard the documentation
 
@@ -93,7 +93,7 @@ Each push to `main` publishes the documentation.
 
 ## Dead links
 
-`just links` builds the site and opens every link in it, in the README, in `CONTRIBUTING.md` and in the comments of the code, with [lychee](https://lychee.cli.rs). Links to a heading fail too when the heading is gone. Links in code blocks are left out, because they are often made up.
+`just links` builds the site and opens every link in it, in the README, in `CONTRIBUTING.md`, in `.github/SECURITY.md` and in the comments of the code, with [lychee](https://lychee.cli.rs). Links to a heading fail too when the heading is gone. Links in code blocks are left out, because they are often made up.
 
 The `links` workflow does the same each time the documentation is published, and every Monday, because other sites change without us. When it finds a dead link, GitHub sends an email. The documentation is published anyway, so a site that is down for a moment never holds back a fix.
 

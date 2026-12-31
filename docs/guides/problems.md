@@ -34,6 +34,8 @@ Read the log before you share it. Slimify hides user names and passwords in web 
 
 Run `slimify config` in the same directory, with the same options. It shows [every setting with the place that it comes from](../reference/configuration.md#see-which-settings-are-used). Often another place wins, such as an environment variable, or slimify reads another file than you expect.
 
+If slimify warns that a pattern "matches no file in the package", compare it with the paths that `slimify inspect --all` or `unzip -l` shows. Patterns are for the path once installed, so `src/greetings/core.py` in your repository is `greetings/core.py` here.
+
 Without any settings, everything is a default. This is slimify in an empty directory:
 
 {{ run_on_itself("slimify config") }}
@@ -45,13 +47,13 @@ Without any settings, everything is a default. This is slimify in an empty direc
 - Your code imports it, or something that is imported does.
 - Your code has a string with its name, such as `open("README.md")`.
 
-Run `slimify inspect --json` to see which files these are, under `in_use`. With `--verbose`, the log says why each of them stays. If you are sure that a file can go, name it with `--remove`. That wins over what slimify finds.
+Run `slimify inspect --json` to see which files these are, under `in_use`. With `--verbose`, the log says why each of them stays. If you are sure that a file can go, name it with `--remove`. That wins over what slimify finds. If nobody needs such a file in any package, [tell us](../contributing/issues.md), so that slimify can learn it.
 
 ## A file that has to stay is gone
 
 Name it with `--keep`, or with [`keep` in your settings](../reference/configuration.md). This happens when only other packages use the file, or when your code puts its name together while running.
 
-If slimify removed a file that a package clearly uses, that is a bug. Please [report it](#report-a-bug) with the name of the package.
+If slimify removed a file that a package clearly uses, that is a bug. Please [report it](../contributing/issues.md) with the name of the package. There is a form for wrong files.
 
 ## The package breaks after slimming
 
@@ -103,6 +105,8 @@ A wheel with a signature inside can't be changed without breaking that signature
 Then something happened that slimify didn't expect. It prints where that was, and exits with 2, so it never looks as if your wheel failed a check. Please [report it](#report-a-bug) with what it printed.
 
 ## Report a bug
+
+If the bug could help someone do harm, [report it privately](https://github.com/valentincalomme/slimify/security/policy) instead of in an issue.
 
 Look for your problem in the [issues](https://github.com/valentincalomme/slimify/issues) first. If it isn't there, open a new one. The form asks for:
 

@@ -93,6 +93,7 @@ These files are in another place:
 | YAML | [ryl](https://github.com/owenlamont/ryl) | ryl |
 | Workflows | [actionlint](https://github.com/rhysd/actionlint) with [ShellCheck](https://www.shellcheck.net), and [zizmor](https://docs.zizmor.sh) | ryl |
 | Actions | zizmor | ryl |
+| Forms for issues | [check-jsonschema](https://check-jsonschema.readthedocs.io), as a git hook | ryl |
 | `justfile` | just | just |
 | All files | The hooks that are part of prek, for things like stray spaces and private keys | |
 

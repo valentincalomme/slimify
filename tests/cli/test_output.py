@@ -35,7 +35,7 @@ FLAGGED = (
     FlaggedFile("demo/tests/b.py", Category.TESTS, 50, 100),
     FlaggedFile("docs/x.md", Category.DOCS, 30, 20),
 )
-REPORT = Report(WHEEL, 4000, FLAGGED, ("demo/docs.py",))
+REPORT = Report(WHEEL, 4000, FLAGGED, ("demo/docs.py",), ())
 MAKEUP = Makeup(
     wheel=WHEEL,
     size=4000,
@@ -64,8 +64,9 @@ SLIMMED = SlimReport(
     changed=(ChangedFile("demo/a.py", 800, 500), ChangedFile("demo/b.py", 90, 80)),
     skipped=(SkippedFile("demo/old.py", "it is old"),),
     reads_docstrings=("demo/help.py",),
+    unmatched=(),
 )
-DRY = SlimReport(WHEEL, None, 4000, 4000, (), (), (), ())
+DRY = SlimReport(WHEEL, None, 4000, 4000, (), (), (), (), ())
 IN_MODULE = Problem("Error: \n no", "demo.a", "demo/a.py", 7, "f(x)")
 NEEDS = (
     Need(Item("demo/x.csv"), Problem("lost y", "demo.a")),
@@ -172,6 +173,7 @@ class TestJson:
                 "savings": 520,
                 "savings_percent": 13.0,
                 "in_use": ["demo/docs.py"],
+                "unmatched": [],
                 "installed_size": 12_000,
             }
 
@@ -208,6 +210,7 @@ class TestJson:
                 ],
                 "skipped": [{"path": "demo/old.py", "reason": "it is old"}],
                 "reads_docstrings": ["demo/help.py"],
+                "unmatched": [],
             }
         ]
 

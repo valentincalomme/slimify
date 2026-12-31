@@ -54,6 +54,7 @@ def diagnosis_as_dict(diagnosis: Diagnosis) -> dict[str, object]:
     """Return what `slimify diagnose` found."""
     # `slimify slim` shows what was removed. Here it is about what has to stay.
     slimmed = {"removed", "changed", "skipped", "reads_docstrings", "savings"}
+    slimmed |= {"unmatched"}
     return {
         **_as_dict(diagnosis.report, leave_out=slimmed),
         **_as_dict(diagnosis, leave_out={"report"}),
