@@ -15,7 +15,12 @@ from pathlib import Path, PurePosixPath
 
 from slimify._references import References, defines_tests, find_references, parse
 from slimify._rules import Category, categorize, is_test_filename
-from slimify.settings import Settings, matches
+from slimify.settings import (
+    Settings,
+    UnmatchedPattern,
+    find_unmatched,
+    matches,
+)
 
 __all__ = ["Category", "FlaggedFile", "InvalidWheelError", "Report", "inspect_wheel"]
 
@@ -54,6 +59,8 @@ class Report:
     """Files that look unnecessary, largest savings first."""
     in_use: tuple[str, ...]
     """Files that look unnecessary by name, but that the package refers to."""
+    unmatched: tuple[UnmatchedPattern, ...]
+    """Patterns in the settings that match no file of the package."""
 
     @property
     def savings(self) -> int:
@@ -71,7 +78,8 @@ def inspect_wheel(
 ) -> Report:
     """Find the files in a wheel that look unnecessary. The wheel is not changed.
 
-    Only `keep` and `remove` from the settings are used.
+    Only `keep` and `remove` from the settings are used. The patterns of `overrides`
+    are only compared with the files, for `unmatched`.
 
     Raises `InvalidWheelError` if the file is not a wheel, and `OSError` if it
     can't be opened.
@@ -155,6 +163,7 @@ class WheelContents:
             for name, path in self.installed.items()
             if name not in self.kept and matches(path, settings.remove)
         }
+        self.unmatched = find_unmatched(settings, self.installed.values())
         self.candidates = dict(self._find_candidates())
 
     def report(self) -> Report:
@@ -175,6 +184,7 @@ class WheelContents:
             size=self.wheel.stat().st_size,
             flagged=tuple(sorted(flagged, key=lambda file: (-file.savings, file.path))),
             in_use=tuple(sorted(in_use)),
+            unmatched=self.unmatched,
         )
 
     def _find_candidates(self) -> Iterator[tuple[str, Category]]:
