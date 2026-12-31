@@ -114,6 +114,20 @@ To see the banner, run `MIKE_DOCS_VERSION=dev just docs` and open `site/index.ht
 
 To measure again, use `just study`. It looks up which packages have the most downloads, downloads their newest wheels, slims each of them in four ways, and writes the sizes to `docs/study.json`. Every table, total and name on the page is worked out from that file, so you don't have to change the text. Do read the page afterwards, to see if its conclusions still make sense.
 
+## What has to be documented
+
+Everything that someone can run into. These fail a test if you forget them:
+
+| What you add | Where it has to be |
+| --- | --- |
+| An option | In a guide. The reference gets it by itself |
+| An error, a warning, or a reason to leave a module alone | [Messages](../reference/messages.md), with what to do about it. Put the text in a variable called `msg`, because that is how the test finds it |
+| A list of names, such as files or decorators | [What slimify recognizes](../reference/recognized.md). A new name in a list shows up by itself |
+| A public module | [The Python reference](../reference/api.md). Its functions, classes and fields come from the docstrings, with [mkdocstrings](https://mkdocstrings.github.io) |
+| A public function | An example in `tests/usage/test_api.py` |
+
+No test can tell whether the text is good, or whether a special case in the code needs a line in a guide. Look for that when you review.
+
 ## Dead links
 
 `just links` builds the site and opens every link in it, in the README, in `CONTRIBUTING.md`, in `.github/SECURITY.md` and in the comments of the code, with [lychee](https://lychee.cli.rs). Links to a heading fail too when the heading is gone. Links in code blocks are left out, because they are often made up.

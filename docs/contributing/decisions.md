@@ -210,13 +210,19 @@ A *working choice* that hints of functions stay, because type checkers read them
 
 The price is that these texts also have to work in a terminal, so they have no links. Explanations belong in the guides.
 
+### The documentation covers whatever the code can do
+
+*Decided.* Someone who runs into a message or a special case has to find it in the documentation. A *working choice* how: tables of names and the Python reference are made from the code, and tests compare the rest, such as [messages](../reference/messages.md), with the code. See [What has to be documented](documentation.md#what-has-to-be-documented).
+
+mkdocstrings makes the Python reference, because Zensical supports it and we don't have to maintain it. The price is about ten more packages for those who build the documentation.
+
 ### Diagrams are written in D2
 
 *Decided*, because D2 looks better than Mermaid. A *working choice* that the drawings are made when the site is built, so the repository holds no pictures. Visitors no longer download Mermaid from another site either. The price is that GitHub, which can draw Mermaid, only shows the code of a diagram, and that building the documentation needs a program that doesn't come from PyPI.
 
 ### Full coverage, with property tests
 
-*Decided.* The fast tests cover every line and branch. Hypothesis helps where a rule holds for every input. Mutation testing is useful now and then, but developers run it by hand and it isn't part of the repository.
+*Decided.* The fast tests cover every line and branch. It is a *working choice* that this includes the code that fills the documentation, and that no comment can leave a line out. Hypothesis helps where a rule holds for every input. Mutation testing is useful now and then, but developers run it by hand and it isn't part of the repository.
 
 ### Tools have their settings in `.config`
 

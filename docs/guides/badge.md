@@ -12,7 +12,7 @@ render_macros: true
 
 With one wheel, slimify works out the size it would have with your settings. If you have both wheels, pass them both: `slimify badge old.whl new.whl`. Don't pass only a wheel that is slimmed already, because the badge then says that there is nothing to remove.
 
-The size is that of the wheel itself, which is what people download, without its dependencies. The percentage is rounded down.
+The size is that of the wheel itself, which is what people download, without its dependencies. The percentage is rounded down. Below 1%, the badge says "<1% smaller", and if slimming saves nothing, "nothing to remove".
 
 ## A badge that updates itself
 

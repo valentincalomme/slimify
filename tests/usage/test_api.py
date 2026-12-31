@@ -13,6 +13,13 @@ def _project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
 
 
+@pytest.fixture
+def _index(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Let pip find the packages of the examples, instead of those on PyPI."""
+    monkeypatch.setenv("PIP_NO_INDEX", "1")
+    monkeypatch.setenv("PIP_FIND_LINKS", str(tmp_path / "packages"))
+
+
 def test_slim() -> None:
     """Write a smaller wheel."""
     # --8<-- [start:slim]
@@ -41,6 +48,18 @@ def test_inspect() -> None:
     assert len(tests) == 3
 
 
+def test_makeup() -> None:
+    """See what takes the space."""
+    # --8<-- [start:makeup]
+    from slimify.makeup import measure_wheel
+
+    makeup = measure_wheel("dist/greetings-1.0-py3-none-any.whl")
+    for part in makeup.parts:
+        print(part.kind, f"{part.size / makeup.size:.0%}")
+    # --8<-- [end:makeup]
+    assert sum(part.size for part in makeup.parts) == makeup.size
+
+
 def test_comments() -> None:
     """Find what slimming left behind."""
     # --8<-- [start:comments]
@@ -55,10 +74,9 @@ def test_comments() -> None:
     assert len(report.comments) == 4
 
 
-def test_dependencies(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.usefixtures("_index")
+def test_dependencies() -> None:
     """Find out what else gets downloaded."""
-    monkeypatch.setenv("PIP_NO_INDEX", "1")
-    monkeypatch.setenv("PIP_FIND_LINKS", str(Path("packages").resolve()))
     # --8<-- [start:dependencies]
     from slimify.dependencies import measure_dependencies
 
@@ -96,6 +114,38 @@ def test_verify() -> None:
     result = verify_wheel(wheel, report.output)
     assert not result.differences
     # --8<-- [end:verify]
+
+
+@pytest.mark.usefixtures("_index")
+def test_install() -> None:
+    """Get a wheel from an index, and compare it with what it needs next to it."""
+    # --8<-- [start:install]
+    from pathlib import Path
+
+    from slimify.dependencies import download_wheel, install_dependencies
+    from slimify.slimming import slim_wheel
+    from slimify.verification import verify_wheel
+
+    wheel = download_wheel("payments", Path("downloads"))
+    install_dependencies(wheel, Path("needed"))
+    report = slim_wheel(wheel, "slimmed")
+    assert report.output is not None
+    result = verify_wheel(wheel, report.output, dependencies="needed")
+    # --8<-- [end:install]
+    assert result.passed
+
+
+def test_badge() -> None:
+    """Show how much smaller the wheel became."""
+    # --8<-- [start:badge]
+    from slimify.badge import badge_json, badge_markdown
+    from slimify.slimming import slim_wheel
+
+    report = slim_wheel("dist/greetings-1.0-py3-none-any.whl")
+    print(badge_markdown(report.size, report.new_size))
+    print(badge_json(report.size, report.new_size))  # For shields.io
+    # --8<-- [end:badge]
+    assert report.new_size < report.size
 
 
 def test_diagnose() -> None:

@@ -27,3 +27,16 @@ render_macros: true
 {% endfor %}
 {% endfor %}
 {% endfor %}
+
+## What `--json` prints
+
+The fields have the names and the meaning of those in the [Python reference](api.md). Sizes are in bytes, percentages have at most two decimals, and what is not there is `null`.
+
+| Command | What it prints |
+| --- | --- |
+| `inspect` | A list with one object for each wheel. It has the fields of [`Report`](api.md#slimify.inspection.Report) and [`Makeup`](api.md#slimify.makeup.Makeup). With `--dependencies`, those of [`Dependencies`](api.md#slimify.dependencies.Dependencies) are under `dependencies` |
+| `slim` | A list with one object for each wheel, with the fields of [`SlimReport`](api.md#slimify.slimming.SlimReport). With `--verify`, those of [`Verification`](api.md#slimify.verification.Verification) are under `verification` |
+| `compare` | One object, with the fields of [`Comparison`](api.md#slimify.comparison.Comparison) |
+| `diagnose` | One object, with the fields of [`Diagnosis`](api.md#slimify.diagnosis.Diagnosis), and the sizes of the wheel without everything that isn't needed. `tried` is a number here. Each of the `needs` has a `kind`, which is `file`, `docstring`, `comments` or `code`, and a `tip` |
+
+A wheel that can't be read is missing from the list, and the message about it goes to stderr. So look at the exit code too.

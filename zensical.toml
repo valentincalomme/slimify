@@ -49,7 +49,10 @@ nav = [
         "reference/index.md",
         { "Commands" = "reference/commands.md" },
         { "Configuration" = "reference/configuration.md" },
+        { "What slimify recognizes" = "reference/recognized.md" },
+        { "Messages" = "reference/messages.md" },
         { "Use it from Python" = "reference/python.md" },
+        { "Python reference" = "reference/api.md" },
         { "Changelog" = "changelog.md" },
     ] },
     { "Contribute" = [
@@ -154,3 +157,18 @@ module_name = "docs/commands"
 render_by_default = false
 on_error_fail = true
 on_undefined = "strict"
+
+# The Python reference comes from the docstrings in the code.
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["src"]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+filters = "public"
+members_order = "__all__"
+separate_signature = true
+show_if_no_docstring = true # Such as `size`, which says enough by itself
+show_labels = false
+show_root_heading = true
+show_signature_annotations = true
+show_source = false
+signature_crossrefs = true

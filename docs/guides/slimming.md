@@ -33,6 +33,8 @@ By default slimify only removes files, and leaves your code as it is. `slimify i
 | `leftovers` | `.gitignore`, `.DS_Store`, and files for the build such as `pyproject.toml`, `setup.py` and `Cargo.toml` |
 | `chosen` | files that you asked to remove with `--remove` |
 
+[What slimify recognizes](../reference/recognized.md#files) has every name.
+
 A name alone can mislead: `django.test` is part of Django's public API. So slimify reads the code with `ast`, follows the imports from the rest of the package and from its entry points, and leaves the files it reaches alone. It also leaves most files alone whose name appears in a string in the code, because the package may open them.
 
 ## Choose files yourself
@@ -43,7 +45,7 @@ Other packages may use your tests, and slimify can't see that. Use `--keep` for 
 --8<-- "tests/usage/keep.console"
 ```
 
-A pattern is compared with the path once installed, such as `greetings/tests/data.csv`. A `*` matches any text, slashes included. The name of a directory covers everything in it. Put patterns between quotes, or your shell may fill them in.
+A pattern is compared with the path once installed, such as `greetings/tests/data.csv`. A `*` matches any text, slashes included, `?` matches one character, and `[ab]` one of those. Capitals count. The name of a directory covers everything in it. Put patterns between quotes, or your shell may fill them in.
 
 A pattern that matches nothing is often a typing mistake, so slimify warns about it:
 
@@ -102,11 +104,11 @@ This is what each of them does to a function of slimify itself. A line with `-` 
 
 {% endfor %}
 
-For anything else, use a pattern that starts with `#`. For example, `--comments "todos,# region*"` also removes comments that start with `# region`.
+For anything else, use a pattern that starts with `#`. For example, `--comments "todos,# region*"` also removes comments that start with `# region`. It has to match the whole comment, and capitals count.
 
 These always stay:
 
-- licence and copyright notices, wherever they are
+- licence and copyright notices, wherever they are, which slimify recognizes by [a few words](../reference/recognized.md#licence-notices)
 - the `#!` line and the encoding at the top of a file
 - comments for type checkers in type stubs (`.pyi` files), such as `# type: ignore`
 
@@ -148,6 +150,8 @@ From type stubs, slimify only removes comments. Their docstrings and code stay.
     ```python
     --8<-- "tests/usage/code/docstrings-all.txt"
     ```
+
+[What slimify recognizes](../reference/recognized.md#sections-of-docstrings) lists the titles of sections.
 
 And in slimify itself:
 
@@ -301,6 +305,8 @@ And in slimify itself:
 - **`local-hints`** and **`function-hints`** never touch the hints in the body of a class or at the top of a module, because dataclasses, Pydantic and others read those.
 - **`function-hints`** also skips functions with a decorator, unless it is a well-known one such as `property` or `staticmethod`. FastAPI, Typer and `functools.singledispatch` read the hints of the functions that they decorate. Without a decorator, slimify can't see that a function is used like that, as in `typer.run(main)` or `Depends(get_user)`.
 
+[What slimify recognizes](../reference/recognized.md#debug-logs) lists the calls, decorators and systems that it knows.
+
 ### What each kind saves
 
 This is how much smaller the Python code of 42 popular packages got, after compression:
@@ -373,6 +379,16 @@ A comment in the code itself can also tell slimify what to leave alone. Then the
 The last four work anywhere in a file, but are easiest to find at the top. All of them can follow another comment, as in `# noqa  # slimify: keep`, and you can put a reason behind them, as in `# slimify: keep, our tests read this`.
 
 These comments always win over the settings. Slimify never removes them, so slimming a wheel again doesn't remove more.
+
+## Show the result in GitHub
+
+`--summary FILE` adds a table with the old and new sizes to the end of a file, next to the usual report. In a workflow, that can be the summary of the run:
+
+```bash
+slimify slim dist/*.whl -o slimmed --summary "$GITHUB_STEP_SUMMARY"
+```
+
+[The GitHub Action](action.md) does this for you.
 
 ## On slimify itself
 

@@ -43,6 +43,7 @@ dev = [
 ]
 docs = [
     "lychee-bin >= 0.24.2", # Finds dead links
+    "mkdocstrings-python >= 2.0.12", # Makes the Python reference from the docstrings
     "pyyaml >= 6.0.2", # Reads the inputs of the action
     "zensical >= 0.1.8",
 ]

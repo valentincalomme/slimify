@@ -46,7 +46,7 @@ This needs pip or uv, which looks up the packages in the index that it is set up
 
 ### Why is a dependency so large?
 
-`--package` downloads a package and shows what it is made of:
+`--package` downloads a package and shows what it is made of. Give a name, or also a version, as in `rich==15.0.0` or `"rich<15"`:
 
 ```console
 --8<-- "tests/usage/package.console"
@@ -72,7 +72,7 @@ Small numbers are not everything: writing the code of a dependency yourself mean
 
 ## For other tools
 
-`--json` prints the full report, with sizes in bytes and the installed size of each part. `--markdown` prints tables for a pull request or the summary of a CI run:
+`--json` prints the full report, with sizes in bytes and the installed size of each part. [The reference](../reference/commands.md#what-json-prints) says what all the fields mean. `--markdown` prints tables for a pull request or the summary of a CI run:
 
 ```console
 --8<-- "tests/usage/markdown.console"

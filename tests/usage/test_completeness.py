@@ -1,12 +1,14 @@
 """Tests that nothing is missing from the documentation, or left behind in it."""
 
 import argparse
+import importlib
 import re
 import tomllib
 from collections.abc import Iterator, Mapping
 
 import pytest
 
+from slimify import _code, _comments, _rules, _trim
 from slimify._options import build_parser
 from slimify.settings import KEYS
 from tests.usage.test_examples import DOCS, HERE, ROOT
@@ -61,6 +63,59 @@ def test_every_setting_is_an_option() -> None:
         for option in command._option_string_actions
     }
     assert {f"--{key}" for key in KEYS} - options == set()
+
+
+def test_every_option_is_in_a_guide() -> None:
+    """The reference says what an option does, and a guide when someone needs it."""
+    folders = (DOCS / "guides", DOCS / "start", HERE)
+    text = "\n".join(
+        path.read_text(encoding="utf-8")
+        for folder in folders
+        for path in folder.rglob("*")
+        if path.suffix in {".md", ".console"}
+    )
+    options = {
+        option
+        for command in commands().values()
+        for option in command._option_string_actions
+        if option.startswith("--") and option != "--help"
+    }
+    assert {
+        option
+        for option in options
+        # For a setting, a guide can also show how it is written in a file.
+        if not re.search(rf"{option}(?![\w-])", text)
+        and not (option[2:] in KEYS and re.search(rf"`{option[2:]}`", text))
+    } == set()
+
+
+def test_every_public_name_is_in_the_reference(subtests: pytest.Subtests) -> None:
+    """The reference shows what `__all__` has of each module, with all its fields."""
+    reference = (DOCS / "reference" / "api.md").read_text(encoding="utf-8")
+    examples = (HERE / "test_api.py").read_text(encoding="utf-8")
+    paths = (ROOT / "src" / "slimify").glob("[!_]*.py")
+    modules = {path.stem for path in paths} - {"cli"}
+    with subtests.test("modules in the reference"):
+        shown = re.findall(r"^::: slimify\.(\w+)$", reference, flags=re.MULTILINE)
+        assert set(shown) == modules
+    for name in sorted(modules):
+        public = importlib.import_module(f"slimify.{name}").__all__
+        with subtests.test(f"functions of {name} without an example"):
+            functions = {found for found in public if found.islower()}
+            assert {f for f in functions if f"{f}(" not in examples} == set()
+
+
+def test_everything_that_slimify_recognizes_is_listed() -> None:
+    """The page shows each list of names, so only a new list can be missing."""
+    page = (DOCS / "reference" / "recognized.md").read_text(encoding="utf-8")
+    lists = {
+        name
+        for module in (_code, _comments, _rules, _trim)
+        for name, value in vars(module).items()
+        if name.isupper() and isinstance(value, frozenset | tuple)
+    }
+    # These are not names, but the places in a syntax tree where statements can be.
+    assert {name for name in lists - {"BLOCKS"} if f".{name})" not in page} == set()
 
 
 def test_every_page_is_in_the_navigation() -> None:

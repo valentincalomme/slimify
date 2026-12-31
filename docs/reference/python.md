@@ -1,6 +1,6 @@
 # Use it from Python
 
-Every command is also a function.
+Every command is also a function. This page has an example of each. [The Python reference](api.md) lists all their parameters, and every field of what they return.
 
 ## Slim a wheel
 
@@ -17,6 +17,14 @@ Without a directory, nothing is written and the report is the same. To replace a
 ```python
 --8<-- "tests/usage/test_api.py:inspect"
 ```
+
+## See what a wheel is made of
+
+```python
+--8<-- "tests/usage/test_api.py:makeup"
+```
+
+Sizes are in bytes. `makeup.symbols` and `makeup.copies` have what [another build could leave out](../guides/compiled.md).
 
 ## Find the comments that are left
 
@@ -52,6 +60,12 @@ This runs the code of the package.
 
 With `command="pytest"`, that has to succeed with both wheels too.
 
+If the package needs others, install those in a directory first. This also shows how to get a wheel from an index:
+
+```python
+--8<-- "tests/usage/test_api.py:install"
+```
+
 ## Find what a package needs
 
 This runs the code of the package, many times.
@@ -61,6 +75,12 @@ This runs the code of the package, many times.
 ```
 
 With `command="pytest"`, that has to succeed too.
+
+## Make a badge
+
+```python
+--8<-- "tests/usage/test_api.py:badge"
+```
 
 ## Use the settings of the project
 

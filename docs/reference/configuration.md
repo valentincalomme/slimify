@@ -87,3 +87,11 @@ Each setting is also an option with the same name, and this is what the option d
 One more key, `overrides`, only works in a file. It holds [settings for some files](../guides/slimming.md#settings-for-some-files), such as a module that keeps its comments.
 
 A list replaces the list from a lower place, it does not add to it. Use `none` to empty one, as in `--comments none`. In a file, a list with one value can also be written as text, as in `comments = "all"`.
+
+`keep` and `remove` hold patterns, and those are different in two ways, because the name of a file can be any text. In a file they are always a list, as in `keep = ["greetings/tests"]`, and `none` is a pattern like any other. To empty them in a file, use `keep = []`.
+
+An empty variable counts as one that isn't set.
+
+### Sizes
+
+A size is a number with a unit: `B`, `kB`, `MB` or `GB`. These are units of 1000, as on PyPI, so `1.5MB` is 1,500,000 bytes. Capitals and a space in front of the unit make no difference. A number without a unit is in bytes, and a file can also hold it without quotes, as in `max-size = 500000`.

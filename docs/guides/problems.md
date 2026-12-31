@@ -4,6 +4,8 @@ render_macros: true
 
 # Solve problems
 
+[Messages](../reference/messages.md) explains every error and warning that slimify prints. This page is for the rest.
+
 ## See what slimify did
 
 Add `--verbose` to any command, or `-v` for short:
@@ -21,7 +23,7 @@ This prints a log to stderr, so the report itself and `--json` stay the same. Th
 - why a file with the name of a test or an example stays
 - where in slimify an error comes from
 
-Where you can't add an option, set the variable `SLIMIFY_VERBOSE=1`:
+Where you can't add an option, set the variable `SLIMIFY_VERBOSE=1`. `0`, `false` or nothing turns it off:
 
 | Where | How to see the log |
 | --- | --- |
@@ -32,7 +34,7 @@ Read the log before you share it. Slimify hides user names and passwords in web 
 
 ## A setting seems to do nothing
 
-Run `slimify config` in the same directory, with the same options. It shows [every setting with the place that it comes from](../reference/configuration.md#see-which-settings-are-used). It also shows which values lost, and warns when a settings file is ignored because [another one comes first](../reference/configuration.md#in-a-file).
+Run `slimify config` in the same directory, with the same options. It shows [every setting with the place that it comes from](../reference/configuration.md#see-which-settings-are-used). If your settings are in a file with another name or in another place, add `--config FILE`. It also shows which values lost, and warns when a settings file is ignored because [another one comes first](../reference/configuration.md#in-a-file).
 
 If slimify warns that a pattern "matches no file in the package", compare it with the paths that `slimify inspect --all` or `unzip -l` shows. Patterns are for the path once installed, so `src/greetings/core.py` in your repository is `greetings/core.py` here.
 

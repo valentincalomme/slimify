@@ -10,6 +10,16 @@ render_macros: true
 --8<-- "tests/usage/verify.console"
 ```
 
+## What counts as a difference
+
+- A module gives an error when it is imported, and didn't before.
+- A name is gone from a module, such as a function. New names are fine.
+- The import crashes Python, or takes too long. Slimify imports the modules one after another, and stops the one that is busy after five minutes. It then goes on with the rest.
+
+Modules called `__main__` are left out, because importing them would run the program. So are modules with a name that `import` can't take, such as `my-script.py`.
+
+If no module can be imported from the original, there is nothing to compare, and the exit code is 2. [Messages](../reference/messages.md#comparing-wheels) explains what to do then.
+
 ## While you slim
 
 `slimify slim --verify` compares each wheel with its smaller copy, and only writes that copy if nothing is different:
