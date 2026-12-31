@@ -34,6 +34,7 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `_as_json` | Turns reports into JSON, with every field they have |
 | `_config` | Shows the settings in use as a settings file, for `slimify config` |
 | `_build` | Builds the wheel of a project, for `--build` |
+| `_hatch` | Runs `slimify slim` during a build with Hatchling, which is the only one that loads this module |
 
 `__main__` makes `python -m slimify` work, and `__init__` only holds the version.
 
@@ -41,6 +42,7 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 
 ```d2
 direction: down
+_hatch -> cli
 cli -> [_options; _as_json; comments; badge; _build; _config]
 [_options; _as_json] -> _as_text
 _as_text -> [diagnosis; makeup; dependencies; _terminal]

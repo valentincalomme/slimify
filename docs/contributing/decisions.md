@@ -19,7 +19,15 @@ Removing docstrings breaks some packages. `import numpy.ma` fails without them, 
 
 *Decided.* Slimify starts after the build, and doesn't depend on the build backend. All backends make the same kind of file, so one implementation covers all of them. Advice for one of them belongs in the documentation, on [Use any build backend](../guides/backends.md).
 
-A [plugin for hatch](ideas.md) is an idea for later. It would call the same functions on the finished wheel.
+### A hook for Hatch, on top of the command
+
+*Decided* that Hatch projects can [slim during the build](../guides/hatch.md), because a separate step is easy to forget. The hook only starts `slimify slim --in-place` on the finished wheel, so the settings, the report and the errors are the same, and slimify still doesn't depend on a backend.
+
+These are *working choices*:
+
+- The hook is in this package and not in one of its own, so there is one version to release and to ask for. Hatchling isn't a dependency, because it is always there when the hook runs. The price is one module that can't be imported without it.
+- The hook takes no settings of its own. With two places for them, the command and the hook could make different wheels.
+- A build stops when slimming fails, and the wheel is deleted. Otherwise someone could publish the original by mistake.
 
 ### Showing sizes is half of the goal
 
