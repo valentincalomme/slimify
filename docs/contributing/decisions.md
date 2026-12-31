@@ -105,6 +105,12 @@ It is a *working choice* that these are kinds of one setting, `code`, without an
 
 *Decided.* Moving types to a package of their own changes how a project is maintained. [Ship type stubs separately](../guides/stubs.md) explains how to do it, and slimify doesn't do it for you.
 
+### Compiled code stays as it is
+
+*Decided.* `slimify inspect` shows the symbols and copies in compiled code, with [advice for the build](../guides/compiled.md), and `slimify slim` leaves them in. Some projects ship symbols on purpose, for profilers and crash reports.
+
+The usual tool also isn't safe on a finished wheel. In December 2026 we stripped the 424 compiled files of 25 packages and what they need. They all loaded as before after `strip` from GNU binutils 2.42. After `llvm-strip` 18, libraries of h5py, psycopg-binary and scipy no longer did. A slimmed wheel can't depend on which program someone has.
+
 ## How it stays safe
 
 ### Slimming is deterministic and idempotent

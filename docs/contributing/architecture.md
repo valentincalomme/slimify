@@ -19,6 +19,7 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `dependencies` | Finds out what else gets downloaded, and how large that is |
 | `badge` | Makes a badge from two sizes |
 | `_rules` | Decides from a path alone whether a file looks unnecessary |
+| `_compiled` | Finds what a compiled file only holds for debuggers |
 | `_references` | Finds what a module mentions, with `ast` |
 | `_source` | Slims the source of a module, and removes its comments and docstrings |
 | `_code` | Removes statements, branches and type hints from the source of a module |
@@ -48,6 +49,7 @@ diagnosis -> [slimming; verification]
 [slimming; makeup; comments] -> inspection
 [verification; dependencies] -> inspection
 inspection -> _source
+makeup -> _compiled
 _source -> [_code; _layout; _trim]
 _code -> [_rules; _target; _module]
 _layout -> _module

@@ -1,5 +1,6 @@
 """Tests for measuring what a wheel is made of."""
 
+import hashlib
 import zipfile
 import zlib
 from pathlib import Path
@@ -8,8 +9,10 @@ import pytest
 
 from slimify import makeup as makeup_module
 from slimify._source import split_source
-from slimify.inspection import Category
+from slimify.inspection import Category, entry_size
 from slimify.makeup import (
+    Copies,
+    FileWithSymbols,
     Kind,
     LargeFile,
     Part,
@@ -18,6 +21,7 @@ from slimify.makeup import (
 )
 from slimify.settings import Settings
 from tests.demo import build_wheel
+from tests.elf import build_elf
 
 
 def parts_of(wheel: Path, settings: Settings | None = None) -> dict[str, Part]:
@@ -143,6 +147,107 @@ class TestLargestFiles:
             assert sizes == sorted(sizes, reverse=True)
         with subtests.test("a large file is one of them"):
             assert "greetings/big.bin" in [file.path for file in largest]
+
+
+class TestSymbols:
+    """Compiled code can hold what only debuggers use, and that can be most of it."""
+
+    NOISE = b"".join(hashlib.sha256(bytes([n])).digest() for n in range(250))
+
+    def test_are_measured_in_each_compiled_file(
+        self, tmp_path: Path, subtests: pytest.Subtests
+    ) -> None:
+        """The sizes are those of the symbols, not of the files."""
+        small = build_elf({".text": self.NOISE, ".symtab": self.NOISE[:2000]})
+        large = build_elf({".text": self.NOISE, ".debug_info": self.NOISE})
+        wheel = build_wheel(
+            tmp_path,
+            {
+                "greetings/a.so": small,
+                "greetings/b.so.1": large,
+                "greetings/none.so": build_elf({".text": b"code"}),
+                "greetings/data.bin": large + b"data",
+            },
+        )
+        found = measure_wheel(wheel).symbols
+        with subtests.test("the largest comes first"):
+            assert [file.path for file in found] == [
+                "greetings/b.so.1",
+                "greetings/a.so",
+            ]
+        with subtests.test("sizes once installed"):
+            assert [file.installed_size for file in found] == [8000, 2000]
+        with subtests.test("sizes in the wheel"):
+            # This can't be compressed, so it takes the same and a few bytes more.
+            assert [file.size for file in found] == pytest.approx(
+                [8000, 2000], rel=0.01
+            )
+
+    def test_never_take_more_than_the_file(self, tmp_path: Path) -> None:
+        """The author can have compressed the wheel better than Python does."""
+        library = build_elf({".debug_info": self.NOISE})
+        wheel = build_wheel(tmp_path, {"greetings/a.so": library})
+        with zipfile.ZipFile(wheel) as archive:
+            taken = archive.getinfo("greetings/a.so").compress_size
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(makeup_module, "_compressed_size", lambda _: 10**9)
+            assert measure_wheel(wheel).symbols == (
+                FileWithSymbols("greetings/a.so", taken, 8000),
+            )
+
+
+class TestCopies:
+    """A wheel can't hold links, so a file with two names is in it twice."""
+
+    def test_are_found_by_their_content(
+        self, tmp_path: Path, subtests: pytest.Subtests
+    ) -> None:
+        """One of them is needed, so only the others count."""
+        library = bytes(range(256)) * 4
+        extra = {
+            "greetings/x.so.1": library,
+            "greetings/x.so": library,
+            "greetings/x.so.1.0": library,
+            "greetings/one.bin": b"12345",
+            "greetings/two.bin": b"12345",
+        }
+        wheel = build_wheel(tmp_path, extra)
+        with zipfile.ZipFile(wheel) as archive:
+            sizes = {name: entry_size(archive.getinfo(name)) for name in extra}
+        first, second = measure_wheel(wheel).copies
+        with subtests.test("the largest comes first"):
+            assert first == Copies(
+                paths=("greetings/x.so", "greetings/x.so.1", "greetings/x.so.1.0"),
+                size=sizes["greetings/x.so.1"] + sizes["greetings/x.so.1.0"],
+                installed_size=2 * len(library),
+            )
+        with subtests.test("data counts too"):
+            assert second.paths == ("greetings/one.bin", "greetings/two.bin")
+
+    @pytest.mark.parametrize(
+        "extra",
+        [
+            pytest.param({"greetings/a.bin": "", "greetings/b.bin": ""}, id="empty"),
+            pytest.param({"greetings/a.py": "x", "greetings/b.py": "x"}, id="modules"),
+            pytest.param({"tests/a.bin": "x", "greetings/b.bin": "x"}, id="tests"),
+            pytest.param(
+                {"greetings-1.0.dist-info/LICENSE": "x", "greetings/LICENSE": "x"},
+                id="metadata",
+            ),
+        ],
+    )
+    def test_do_not_count_if_they_are_no_mistake(
+        self, tmp_path: Path, extra: dict[str, str]
+    ) -> None:
+        """Modules are where they have to be, and slimify already removes tests."""
+        assert measure_wheel(build_wheel(tmp_path, extra)).copies == ()
+
+    def test_need_more_than_the_same_checksum(self, tmp_path: Path) -> None:
+        """A zip file has a short checksum, which different files can share."""
+        first, second = b"plumless", b"buckeroo"
+        assert zlib.crc32(first) == zlib.crc32(second), "the example is wrong"
+        wheel = build_wheel(tmp_path, {"greetings/a": first, "greetings/b": second})
+        assert measure_wheel(wheel).copies == ()
 
 
 class TestDividingCode:

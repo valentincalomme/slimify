@@ -1,6 +1,6 @@
 """Turns reports into the text and Markdown that people read."""
 
-from collections.abc import Collection, Sequence, Sized
+from collections.abc import Collection, Iterable, Sequence, Sized
 
 from slimify._terminal import (
     bar,
@@ -15,13 +15,18 @@ from slimify._terminal import (
 from slimify.dependencies import Dependencies, Package
 from slimify.diagnosis import Diagnosis, Need, Problem
 from slimify.inspection import Category, FlaggedFile, Report
-from slimify.makeup import Kind, Makeup
+from slimify.makeup import Copies, FileWithSymbols, Kind, Makeup
 from slimify.settings import format_size
 from slimify.slimming import CODE, COMMENTS, Item, SlimReport
 from slimify.verification import Verification
 
 SHOWN_PER_CATEGORY = 10
 MESSAGE_LENGTH = 200
+# Below this share of the wheel, changing the build is hardly worth the trouble
+WORTH_ADVICE = 0.01
+ADVICE = "https://valentincalomme.github.io/slimify/guides/compiled/"
+SYMBOLS_ADVICE = f"{ADVICE}#leave-out-symbols"
+COPIES_ADVICE = f"{ADVICE}#keep-one-of-each-file"
 BAR_WIDTH = 20
 # What is left of 80 columns after the numbers in front of the bars, and a gap
 ROOM_FOR_BARS = 57
@@ -56,7 +61,7 @@ def inspection_as_text(
     size, installed = format_size(report.size), format_size(makeup.installed_size)
     name = bold(printable(report.wheel.name))
     lines = [f"{name} ({size}, {installed} installed)", ""]
-    lines += [*makeup_section(makeup), ""]
+    lines += [*makeup_section(makeup, show_all=show_all), ""]
     if dependencies is not None:
         section = dependencies_section(dependencies, report.size, show_all=show_all)
         lines += [*section, ""]
@@ -107,6 +112,14 @@ def inspection_as_markdown(
         f"| {_markdown_code(file.path)} | {format_size(file.size)} |"
         for file in makeup.largest
     ]
+    for title, found, page in (
+        ("Symbols for debuggers", makeup.symbols, SYMBOLS_ADVICE),
+        ("Copies of a file", makeup.copies, COPIES_ADVICE),
+    ):
+        if _worth_advice(found, makeup):
+            size = sum(part.size for part in found)
+            taken = f"{format_size(size)} ({size / makeup.size:.1%})"
+            lines += ["", f"{title} take {taken}. [What to do about it]({page})"]
     if dependencies is not None and dependencies.packages:
         lines += [
             "",
@@ -306,7 +319,7 @@ def describe_item(item: Item) -> str:
     return f"{item.path}:{item.line} {item.name}"
 
 
-def makeup_section(makeup: Makeup) -> list[str]:
+def makeup_section(makeup: Makeup, *, show_all: bool) -> list[str]:
     """Return the lines that show what a wheel is made of."""
     lines = [bold("Made of:")]
     longest = max(len(_title(part.kind)) for part in makeup.parts)
@@ -326,7 +339,39 @@ def makeup_section(makeup: Makeup) -> list[str]:
         f"  {_size_column(file.size)}  {printable(file.path)}"
         for file in makeup.largest
     ]
+    if show_all or _worth_advice(makeup.symbols, makeup):
+        rows = [(file.size, file.path) for file in makeup.symbols]
+        tip = f"users don't need these, see {SYMBOLS_ADVICE}"
+        lines += _advice("Symbols for debuggers", rows, tip, makeup, show_all=show_all)
+    if show_all or _worth_advice(makeup.copies, makeup):
+        rows = [(copies.size, " = ".join(copies.paths)) for copies in makeup.copies]
+        tip = f"one of each may be enough, see {COPIES_ADVICE}"
+        lines += _advice("Copies of a file", rows, tip, makeup, show_all=show_all)
     return lines
+
+
+def _worth_advice(found: Iterable[FileWithSymbols | Copies], makeup: Makeup) -> bool:
+    return sum(part.size for part in found) >= WORTH_ADVICE * makeup.size
+
+
+def _advice(
+    title: str,
+    found: Sequence[tuple[int, str]],
+    tip: str,
+    makeup: Makeup,
+    *,
+    show_all: bool,
+) -> list[str]:
+    if not found:
+        return []
+    size = sum(part for part, _ in found)
+    rows = [f"  {_size_column(part)}  {printable(text)}" for part, text in found]
+    return [
+        "",
+        f"{bold(f'{title}:')} {format_size(size)} ({size / makeup.size:.1%})",
+        *_limited(rows, show_all=show_all),
+        f"{green('Tip:')} {tip}",
+    ]
 
 
 def dependencies_section(

@@ -36,6 +36,10 @@ Each guide answers one question. If slimify is new to you, [get started](../star
 
     What takes the space, in a wheel and in its dependencies.
 
+- **[Tidy compiled code](compiled.md)**
+
+    Leave out symbols for debuggers and second copies when you build.
+
 - **[Limit the size](limits.md)**
 
     Stop wheels that are too large, with a GitHub Action or a hook.

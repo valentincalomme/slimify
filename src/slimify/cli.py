@@ -312,7 +312,8 @@ def _check_wheel(
         limit = format_size(settings.max_size)
         excess = format_size(report.size - settings.max_size)
         problems.append(f"{excess} over the limit of {limit}")
-        details = ["", *makeup_section(measure_wheel(wheel, settings))]
+        makeup = measure_wheel(wheel, settings)
+        details = ["", *makeup_section(makeup, show_all=show_all)]
     if settings.max_total_size is not None:
         included = settings.include_dependencies
         excluded = settings.exclude_dependencies

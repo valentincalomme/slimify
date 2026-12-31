@@ -18,7 +18,7 @@ from slimify.cli import main
 from slimify.dependencies import Dependencies, DirectDependency, Package
 from slimify.diagnosis import Diagnosis, Need, Problem
 from slimify.inspection import Category, FlaggedFile, Report
-from slimify.makeup import Kind, LargeFile, Makeup, Part
+from slimify.makeup import Copies, FileWithSymbols, Kind, LargeFile, Makeup, Part
 from slimify.slimming import (
     CODE,
     COMMENTS,
@@ -48,6 +48,8 @@ MAKEUP = Makeup(
         Part(Kind.METADATA, 500, 2050, 3),
     ),
     largest=(LargeFile("demo/a|b.py", 2500, 8000), LargeFile("demo/c.py", 500, 1000)),
+    symbols=(),
+    copies=(),
 )
 BIG = Package("big", "2.0", 1_500_000, ("demo", "small"))
 SMALL = Package("small", "1.0", 1000, ("demo",))
@@ -122,6 +124,59 @@ def run(
 Run = Callable[..., list[str]]
 
 
+class TestAdviceAboutCompiledCode:
+    """Slimify leaves compiled code alone, and says what a better build could save."""
+
+    FOUND = replace(
+        MAKEUP,
+        symbols=(FileWithSymbols("demo/a.so", 40, 90),),
+        copies=(Copies(("demo/b.so", "demo/b.so.1"), 40, 90),),
+    )
+
+    def test_names_the_files_and_what_to_do(
+        self, run: Run, subtests: pytest.Subtests
+    ) -> None:
+        """The size alone doesn't tell a maintainer where to look."""
+        results = {"inspect_wheel": REPORT, "measure_wheel": self.FOUND}
+        lines = run(results, "inspect", "w")
+        with subtests.test("symbols"):
+            start = lines.index("Symbols for debuggers: 40 B (1.0%)")
+            assert lines[start + 1].split() == ["40", "B", "demo/a.so"]
+            assert "/guides/compiled/#leave-out-symbols" in lines[start + 2]
+        with subtests.test("copies"):
+            start = lines.index("Copies of a file: 40 B (1.0%)")
+            assert lines[start + 1].endswith("demo/b.so = demo/b.so.1")
+            assert "/guides/compiled/#keep-one-of-each-file" in lines[start + 2]
+
+    def test_is_in_the_summary_on_github_too(
+        self, run: Run, subtests: pytest.Subtests
+    ) -> None:
+        """There, a sentence with a link is enough."""
+        results = {"inspect_wheel": REPORT, "measure_wheel": self.FOUND}
+        text = "\n".join(run(results, "inspect", "w", "--markdown"))
+        for title in ("Symbols for debuggers", "Copies of a file"):
+            with subtests.test(title):
+                assert f"{title} take 40 B (1.0%). [What to do about it](" in text
+
+    @pytest.mark.parametrize(
+        ("options", "shown"),
+        [
+            pytest.param([], False, id="hidden by default"),
+            pytest.param(["--markdown"], False, id="hidden in the summary"),
+            pytest.param(["--all"], True, id="shown on request"),
+        ],
+    )
+    def test_is_not_given_for_less_than_a_percent(
+        self, run: Run, options: list[str], *, shown: bool
+    ) -> None:
+        """Changing a build for that is hardly worth the trouble."""
+        found = replace(self.FOUND, size=4001)
+        results = {"inspect_wheel": REPORT, "measure_wheel": found}
+        text = "\n".join(run(results, "inspect", "w", *options))
+        for title in ("Symbols for debuggers", "Copies of a file"):
+            assert (title in text) == shown, f"{title!r} is wrong in:\n{text}"
+
+
 class TestJson:
     """Scripts read this, so a key can't change or disappear."""
 
@@ -178,6 +233,8 @@ class TestJson:
                 "in_use": ["demo/docs.py"],
                 "unmatched": [],
                 "installed_size": 12_000,
+                "symbols": [],
+                "copies": [],
             }
 
     def test_of_slim(self, run: Run) -> None:

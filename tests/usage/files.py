@@ -1,9 +1,11 @@
 """Write the files that the examples start from: wheels, and settings if any."""
 
+import hashlib
 import shutil
 from pathlib import Path
 
 from tests.demo import build_package, build_wheel
+from tests.elf import build_elf
 
 HERE = Path(__file__).parent
 
@@ -20,12 +22,34 @@ HELP = {"greet": summary(greet)}
 """
 
 
+def noise(size: int) -> bytes:
+    """Return bytes that look random, so that they stay as large when compressed."""
+    return hashlib.shake_128(b"noise").digest(size)
+
+
 def prepare(directory: Path, *settings: str) -> None:
     """Fill a directory."""
     build_wheel(directory / "dist")
     # The start of a source distribution, for the page about problems.
     (directory / "dist" / "greetings-1.0.tar.gz").write_bytes(b"\x1f\x8b")
     build_wheel(directory / "shell", {"greetings/shell.py": SHELL})
+    # The compiler left the names of its variables in, and there is a link to a library.
+    fast = build_elf(
+        {
+            ".text": noise(6000),
+            ".debug_info": noise(9000),
+            ".symtab": noise(1000),
+        }
+    )
+    library = build_elf({".text": noise(3000)})
+    build_wheel(
+        directory / "fast",
+        {
+            "greetings/fast.so": fast,
+            "greetings/libwords.so": library,
+            "greetings/libwords.so.2": library,
+        },
+    )
     # A web shop, with the packages that it needs.
     build_package(
         directory / "shop",
