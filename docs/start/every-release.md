@@ -61,5 +61,6 @@ If a test fails, [`slimify diagnose`](../guides/diagnose.md) finds out which doc
 ## Where to go from here
 
 - [Use the GitHub Action](../guides/action.md) has all inputs of the action.
+- [Slim while Hatch builds](../guides/hatch.md) also makes the wheels small that you build by hand, if you use Hatch.
 - [Limit the size](../guides/limits.md) explains a limit that includes dependencies, and a hook that checks before you push.
 - [Make a badge](../guides/badge.md) shows in your README how large your wheel is, and how much smaller slimify made it.

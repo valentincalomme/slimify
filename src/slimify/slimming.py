@@ -11,11 +11,12 @@ import re
 import shutil
 import tempfile
 import zipfile
-import zlib
 from collections.abc import Collection, Container, Iterable, Mapping
+from contextlib import closing
 from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 
+from slimify._compression import compress, write_compressed
 from slimify._progress import track
 from slimify._references import parse
 from slimify._source import CannotSlimError, slim_source
@@ -200,7 +201,11 @@ def _edit_modules(
         if not file_settings.changes_code:
             continue
         try:
-            new = slim_module(source, file_settings, path, lines, contents.target)
+            new = (
+                slim_module(source, file_settings, path, lines, contents.target)
+                if lines
+                else contents.slim(name)
+            )
         except CannotSlimError as error:
             _LOG.debug("%s stays as it is: %s", name, error)
             edits.skipped.append(SkippedFile(name, str(error)))
@@ -254,39 +259,29 @@ def _write(
     removed: Container[str],
     changed: Mapping[str, bytes],
 ) -> None:
-    with zipfile.ZipFile(path, "w") as archive:
-        for name, info in track(
-            contents.files.items(), "Writing files", lambda file: file[1].file_size
+    def read(name: str) -> bytes:
+        if name == record:
+            return _update_record(contents.archive.read(name), removed, changed)
+        return changed[name] if name in changed else contents.archive.read(name)
+
+    names = [name for name in contents.files if name not in removed]
+    with (
+        path.open("wb") as file,
+        zipfile.ZipFile(file, "w") as archive,
+        closing(compress(map(read, names))) as compressed,
+    ):
+        for name, content in zip(
+            track(names, "Writing files", lambda name: contents.files[name].file_size),
+            compressed,
+            strict=True,
         ):
-            if name in removed:
-                continue
-            if name == record:
-                data = _update_record(contents.archive.read(name), removed, changed)
-            else:
-                data = changed.get(name, b"")
-                if name not in changed:
-                    data = contents.archive.read(name)
+            info = contents.files[name]
             # The same input has to give the same output, so nothing here is random.
             entry = zipfile.ZipInfo(name, info.date_time)
-            # Newer ways to compress are smaller, but not every installer can read them.
-            entry.compress_type = zipfile.ZIP_DEFLATED if data else zipfile.ZIP_STORED
-            entry.external_attr = info.external_attr
+            # Some zip files don't have permissions. This is what `ZipFile` makes of it.
+            entry.external_attr = info.external_attr or 0o600 << 16
             entry.create_system = info.create_system
-            archive.writestr(entry, data, compresslevel=_best_level(data))
-
-
-def _best_level(data: bytes) -> int:
-    """Return the compression level that makes the data smallest.
-
-    The highest one isn't always the best. Python on Windows compresses with zlib-ng
-    since 3.14, where small files can get larger with it.
-    """
-
-    def size(level: int) -> int:
-        compressor = zlib.compressobj(level, wbits=-zlib.MAX_WBITS)
-        return len(compressor.compress(data) + compressor.flush())
-
-    return min((9, 6), key=size)
+            write_compressed(file, archive, entry, content)
 
 
 def _update_record(

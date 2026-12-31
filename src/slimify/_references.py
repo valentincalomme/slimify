@@ -9,6 +9,8 @@ DOTTED_NAME = re.compile(r"[^\W\d]\w*(\.[^\W\d]\w*)+")
 # A longer string is a text, and its words would make files look as if they are in use.
 MAX_PATH_LENGTH = 200
 
+Documented = ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
+
 
 @dataclass
 class References:
@@ -43,8 +45,13 @@ def find_references(tree: ast.Module, package: str) -> References:
     become unnecessary once slimify has removed the docstring that names it.
     """
     found = References()
-    docstrings = _find_docstrings(tree)
+    docstrings: set[ast.AST] = set()
     for node in ast.walk(tree):
+        # `walk` goes from top to bottom, so it gets to the docstring itself later.
+        if isinstance(node, Documented) and node.body:
+            first = node.body[0]
+            if isinstance(first, ast.Expr):
+                docstrings.add(first.value)
         match node:
             case ast.Import(names=names):
                 found.modules.update(alias.name for alias in names)
@@ -61,18 +68,6 @@ def find_references(tree: ast.Module, package: str) -> References:
             case _:
                 pass
     return found
-
-
-def _find_docstrings(tree: ast.Module) -> set[ast.AST]:
-    return {
-        node.body[0].value
-        for node in ast.walk(tree)
-        if isinstance(
-            node, ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
-        )
-        and node.body
-        and isinstance(node.body[0], ast.Expr)
-    }
 
 
 def defines_tests(tree: ast.Module) -> bool:

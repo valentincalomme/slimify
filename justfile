@@ -53,7 +53,8 @@ lint:
     uv run actionlint
     uv run ast-grep scan --rule .config/ast-grep.yml {{ code }}
     just --fmt --check
-    uv run deptry src
+    @# Only Hatchling loads the module that imports it, so users never miss it
+    uv run deptry src --per-rule-ignores DEP004=hatchling
     uv run ruff check --no-fix {{ code }}
     uv run ruff check --no-fix --config .config/ruff.toml pyproject.toml
     uv run ruff format --check {{ code }}

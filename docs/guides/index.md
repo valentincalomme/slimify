@@ -26,6 +26,10 @@ Each guide answers one question. If slimify is new to you, [get started](../star
 
     How backends differ, and how to leave tests out from the start.
 
+- **[Slim while Hatch builds](hatch.md)**
+
+    A build hook, so that every wheel is small from the start.
+
 </div>
 
 ## Keep an eye on the size

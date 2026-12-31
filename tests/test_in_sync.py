@@ -91,6 +91,18 @@ def test_a_final_version_is_not_called_a_trial(page: str) -> None:
     )
 
 
+@pytest.mark.parametrize(
+    "path", ["docs/guides/hatch.md", "tests/usage/hatch/pyproject.toml"]
+)
+def test_the_hook_asks_for_a_final_version(path: str) -> None:
+    """Until there is one, only a trial version in the requirement gets a trial."""
+    [version] = re.findall(r'"slimify >= ([^"]+)"', read(path))
+    is_trial = "rc" in __version__
+    assert is_trial or "rc" not in version, (
+        f"{__version__} is a final version, so ask for that in {path}"
+    )
+
+
 @pytest.mark.parametrize("name", ["inspect", "slim"])
 def test_the_readme_shows_the_example(name: str) -> None:
     """The README can't include files, so it holds a copy."""

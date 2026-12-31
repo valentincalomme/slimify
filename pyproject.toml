@@ -31,6 +31,10 @@ Issues = "https://github.com/valentincalomme/slimify/issues"
 [project.scripts]
 slimify = "slimify.cli:main"
 
+# Hatchling looks here for hooks. The name is only used to load the module.
+[project.entry-points.hatch]
+slimify = "slimify._hatch"
+
 [dependency-groups]
 dev = [
     { include-group = "docs" },
@@ -63,6 +67,7 @@ release = [
 ]
 # Only this group is needed on every Python version, so keep it small.
 test = [
+    "hatchling >= 1.24.0", # Runs the hook in slimify._hatch
     "hypothesis >= 6.111.1",
     "pip >= 24.1", # Slimify runs it to look up dependencies, and uv leaves it out of .venv
     "prek >= 0.6.2",

@@ -3,12 +3,15 @@
 import csv
 import zipfile
 import zlib
+from collections.abc import Iterator
+from contextlib import closing
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
-from slimify import slimming
+from slimify import _compression
+from slimify._compression import compress
 from slimify.inspection import InvalidWheelError
 from slimify.settings import Settings
 from slimify.slimming import slim_wheel
@@ -208,7 +211,71 @@ class TestCompression:
         def worse(level: int, *, wbits: int) -> object:
             return real(0 if level == 9 else level, wbits=wbits)
 
-        data = b"x" * 1000
-        assert slimming._best_level(data) == 9, "level 9 is best with this zlib"
-        monkeypatch.setattr(slimming.zlib, "compressobj", worse)
-        assert slimming._best_level(data) == 6, "level 9 is worse now"
+        data = b"abcd efgh " * 1000
+        monkeypatch.setattr(zlib, "compressobj", worse)
+        (file,) = compress([data])
+        assert len(file.data) == compressed_size(data, 6), "level 9 is worse now"
+
+    def test_order_stays_the_same_when_little_can_wait(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Large files take longer, but the ones after them don't overtake them."""
+        monkeypatch.setattr(_compression, "MOST_WAITING", 1000)
+        files = [bytes([n]) * size for n, size in enumerate([900_000, 1, 0, 990, 20])]
+        results = [
+            zlib.decompress(f.data, -15) if f.size else b"" for f in compress(files)
+        ]
+        assert results == files
+
+    def test_only_a_little_waits_in_memory(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A wheel of several gigabytes is never read as a whole."""
+        monkeypatch.setattr(_compression, "MOST_WAITING", 1000)
+        read = []
+
+        def files() -> Iterator[bytes]:
+            for number in range(100):
+                read.append(number)
+                yield b"x" * 400
+
+        with closing(compress(files())) as compressed:
+            next(compressed)
+            assert len(read) == 3, "it should stop reading at 1000 bytes"
+
+    def test_writes_what_python_would_write(self, tmp_path: Path) -> None:
+        """Python has no function for data that is compressed already.
+
+        So slimify uses parts of `zipfile` that are not documented. If a new version of
+        Python changes those, this fails.
+        """
+        extra = {"greetings/é.txt": "Text.", "greetings/long.txt": "abcd " * 5000}
+        wheel = build_wheel(tmp_path, extra)
+        output = written(slim_wheel(wheel, tmp_path / "out"))
+        expected = tmp_path / "expected.whl"
+        with zipfile.ZipFile(output) as new, zipfile.ZipFile(expected, "w") as same:
+            assert new.testzip() is None, "a checksum is wrong"
+            for info in new.infolist():
+                entry = zipfile.ZipInfo(info.filename, info.date_time)
+                entry.external_attr = info.external_attr
+                entry.create_system = info.create_system
+                entry.compress_type = info.compress_type
+                data = new.read(info)
+                level = min((9, 6), key=lambda n, data=data: compressed_size(data, n))
+                same.writestr(entry, data, compresslevel=level)
+        assert output.read_bytes() == expected.read_bytes()
+
+    def test_files_without_permissions_get_some(self, tmp_path: Path) -> None:
+        """Otherwise nobody could read them after unpacking the wheel."""
+        wheel = build_wheel(tmp_path)
+        bare = tmp_path / "bare" / wheel.name
+        bare.parent.mkdir()
+        with zipfile.ZipFile(wheel) as old, zipfile.ZipFile(bare, "w") as new:
+            for name in old.namelist():
+                entry = zipfile.ZipInfo(name)
+                new.writestr(entry, old.read(name))
+                # `writestr` gives it some too, but they are only saved at the end.
+                entry.external_attr = 0
+        with zipfile.ZipFile(written(slim_wheel(bare, tmp_path / "out"))) as archive:
+            modes = {info.external_attr >> 16 for info in archive.infolist()}
+        assert modes == {0o600}
