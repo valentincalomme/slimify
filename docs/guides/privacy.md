@@ -113,3 +113,15 @@ grep -rniE "todo|fixme|hack|acme" unpacked
 ```
 
 Add the names of your customers, projects and internal systems. No output means that none of these words were found, not that nothing private is left.
+
+### Search for passwords and keys
+
+A tool that looks for secrets in your repository can miss one that ends up in the wheel. It doesn't see files that git ignores, but [some build backends](backends.md#what-ends-up-in-the-wheel) put those in the wheel. Slimify removes the few that it knows by name, such as `.env`, and doesn't look for secrets itself.
+
+So let such a tool search the unpacked wheel too. With [Gitleaks](https://github.com/gitleaks/gitleaks), for example:
+
+```bash
+gitleaks dir unpacked
+```
+
+Don't point it at `dist` instead. Gitleaks 8.30 doesn't open files that end in `.whl`, and then says "no leaks found". If you publish the source distribution as well, unpack and search that too.
