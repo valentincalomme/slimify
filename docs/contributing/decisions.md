@@ -41,6 +41,10 @@ It is a *working choice* that the defaults stay the same, and that the documenta
 
 It is also a *working choice* that slimify doesn't search for passwords and keys. Other tools do that well, and [the guide](../guides/privacy.md#search-for-passwords-and-keys) shows how to use one on a wheel.
 
+### `--build` builds like a release
+
+*Working choice.* `--build` and the hook make the source distribution first, and the wheel from that, because `uv build` and `python -m build` do so too. A wheel straight from the project can have other files, and then the check is about a wheel that nobody gets. The price is time. In December 2026, the hook took about 6 seconds instead of 3 to build a small package. Compiled packages can lose more, because each build starts from a fresh copy and can't use what an earlier one compiled.
+
 ### Forbidding comments is a setting of its own
 
 *Decided* that `slimify check` can refuse a wheel that still holds comments. It is a *working choice* that `forbid-comments` does this, and not `comments`. The hook checks a wheel before it is slimmed, so with one setting it would fail for everyone who lets slimify remove comments later.
@@ -70,6 +74,11 @@ The price is that slimify reads the conditions in requirements, such as `python_
 ### Every comment may go, except for licences
 
 *Decided* that all comments may go for those who ask, including the ones for tools. A *working choice* that licence and copyright notices always stay, without a setting. Many licences ask you to keep the notice, and a mistake with that isn't visible in any test.
+
+Two more *working choices* follow from this:
+
+- A TODO or a comment for a tool inside a notice can go, because it is not a part of it. If it looks like a notice itself, as in `# Black: Copyright 2018`, it stays.
+- In type stubs, comments for type checkers always stay. They can change what a stub means to the users of a package, and in old stubs, `# type: int` is the type hint itself.
 
 ### Scopes only add up
 
@@ -200,6 +209,12 @@ The price is that these texts also have to work in a terminal, so they have no l
 ### Existing tools over our own scripts
 
 *Decided.* Each script has to be maintained. For example, a script for releases was replaced with bump-my-version, towncrier and a few lines in the `justfile`, and a script for the format of commits and changelog entries with Commitizen and a few patterns.
+
+### The documentation describes the last release
+
+*Decided* that people don't read about features that they can't install yet. A *working choice* how: the last release has the main address, and `main` is next to it in [`dev`](documentation.md#what-gets-published). Zensical has no versions of its own yet. Its replacement for now, a copy of mike, needs a second long-lived branch and would move every page to another address.
+
+The price is that a correction in the text waits for the next release, and that there is no menu to choose a version.
 
 ### Files that a tool makes stay out of the repository
 

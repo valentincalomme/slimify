@@ -1,0 +1,13 @@
+{#-
+  What the site adds to the theme of Zensical: a banner on the documentation of main, which
+  deploy-docs.yml builds for the address /dev/. The documentation of a release has none.
+  Without the dashes, the block has a line break in it, and then an empty banner shows.
+-#}
+{% extends "base.html" %}
+
+{% block announce -%}
+  {%- if config.site_url is endingwith("/dev") -%}
+    This page describes the version in development, and may show what you can't install yet.
+    <a href="{{ config.site_url[:-3] }}">Go to the last release</a>
+  {%- endif -%}
+{%- endblock %}

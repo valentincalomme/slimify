@@ -293,17 +293,17 @@ class TestCommand:
         [
             pytest.param(
                 f'{PYTHON} -c "raise SystemExit(3)"',
-                "fails with .* too: exit code 3",
+                "already fails with .*: exit code 3",
                 id="always fails",
             ),
             pytest.param(
                 f"{PYTHON} -c \"import os; os.write(1, b'one\\ntwo \\xff\\n'); 1 / 0\"",
-                "too: ZeroDivisionError: division by zero",
+                "wheel: ZeroDivisionError: division by zero",
                 id="always fails with a traceback",
             ),
             pytest.param(
                 f"{PYTHON} -c \"print('x'); print('ERROR a'); print('y'); exit(1)\"",
-                "too: ERROR a$",
+                "wheel: ERROR a$",
                 id="always fails with an error between other output",
             ),
             pytest.param(

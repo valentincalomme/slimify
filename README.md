@@ -105,7 +105,7 @@ Add one step after the one that builds your wheels. It replaces them with smalle
 - The [GitHub Action](https://valentincalomme.github.io/slimify/guides/action/) slims, verifies and checks your wheels in one step.
 - With Hatch, [a build hook](https://valentincalomme.github.io/slimify/guides/hatch/) slims every wheel while it is built. Every other build backend works too, with `slimify slim` after the build.
 - `slimify compare` shows what made a wheel larger than an older one, for example than your latest release on PyPI.
-- `slimify verify` imports every module of the old and the new wheel, and reports differences. `slimify slim --verify` does that before it writes anything.
+- `slimify verify` imports every module of the old and the new wheel, and reports differences. With `--command "pytest"` it runs your tests with both too. `slimify slim --verify` does that before it writes anything.
 - `slimify inspect --dependencies` shows how much is downloaded along with a wheel, and because of which dependency.
 - `slimify inspect --package rich` looks inside any package from PyPI.
 - `slimify diagnose` finds the docstrings and files that a package breaks without, shows which line needs them, and suggests what to change.
@@ -135,9 +135,11 @@ Changing docstrings is not safe for every package. For example, `import numpy.ma
 - [Guides](https://valentincalomme.github.io/slimify/guides/) for what you want to do, such as [choosing settings](https://valentincalomme.github.io/slimify/guides/profiles/) or [limiting the size](https://valentincalomme.github.io/slimify/guides/limits/).
 - [Reference](https://valentincalomme.github.io/slimify/reference/) for every command and setting.
 
+This describes the last release. What is new on `main` is in the [documentation of the version in development](https://valentincalomme.github.io/slimify/dev/).
+
 ## Contributing
 
-The [documentation for contributors](https://valentincalomme.github.io/slimify/contributing/) takes you through a first change, and explains how slimify is built and why.
+The [documentation for contributors](https://valentincalomme.github.io/slimify/dev/contributing/) takes you through a first change, and explains how slimify is built and why.
 
 ## License
 

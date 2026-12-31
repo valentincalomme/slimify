@@ -46,6 +46,24 @@ class TestWhatGoes:
             assert note in before, f"the example no longer shows {note!r}"
             assert note not in actual, f"{note!r} is still in the wheel"
 
+    @pytest.mark.parametrize(
+        ("path", "content"),
+        [
+            pytest.param(
+                "greetings/extra.py",
+                f"# Copyright 2026 Greetings\n# TODO: {NOTE}\nx = 1\n",
+                id="todo-next-to-licence",
+            ),
+            pytest.param("greetings/extra.pyi", f"x: int  # {NOTE}\n", id="type-stub"),
+        ],
+    )
+    def test_note_leaves_the_places_that_are_easy_to_forget(
+        self, path: str, content: str, tmp_path: Path, settings: Settings
+    ) -> None:
+        """The licence and the stub stay, and the note in them doesn't."""
+        _, files = slim(tmp_path, path, content, settings)
+        assert NOTE not in files[path].decode(), f"the note is still in {path}"
+
     def test_a_test_about_an_open_bug_leaves_by_default(self, tmp_path: Path) -> None:
         """Tests go without any settings."""
         test = (EXAMPLES / "shipped_test.txt").read_text(encoding="utf-8")
@@ -68,7 +86,7 @@ class TestWhatStays:
         [
             pytest.param(
                 "greetings/extra.py",
-                f"# Copyright 2026 Greetings\n# TODO: {NOTE}\nx = 1\n",
+                f"# Copyright 2026 Greetings\n# {NOTE}\nx = 1\n",
                 id="comment-next-to-licence",
             ),
             pytest.param(
@@ -77,7 +95,14 @@ class TestWhatStays:
             pytest.param(
                 "greetings/extra.py", f'"""Public. {NOTE}"""\n', id="public-docstring"
             ),
-            pytest.param("greetings/extra.pyi", f"x: int  # {NOTE}\n", id="type-stub"),
+            pytest.param(
+                "greetings/extra.pyi",
+                f"x: A  # type: ignore {NOTE}\n",
+                id="comment-for-type-checkers",
+            ),
+            pytest.param(
+                "greetings/extra.pyi", f'"""{NOTE}"""\n', id="docstring-in-type-stub"
+            ),
             pytest.param("greetings/extra.js", f"// {NOTE}\n", id="other-language"),
             pytest.param("greetings/notes.txt", NOTE, id="unknown-file"),
             pytest.param(

@@ -2,6 +2,8 @@
 
 This part of the documentation is for people who want to change slimify, and for the agents that help them. You don't need it to use slimify.
 
+Read it in the [documentation of the version in development](https://valentincalomme.github.io/slimify/dev/contributing/), because the one of the last release can be behind `main`.
+
 ## Find your way
 
 <div class="grid cards" markdown>

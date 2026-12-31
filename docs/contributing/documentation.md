@@ -91,7 +91,22 @@ Tests also fail when the documentation is incomplete:
 3. Add it to `nav` in `zensical.toml`, and to the `index.md` of its folder.
 4. Look at it with `just serve-docs`, and run `just docs`, which fails on broken links.
 
-Each push to `main` publishes the documentation.
+## What gets published
+
+The site has the documentation of two versions:
+
+| Address | Version |
+| --- | --- |
+| [`/slimify/`](https://valentincalomme.github.io/slimify/) | The last release. Trial versions only count until there is a final one |
+| [`/slimify/dev/`](https://valentincalomme.github.io/slimify/dev/) | `main`, with a banner that says so |
+
+The `deploy-docs` workflow builds both, at each push to `main` and after each release. So a change shows up in `dev` at once, and at the main address when it is released. That also goes for a correction in the text. If one can't wait, release a new version.
+
+A page that is new on `main` already has its later address too, with the same banner. This way, a link to it works before the release. No page of the last release links to it.
+
+Link to the main address, except in texts for contributors, such as `CONTRIBUTING.md`. They work on `main`, so they need `dev`.
+
+To see the banner, run `MIKE_DOCS_VERSION=dev just docs` and open `site/index.html`. The banner is in `.config/theme/main.html`. A pull request that changes the workflow also builds the whole site, which you find under "Artifacts" in its run.
 
 ## Dead links
 
@@ -103,7 +118,7 @@ If a link works in a browser but not in the check, add it to `exclude` in `.conf
 
 ## The terminal recording
 
-At the top of the README and the documentation is a recording of the terminal. [VHS](https://github.com/charmbracelet/vhs) makes it from the script `docs/demo.tape`. It is not in the repository. The `deploy-docs` workflow makes it when the documentation is published, and both show it from `https://valentincalomme.github.io/slimify/assets/demo.gif`. If nothing changed in the script, the code or the example wheel, the workflow uses the last recording again. If a command in the script fails, nothing is published, and the site stays as it was.
+At the top of the README and the documentation is a recording of the terminal. [VHS](https://github.com/charmbracelet/vhs) makes it from the script `docs/demo.tape`. It is not in the repository. The `deploy-docs` workflow makes it from the last release when the documentation is published, and both show it from `https://valentincalomme.github.io/slimify/assets/demo.gif`. Until the next release, the workflow uses the same recording again. If a command in the script fails, nothing is published, and the site stays as it was.
 
 When a pull request changes a `.tape` file, the output of its commands in `tests/usage/inspect.console` and `slim.console`, or the modules with the text and colours, `_as_text` and `_terminal`, the `record` workflow makes a preview. Open the run under "Checks", and look at `demo.gif` under "Artifacts". So you don't need VHS yourself. You can also start the [workflow](https://github.com/valentincalomme/slimify/actions/workflows/record.yml) by hand on your branch.
 

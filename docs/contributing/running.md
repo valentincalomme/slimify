@@ -12,6 +12,8 @@ Modules that can't be imported from the first wheel either don't count. Often th
 
 `slimify slim --verify` installs what is needed first. pip says what that is, and installs it in a temporary directory with `--target`, which comes after the unpacked wheel in `PYTHONPATH`. The package itself is left out. Otherwise Python could find a file there that is missing in the smaller wheel. The comparison uses a smaller copy that is thrown away. What gets written is made again, and it is the same because [slimming always gives the same result](../guides/safety.md#the-same-result-every-time).
 
+With a command, `verify_wheel` also runs that with both wheels. Before it trusts the answer, it checks the command itself. The command has to succeed with the original wheel, and fail when every module is emptied. Otherwise it tests the source directory instead of the wheel, and the answer would mean nothing. `diagnose_wheel` does the same check, with the same function.
+
 ## Find what is needed
 
 `diagnose_wheel` removes everything that the settings ask for. If the package still works, it is done. If not, something has to stay, and trying all docstrings one by one would take far too long.
@@ -26,10 +28,7 @@ An item is a file, the comments of a module, or one docstring. `slim_wheel` also
 --8<-- "tests/usage/test_internals.py:needed"
 ```
 
-Two things to know before you change this:
-
-- **It can keep slightly too much** when things that are needed depend on each other. What it leaves out is always tested together, so the result works.
-- **It first checks the command itself.** The command has to succeed with the original wheel, and fail when every module is emptied. Otherwise it tests the source directory instead of the wheel, and the answer would mean nothing.
+It can keep slightly too much when things that are needed depend on each other. What it leaves out is always tested together, so the result works.
 
 ## Measure dependencies
 

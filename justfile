@@ -162,7 +162,7 @@ docs: docs-wheel
 [group("docs")]
 links: docs
     @# The recording is only made when the documentation is published, so look for that one online
-    uv run lychee --config .config/lychee.toml --remap '^(https://valentincalomme.github.io/slimify/assets/demo.gif)$ $1' --remap "^https://valentincalomme.github.io/slimify file://{{ justfile_directory() }}/site" site README.md CONTRIBUTING.md .github/SECURITY.md 'src/slimify/*.py'
+    uv run lychee --config .config/lychee.toml --remap '^(https://valentincalomme.github.io/slimify/assets/demo.gif)$ $1' --remap "^https://valentincalomme.github.io/slimify(/dev)? file://{{ justfile_directory() }}/site" site README.md CONTRIBUTING.md .github/SECURITY.md 'src/slimify/*.py'
 
 # Show the documentation while you work on it
 [group("docs")]
