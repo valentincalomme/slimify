@@ -44,8 +44,8 @@ $ slimify inspect dist/greetings-1.0-py3-none-any.whl
 greetings-1.0-py3-none-any.whl (4.9 kB, 5.7 kB installed)
 
 Made of:
-     2.2 kB   44.0%  Tests (unnecessary)
-     1.3 kB   26.3%  Metadata
+     2.2 kB   43.9%  Tests (unnecessary)
+     1.3 kB   26.4%  Metadata
       821 B   16.7%  Code
       270 B    5.5%  Other files
       220 B    4.5%  Docstrings
@@ -54,7 +54,7 @@ Made of:
 Largest files:
      1.7 kB  greetings/tests/names.csv
       687 B  greetings/core.py
-      673 B  greetings-1.0.dist-info/RECORD
+      675 B  greetings-1.0.dist-info/RECORD
       348 B  greetings/tests/test_core.py
       325 B  greetings/cli.py
 
@@ -63,7 +63,12 @@ Tests: 3 files, 2.2 kB
       348 B  greetings/tests/test_core.py
       132 B  greetings/tests/__init__.py
 
-Without 3 files, the wheel would be about 2.2 kB (44.0%) smaller.
+Without 3 files, the wheel would be about 2.2 kB (43.9%) smaller.
+
+To leave this out of the build, add this to pyproject.toml:
+
+[tool.hatch.build.targets.wheel]
+exclude = ["**/greetings/tests"]
 ```
 
 Then write the smaller wheel:

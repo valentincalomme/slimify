@@ -2,5 +2,6 @@
 requires = ["flit_core"]
 build-backend = "flit_core.buildapi"
 
+# Only works for a wheel built from the sdist, as `uv build` does
 [tool.flit.sdist]
-exclude = ["src/greetings/tests"]
+exclude = ["**/greetings/tests"]

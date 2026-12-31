@@ -1,0 +1,7 @@
+$ slimify check dist/*.whl
+greetings-1.0-py3-none-any.whl (4.9 kB): 3 files to remove (2.2 kB), see slimify inspect
+
+To leave this out of the build, add this to pyproject.toml:
+
+[tool.hatch.build.targets.wheel]
+exclude = ["**/greetings/tests"]

@@ -3,4 +3,4 @@ requires = ["pdm-backend"]
 build-backend = "pdm.backend"
 
 [tool.pdm.build]
-excludes = ["src/greetings/tests"]
+excludes = ["**/greetings/tests"]

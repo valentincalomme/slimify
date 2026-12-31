@@ -14,7 +14,7 @@ from slimify._terminal import (
 )
 from slimify.dependencies import Dependencies, Package
 from slimify.diagnosis import Diagnosis, Need, Problem
-from slimify.inspection import Category, FlaggedFile, Report
+from slimify.inspection import BuildAdvice, Category, FlaggedFile, Report
 from slimify.makeup import Kind, Makeup
 from slimify.settings import format_size
 from slimify.slimming import CODE, COMMENTS, Item, SlimReport
@@ -22,6 +22,12 @@ from slimify.verification import Verification
 
 SHOWN_PER_CATEGORY = 10
 MESSAGE_LENGTH = 200
+# Room for a table, its key and the ten files that a list shows
+SETTINGS_LINES = 14
+BACKENDS_GUIDE = (
+    "https://valentincalomme.github.io/slimify/guides/backends/"
+    "#leave-tests-out-from-the-start"
+)
 BAR_WIDTH = 20
 # What is left of 80 columns after the numbers in front of the bars, and a gap
 ROOM_FOR_BARS = 57
@@ -80,6 +86,8 @@ def inspection_as_text(
         )
     else:
         lines.append(green("No unnecessary files found."))
+    if report.advice is not None:
+        lines += ["", *advice_section(report.advice, show_all=show_all)]
     return "\n".join(lines)
 
 
@@ -128,7 +136,22 @@ def inspection_as_markdown(
                 f"would be about {report.savings_percent:.1f}% smaller."
             ),
         ]
+    if report.advice is not None and report.advice.settings is not None:
+        lines += ["", "To leave this out of the build, add this to `pyproject.toml`:"]
+        lines += ["", "```toml", report.advice.settings, "```"]
     return "\n".join(lines)
+
+
+def advice_section(advice: BuildAdvice, *, show_all: bool) -> list[str]:
+    """Return the lines that say how to leave files out of the build."""
+    goal = "To leave this out of the build"
+    if advice.settings is None:
+        return [f"{goal}, see {BACKENDS_GUIDE}"]
+    settings = advice.settings.splitlines()
+    if len(settings) > SETTINGS_LINES and not show_all:
+        # Half of a setting would be copied as if it were all of it.
+        return [f"{goal}, use --all to show {len(settings)} lines of settings."]
+    return [f"{goal}, add this to pyproject.toml:", "", *settings]
 
 
 def slimming_as_text(

@@ -107,7 +107,7 @@ FILES = {
         "Metadata-Version: 2.1\nName: greetings\nVersion: 1.0\n"
     ),
     "greetings-1.0.dist-info/WHEEL": (
-        "Wheel-Version: 1.0\nGenerator: demo\nRoot-Is-Purelib: true\n"
+        "Wheel-Version: 1.0\nGenerator: hatchling 1.33.0\nRoot-Is-Purelib: true\n"
         "Tag: py3-none-any\n"
     ),
     "greetings-1.0.dist-info/entry_points.txt": (

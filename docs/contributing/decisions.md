@@ -19,6 +19,8 @@ Removing docstrings breaks some packages. `import numpy.ma` fails without them, 
 
 *Decided.* Slimify starts after the build, and doesn't depend on the build backend. All backends make the same kind of file, so one implementation covers all of them. Advice for one of them belongs in the documentation, on [Use any build backend](../guides/backends.md).
 
+The exception is the setting that leaves files out of the build, which `inspect` and `check` suggest. It is only text, so slimming still works the same for every backend. Slimify only suggests a setting that the tests build a package with, and links to the guide when it isn't certain.
+
 A [plugin for hatch](ideas.md) is an idea for later. It would call the same functions on the finished wheel.
 
 ### Showing sizes is half of the goal

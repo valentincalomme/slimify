@@ -13,7 +13,7 @@ Set FontSize 20
 Set LetterSpacing 0
 Set LineHeight 1.2
 Set Width 840
-Set Height 900
+Set Height 960
 Set Padding 28
 Set Theme "Catppuccin Mocha"
 Set Framerate 12

@@ -3,4 +3,4 @@ requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
-exclude = ["src/greetings/tests"]
+exclude = ["**/greetings/tests"]

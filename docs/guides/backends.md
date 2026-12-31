@@ -1,6 +1,6 @@
 # Use any build backend
 
-Slimify works with every build backend. It reads the finished wheel, and all wheels have the same format. It never looks at the settings of your backend, and nothing in it is made for one in particular.
+Slimify works with every build backend. It reads the finished wheel, and all wheels have the same format. It never looks at the settings of your backend. Only its [suggestions](#leave-tests-out-from-the-start) differ, and you can do without those.
 
 In December 2026, we built the same small package with Hatchling, setuptools, uv, Poetry, PDM, Flit, maturin, scikit-build-core and meson-python. Slimify removed the same kinds of files from each wheel, and the slimmed wheels installed and worked. The tests of slimify repeat this for the first six. The other three need a compiler, so we tried those by hand on Linux.
 
@@ -21,7 +21,17 @@ So with uv, PDM and Flit, look out for files that only exist on your computer, s
 
 ## Leave tests out from the start
 
-You can let slimify remove the tests after each build, or tell your backend to leave them out. The second also makes the build itself tidy, and `slimify check` tells you when something slips through. These examples are for a package in `src/greetings`:
+You can let slimify remove the tests after each build, or tell your backend to leave them out. The second also makes the build itself tidy, and `slimify check` tells you when something slips through.
+
+`slimify inspect` and `slimify check` suggest the setting when they find unnecessary files. The wheel says which backend built it, and slimify works out the shortest patterns that match those files and nothing else in the wheel:
+
+```console
+--8<-- "tests/usage/tidy_build.console"
+```
+
+If your `pyproject.toml` already has that table, add the setting to it. In the output of `--json`, it is under `advice`.
+
+These are the settings for a package called `greetings`:
 
 === "Hatchling"
 
@@ -59,7 +69,16 @@ You can let slimify remove the tests after each build, or tell your backend to l
     --8<-- "tests/usage/backends/flit.toml"
     ```
 
+The patterns that start with `**/`, and those of uv, work with and without a `src` directory. The example for setuptools is for a package in `src`.
+
 The settings for Poetry, PDM and Flit also leave the tests out of the source distribution (sdist).
+
+Slimify links to this page instead of suggesting a setting when it can't be certain:
+
+- The wheel is from another backend, such as setuptools. Its settings depend on where your package is, and a wheel doesn't tell.
+- The files are next to your package instead of in it, such as `tests` at the top of the wheel. One of your settings includes them, so change that one.
+- The files are sources of compiled code, and the setting would leave them out of the sdist too. Then nobody could build your package from it.
+- A pattern would also match a file that the package uses.
 
 For the others:
 

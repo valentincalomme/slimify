@@ -9,11 +9,12 @@ import os
 import re
 import zipfile
 import zlib
-from collections.abc import Generator, Iterable, Iterator
+from collections.abc import Collection, Generator, Iterable, Iterator
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
+from slimify._advice import BuildAdvice, advise
 from slimify._progress import step
 from slimify._references import References, defines_tests, find_references, parse
 from slimify._rules import Category, categorize, is_test_filename
@@ -26,7 +27,14 @@ from slimify.settings import (
     matches,
 )
 
-__all__ = ["Category", "FlaggedFile", "InvalidWheelError", "Report", "inspect_wheel"]
+__all__ = [
+    "BuildAdvice",
+    "Category",
+    "FlaggedFile",
+    "InvalidWheelError",
+    "Report",
+    "inspect_wheel",
+]
 
 _LOG = logging.getLogger(__name__)
 
@@ -36,6 +44,7 @@ LOCAL_HEADER_SIZE = 30
 CENTRAL_HEADER_SIZE = 46
 
 METADATA = r"[^/]+\.dist-info/METADATA"
+WHEEL = r"[^/]+\.dist-info/WHEEL"
 
 
 class InvalidWheelError(Exception):
@@ -67,6 +76,8 @@ class Report:
     """Files that look unnecessary by name, but that the package refers to."""
     unmatched: tuple[UnmatchedPattern, ...]
     """Patterns in the settings that match no file of the package."""
+    advice: BuildAdvice | None
+    """How to leave the flagged files out of the build, or None if there are none."""
 
     @property
     def savings(self) -> int:
@@ -194,15 +205,30 @@ class WheelContents:
             flagged=tuple(sorted(flagged, key=lambda file: (-file.savings, file.path))),
             in_use=tuple(sorted(in_use)),
             unmatched=self.unmatched,
+            advice=self._advise([file.path for file in flagged]),
         )
+
+    def _advise(self, flagged: Collection[str]) -> BuildAdvice | None:
+        if not flagged:
+            return None
+        return advise(
+            self._read_metadata(WHEEL),
+            # Not where they are installed, because a backend that uses a .data
+            # directory has other settings for those files.
+            {PurePosixPath(name): self.candidates[name] for name in flagged},
+            [PurePosixPath(name) for name in self.files.keys() - set(flagged)],
+        )
+
+    def _read_metadata(self, pattern: str) -> str:
+        """Return the text of a metadata file, or nothing if there isn't exactly one."""
+        found = [name for name in self.files if re.fullmatch(pattern, name)]
+        text = self.archive.read(found[0]) if len(found) == 1 else b""
+        return text.decode(errors="replace")
 
     @functools.cached_property
     def target(self) -> Target:
         """Where the wheel can be installed."""
-        metadata = [n for n in self.files if re.fullmatch(METADATA, n)]
-        # Without it, or with more than one, nobody knows which Python it needs.
-        text = self.archive.read(metadata[0]) if len(metadata) == 1 else b""
-        return find_target(self.wheel.name, text.decode(errors="replace"))
+        return find_target(self.wheel.name, self._read_metadata(METADATA))
 
     def _find_candidates(self) -> Iterator[tuple[str, Category]]:
         siblings = frozenset(str(path) for path in self.installed.values())
