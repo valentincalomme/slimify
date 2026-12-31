@@ -45,6 +45,14 @@ Other packages may use your tests, and slimify can't see that. Use `--keep` for 
 
 A pattern is compared with the path once installed, such as `greetings/tests/data.csv`. A `*` matches any text, slashes included. The name of a directory covers everything in it. Put patterns between quotes, or your shell may fill them in.
 
+A pattern that matches nothing is often a typing mistake, so slimify warns about it:
+
+```console
+--8<-- "tests/usage/unmatched.console"
+```
+
+It is only a warning, because a pattern can be right for one wheel and match nothing in the next. If you give several wheels, slimify only names the patterns that match in none of them. `slimify check` doesn't warn about `--remove`, because those files are gone once a wheel is slimmed. Metadata and scripts never match, because slimify leaves those alone.
+
 Files that you keep are not changed either. To leave out only the comments of a file, or only its docstrings, [give it settings of its own](#settings-for-some-files).
 
 ## Code
@@ -213,7 +221,7 @@ Some files need something else than the rest. Maybe people read the comments in 
 
 Here all comments go, except for those in `greetings/core.py`. The docstrings go from `greetings/cli.py`, and from files and directories in `greetings` that start with an underscore.
 
-- `files` takes one pattern or a list. They work like [those of `--keep`](#choose-files-yourself).
+- `files` takes one pattern or a list. They work like [those of `--keep`](#choose-files-yourself), with the same warning if one matches nothing.
 - `comments` and `docstrings` take the same values as the general settings, and replace those for these files. Use `none` to leave them all in. What you leave out follows the general setting.
 - `forbid-comments` works here too. If you [forbid comments](privacy.md#let-slimify-guard-it) and let a module keep them, set it to `none` for that module, or `slimify check` fails.
 - If several overrides set the same thing for a file, the last one wins. So put the exceptions below the rule.

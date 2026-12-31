@@ -1,0 +1,10 @@
+# Checks and formats TOML. Tombi finds this file by itself, as do editors.
+toml-version = "v1.0.0"
+
+[format.rules]
+indent-width = 4
+trailing-comment-space-width = 1
+
+[schema]
+# With schemas, it sorts the tables of pyproject.toml and downloads the rules for that
+enabled = false

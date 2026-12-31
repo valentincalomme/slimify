@@ -43,6 +43,10 @@ What someone chose to keep is accepted. A module that can't be read is not, beca
 
 The price is that slimify reads the conditions in requirements, such as `python_version < "3.12"`, with a small piece of code of its own.
 
+### Colours of our own instead of Rich
+
+*Decided* that the command line has colour and shows progress, and a *working choice* to write the codes for that ourselves. Rich looks better, but with the packages that it needs it is a download of about 1.7 MB, more than 30 times as large as slimify. The little that slimify needs is in `_terminal`. The price is that there are no tables or boxes, and that we have to look after consoles on Windows ourselves.
+
 ### Python 3.11 and later
 
 *Decided.* Every version that is supported is tested, and the next one is tried early.
@@ -66,6 +70,10 @@ The price is that slimify reads the conditions in requirements, such as `python_
 *Decided* that patterns can include or exclude files, and give some files other rules. A *working choice* how: a list of `overrides`, as in mypy and ty, where the last match wins. A list has an order, and the keys of a TOML table don't.
 
 Overrides only work in a file. An option for them would need a small language of its own, for something that belongs in the repository anyway. They stay in force next to `--comments` and `--docstrings`, because they often protect code that would break.
+
+### A pattern that matches nothing is a warning
+
+*Decided* that slimify says so, because a typing mistake in `keep` can remove a file that someone wanted to protect. A *working choice* that it is not an error. A file can be in the wheel for Windows only, and slimming a wheel for the second time leaves nothing for `remove` to match.
 
 ### Comments for slimify stay
 
@@ -154,6 +162,10 @@ The price is that these texts also have to work in a terminal, so they have no l
 ### Full coverage, with property tests
 
 *Decided.* The fast tests cover every line and branch. Hypothesis helps where a rule holds for every input. Mutation testing is useful now and then, but developers run it by hand and it isn't part of the repository.
+
+### Tools have their settings in `.config`
+
+*Decided.* `pyproject.toml` is only about the package, and each tool has its own file in `.config`. A diff then shows which of the two changed, and the top of the repository stays short. The price is that most tools don't look there, so without `just` they need an option to [find their settings](setup.md#where-the-settings-are).
 
 ### Existing tools over our own scripts
 

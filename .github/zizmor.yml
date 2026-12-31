@@ -1,0 +1,6 @@
+# Settings of zizmor, which finds security problems in workflows
+rules:
+  # It wants `$/` instead of `./` everywhere. Actionlint can't check a workflow that is called
+  # that way yet, and ci.yml tests the action as it was checked out.
+  self-repository:
+    disable: true

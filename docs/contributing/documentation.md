@@ -56,7 +56,7 @@ wheel -> [inspect; slim]
 ```
 ````
 
-`draw` in `docs/commands.py` turns each block into a drawing when the site is built, so no picture is stored in the repository. A mistake in a diagram fails `just docs`. With mise, D2 is downloaded the first time that you build the site, about 20 MB. Its version is in `mise.docs.toml`. Without mise, [install D2 yourself](setup.md#on-your-own-system). On GitHub you only see the code of the diagram.
+`draw` in `docs/commands.py` turns each block into a drawing when the site is built, so no picture is stored in the repository. A mistake in a diagram fails `just docs`. With mise, D2 is downloaded the first time that you build the site, about 20 MB. Its version is in `.config/mise.docs.toml`. Without mise, [install D2 yourself](setup.md#on-your-own-system). On GitHub you only see the code of the diagram.
 
 The colours come from `docs/assets/extra.css`, so that a diagram fits the site in light and dark mode. It only has the colours that our diagrams use now. If you use another kind of shape, look at it in both modes, and add its colours there.
 
@@ -68,7 +68,7 @@ The texts are Markdown in the reference and plain text in the terminal. Put valu
 
 Both pages are templates for the layout, and `docs/commands.py` hands them the parser. Zensical fills them in with [macros](https://zensical.org/docs/compatibility/mkdocs/plugins/), which are only on for pages that ask for them. On GitHub you only see the templates. `just serve-docs` shows a change in `_options.py` after a restart.
 
-The table of commands in [Set up the project](setup.md#commands) comes from the comments in the `justfile` in the same way.
+The table of commands in [Set up the project](setup.md#commands) comes from the comments in the `justfile` in the same way, and the table in [Raise an issue](issues.md) from the forms in `.github/ISSUE_TEMPLATE`.
 
 ## Tests that guard the documentation
 
@@ -93,19 +93,19 @@ Each push to `main` publishes the documentation.
 
 ## Dead links
 
-`just links` builds the site and opens every link in it, in the README, in `CONTRIBUTING.md` and in the comments of the code, with [lychee](https://lychee.cli.rs). Links to a heading fail too when the heading is gone. Links in code blocks are left out, because they are often made up.
+`just links` builds the site and opens every link in it, in the README, in `CONTRIBUTING.md`, in `.github/SECURITY.md` and in the comments of the code, with [lychee](https://lychee.cli.rs). Links to a heading fail too when the heading is gone. Links in code blocks are left out, because they are often made up.
 
 The `links` workflow does the same each time the documentation is published, and every Monday, because other sites change without us. When it finds a dead link, GitHub sends an email. The documentation is published anyway, so a site that is down for a moment never holds back a fix.
 
-If a link works in a browser but not in the check, add it to `exclude` in `lychee.toml`, with the reason.
+If a link works in a browser but not in the check, add it to `exclude` in `.config/lychee.toml`, with the reason.
 
 ## The terminal recording
 
 At the top of the README and the documentation is a recording of the terminal. [VHS](https://github.com/charmbracelet/vhs) makes it from the script `docs/demo.tape`. It is not in the repository. The `deploy-docs` workflow makes it when the documentation is published, and both show it from `https://valentincalomme.github.io/slimify/assets/demo.gif`. If nothing changed in the script, the code or the example wheel, the workflow uses the last recording again. If a command in the script fails, nothing is published, and the site stays as it was.
 
-When a pull request changes a `.tape` file, or the output of its commands in `tests/usage/inspect.console` and `slim.console`, the `record` workflow makes a preview. Open the run under "Checks", and look at `demo.gif` under "Artifacts". So you don't need VHS yourself. You can also start the [workflow](https://github.com/valentincalomme/slimify/actions/workflows/record.yml) by hand on your branch.
+When a pull request changes a `.tape` file, the output of its commands in `tests/usage/inspect.console` and `slim.console`, or the modules with the text and colours, `_as_text` and `_terminal`, the `record` workflow makes a preview. Open the run under "Checks", and look at `demo.gif` under "Artifacts". So you don't need VHS yourself. You can also start the [workflow](https://github.com/valentincalomme/slimify/actions/workflows/record.yml) by hand on your branch.
 
-To try out a script, use `just record`, and open `site/assets/demo.gif`. The first time, [mise](https://mise.jdx.dev) downloads VHS, ffmpeg and the font, about 70 MB. `mise install` leaves them out, because few people need them. The versions are in `mise.record.toml`, and the workflows use the same ones. On macOS and Windows, VHS only finds fonts that are installed on the system, so install [JetBrains Mono](https://www.jetbrains.com/lp/mono/) yourself there. Without it, the recording has another font.
+To try out a script, use `just record`, and open `site/assets/demo.gif`. The first time, [mise](https://mise.jdx.dev) downloads VHS, ffmpeg and the font, about 70 MB. `mise install` leaves them out, because few people need them. The versions are in `.config/mise.record.toml`, and the workflows use the same ones. On macOS and Windows, VHS only finds fonts that are installed on the system, so install [JetBrains Mono](https://www.jetbrains.com/lp/mono/) yourself there. Without it, the recording has another font.
 
 ## Files that a tool makes
 

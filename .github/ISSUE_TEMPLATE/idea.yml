@@ -1,11 +1,22 @@
-name: Idea or question
-description: Suggest something new, or ask something that the documentation doesn't answer.
+name: Idea
+description: Suggest something that slimify should do, or do differently.
 labels: [enhancement]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        The [list of ideas](https://valentincalomme.github.io/slimify/contributing/ideas/) has what may come later, and the [design decisions](https://valentincalomme.github.io/slimify/contributing/decisions/) say why some things are left out.
+
   - type: textarea
-    id: idea
+    id: goal
     attributes:
       label: What would you like to do?
       description: Describe what you want to reach, and how you do it now.
     validations:
       required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: How could slimify help?
+      description: If you have something in mind, show it, such as a command with the output that you would like to see.

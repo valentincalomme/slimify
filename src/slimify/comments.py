@@ -4,6 +4,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from slimify._progress import track
 from slimify._source import CannotSlimError
 from slimify._source import find_comments as find_in_source
 from slimify.inspection import open_wheel
@@ -50,7 +51,7 @@ def find_comments(
     unreadable: list[str] = []
     with open_wheel(wheel, settings) as contents:
         skipped = {file.path for file in contents.report().flagged} | contents.kept
-        for name, path in contents.installed.items():
+        for name, path in track(contents.installed.items(), "Looking for comments"):
             if name in skipped or path.suffix not in SUFFIXES:
                 continue
             kinds = settings.for_file(path).forbid_comments

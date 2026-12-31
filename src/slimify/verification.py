@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from slimify._log import redact
+from slimify._progress import step
 from slimify.inspection import WheelContents, open_wheel
 from slimify.settings import Settings
 
@@ -180,6 +181,7 @@ def _import_all(
     with tempfile.TemporaryDirectory(
         prefix="slimify-", ignore_cleanup_errors=True
     ) as directory:
+        step(f"Importing {len(modules)} modules from {Path(wheel).name}")
         with zipfile.ZipFile(wheel) as archive:
             archive.extractall(directory)
         return import_modules(Path(directory), modules)

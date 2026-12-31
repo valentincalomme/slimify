@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, TypeVar
 
 from slimify._log import redact, run
+from slimify._progress import step, track
 from slimify.inspection import open_wheel
 from slimify.settings import Settings
 
@@ -356,6 +357,7 @@ def _ask_pip(
     chosen = f"[{','.join(extras)}]" if extras else ""
     with tempfile.TemporaryDirectory(prefix="slimify-") as directory:
         report = Path(directory, "report.json")
+        step("Asking pip what it would install")
         output = _run_pip(
             "install",
             "--dry-run",
@@ -388,6 +390,7 @@ def download_wheel(
     if not re.fullmatch(r"\w[\w.-]*\s*([<>=!~]=?=?[\w.*+!<>=~, -]+)?", requirement):
         msg = f"{requirement!r} is not the name of a package, use for example rich"
         raise DependencyError(msg)
+    step(f"Downloading {requirement}")
     _download(directory, [requirement], index_url)
     [wheel] = directory.glob("*.whl")
     return wheel
@@ -440,13 +443,15 @@ def _measure_sizes(
     """Return the size of each download, from the report of pip about them."""
     with ThreadPoolExecutor() as pool:
         urls = [item["download_info"]["url"] for item in installed.values()]
-        found = dict(zip(installed, pool.map(_download_size, urls), strict=True))
+        names = track(installed, "Looking up sizes")
+        found = dict(zip(names, pool.map(_download_size, urls), strict=True))
     sizes = {name: size for name, size in found.items() if size is not None}
 
     # A private index often wants a password, which pip can get from many places: the
     # address, a netrc file, a keyring. Slimify leaves passwords to pip, so that it
     # never has to find or keep one. The price is a download of these files.
     if unknown := installed.keys() - sizes.keys():
+        step(f"Downloading {len(unknown)} packages to measure them")
         with tempfile.TemporaryDirectory(prefix="slimify-") as directory:
             requirements = [_pinned(installed[name]) for name in sorted(unknown)]
             _download(Path(directory), requirements, index_url)

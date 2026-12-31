@@ -1,5 +1,5 @@
-# Added to the settings in pyproject.toml
-extend = "../pyproject.toml"
+# Added to the settings for all code
+extend = "../.config/ruff.toml"
 
 [lint]
 ignore = [

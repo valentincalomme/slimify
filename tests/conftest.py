@@ -44,6 +44,13 @@ def index(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 @pytest.fixture(autouse=True)
+def no_forced_colors(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Leave colours to the tests, whatever the person who runs them prefers."""
+    for name in ("NO_COLOR", "FORCE_COLOR", "TERM"):
+        monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(autouse=True)
 def pip_prefix(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep pip away from the environment of the tests.
 

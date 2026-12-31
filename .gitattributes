@@ -1,9 +1,7 @@
 # Files that a tool writes. GitHub collapses them in a pull request and leaves them out of
 # the language statistics. Files that are only partly generated, such as the changelog and
 # the .console examples, are not listed, because their changes are worth reading.
-/mise.docs.lock linguist-generated
-/mise.lock linguist-generated
-/mise.record.lock linguist-generated
+/.config/*.lock linguist-generated
 /uv.lock linguist-generated
 # Made by slimify from original.txt
 /tests/usage/code/*.txt linguist-generated

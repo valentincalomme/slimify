@@ -1,4 +1,4 @@
-# Only mise is added here. It installs the other tools, with the versions in mise.toml.
+# Only mise is added here. It installs the other tools, with the versions in .config/mise.toml.
 FROM jdxcode/mise:2026.12.21 AS mise
 
 FROM mcr.microsoft.com/devcontainers/base:ubuntu26.04

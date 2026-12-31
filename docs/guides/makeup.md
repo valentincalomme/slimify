@@ -18,6 +18,7 @@ Add `--build` instead of a wheel to build the project in the current directory a
 - Code, comments and docstrings are parts of the same modules. Slimify measures how much smaller each module gets without its comments, and then without its docstrings.
 - "Compiled code" is files such as `.so` and `.pyd`, "Type stubs" is `.pyi` files, and "Other files" is everything else that is installed, such as data.
 - "Metadata" is what installers need, and the end of the zip file.
+- In a terminal, each part also has a bar, which compares it with the largest part. Yellow bars are unnecessary files.
 - "Unnecessary" marks files that `slimify slim` removes. [Slim a wheel](slimming.md#unnecessary-files) explains how it finds them.
 
 Comments and docstrings count in full here, licences included. What `slimify slim` can save is a little less, because it keeps some of them.

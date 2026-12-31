@@ -2,10 +2,9 @@
 
 A pull request makes one change that you can describe in one sentence. If its title needs the word "and", it is probably two. Start each one from `main`, not from another open pull request.
 
-
 ## The format of commits and titles
 
-Pull requests are squashed:each becomes one commit on `main`, with the title of the pull request as its first line and your commits listed below it. So the title and every commit have the same format:
+Pull requests are squashed: each becomes one commit on `main`, with the title of the pull request as its first line and your commits listed below it. So the title and every commit have the same format:
 
 ```text
 feat: limit the size of a wheel
@@ -30,7 +29,7 @@ such a wheel is released.
 | `ci` | The workflows on GitHub changed |
 | `chore` | Nothing above fits |
 
-`just install` adds a git hook that checks each message when you commit. A pull request checks its title and all its commits. [Commitizen](https://commitizen-tools.github.io/commitizen/) does this, with a pattern in `pyproject.toml`. Messages that git writes for a merge or a revert are fine as they are.
+`just install` adds a git hook that checks each message when you commit. A pull request checks its title and all its commits. [Commitizen](https://commitizen-tools.github.io/commitizen/) does this, with a pattern in `.config/commitizen.toml`. Messages that git writes for a merge or a revert are fine as they are.
 
 If a commit fails the check, `just check-commits` shows which one. Change the last message with `git commit --amend`, or older ones with `git rebase -i origin/main`, and push with `--force-with-lease`.
 

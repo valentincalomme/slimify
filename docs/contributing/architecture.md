@@ -22,6 +22,8 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `_references` | Finds what a module mentions, with `ast` |
 | `_source` | Removes comments and docstrings from the source of a module |
 | `_trim` | Shortens the text of one docstring |
+| `_progress` | Passes on how far a function is, if someone asked for that |
+| `_terminal` | Adds colours to text or takes them out, and draws the line with the progress |
 | `_log` | Runs other programs, and hides passwords in what gets logged |
 | `_options` | Describes the commands and options, with their texts for `--help` and the reference |
 | `_as_text` | Turns reports into text and Markdown |
@@ -37,7 +39,7 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 direction: down
 cli -> [_options; _as_json; comments; badge; _build; _config]
 [_options; _as_json] -> _as_text
-_as_text -> [diagnosis; makeup; dependencies]
+_as_text -> [diagnosis; makeup; dependencies; _terminal]
 diagnosis -> [slimming; verification]
 [slimming; makeup; comments] -> [inspection; _source]
 [verification; dependencies] -> inspection
@@ -45,7 +47,7 @@ inspection -> [_rules; _references]
 _source -> [_references; _trim]
 ```
 
-An arrow means "uses". To keep the picture readable, it leaves out `settings` and `_log`, which almost every module uses, and arrows that only skip a step. Arrows only go down: only `cli` prints anything, and only `cli` and `_options` know about options.
+An arrow means "uses". To keep the picture readable, it leaves out `settings`, `_log` and `_progress`, which many modules use, and arrows that only skip a step. Arrows only go down: only `cli` decides what gets printed, and only `cli` and `_options` know about options.
 
 ## What happens during `slimify slim`
 
@@ -66,6 +68,10 @@ A dry run does the same, and leaves out the move. That is why its numbers are ex
 **Unsure means unchanged.** `slim_source` raises `CannotSlimError` when it can't change a module safely. The module then stays as it was, and the report gives the reason. An unknown setting is an error, because ignoring it would hide a typing mistake.
 
 **Everything can be followed.** Each module logs its steps with `logging`, always at the level `DEBUG`, and only `cli` decides whether to show them. Log a step when it explains a result, such as why a file stays. Start other programs with `run` from `_log`, which logs them. Give a text that can hold an address to `redact`, so that a password never gets into a log.
+
+**Long work says how far it is.** Loop over the files of a wheel with `track` from `_progress`, and call `step` before something that can't be counted, such as running pip. Nothing happens with that unless `cli` listens, which it only does for someone at a terminal.
+
+**Colour never carries the message.** `_as_text` uses the functions in `_terminal`, such as `bold` and `green`, and `show` takes the colours out again when they can't be shown. So the text has to say the same without them. Only the bars next to the sizes are gone then.
 
 **The same input gives the same wheel.** Order, dates and permissions are copied from the original, and nothing is random. Only the compression differs a little between versions of Python.
 

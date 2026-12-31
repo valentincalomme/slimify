@@ -4,6 +4,7 @@ Thank you for helping! Everything you need is in the [documentation for contribu
 
 | You want to | Read |
 | --- | --- |
+| Report a problem, suggest something or ask a question | [Raise an issue](https://valentincalomme.github.io/slimify/contributing/issues/) |
 | Start with a small change | [Make your first change](https://valentincalomme.github.io/slimify/contributing/first-change/) |
 | Install the tools, or look up a command | [Set up the project](https://valentincalomme.github.io/slimify/contributing/setup/) |
 | Commit, or open a pull request | [Commits and pull requests](https://valentincalomme.github.io/slimify/contributing/pull-requests/) |

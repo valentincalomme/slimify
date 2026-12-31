@@ -11,9 +11,11 @@ import sys
 import textwrap
 from collections.abc import (
     Callable,
+    Container,
     Generator,
     Iterable,
     Mapping,
+    Sequence,
 )
 from contextlib import contextmanager
 from pathlib import Path
@@ -35,7 +37,6 @@ from slimify._as_text import (
     inspection_as_markdown,
     inspection_as_text,
     makeup_section,
-    printable,
     shorten_list,
     slimming_as_text,
 )
@@ -43,6 +44,16 @@ from slimify._build import BuildError, build_wheel
 from slimify._config import format_settings
 from slimify._log import redact
 from slimify._options import build_parser
+from slimify._terminal import (
+    ProgressLine,
+    bold,
+    green,
+    is_terminal,
+    printable,
+    red,
+    show,
+    yellow,
+)
 from slimify.badge import badge_json, badge_markdown
 from slimify.comments import find_comments
 from slimify.dependencies import (
@@ -57,6 +68,7 @@ from slimify.diagnosis import (
 )
 from slimify.inspection import (
     InvalidWheelError,
+    Report,
     inspect_wheel,
 )
 from slimify.makeup import measure_wheel
@@ -173,8 +185,20 @@ def _inspect(options: argparse.Namespace, settings: Settings) -> int:
         texts = [
             inspection_as_text(*report, show_all=options.all) for report in reports
         ]
-        print("\n\n".join(texts))
+        show("\n\n".join(texts), sys.stdout)
+    if not code:
+        _warn_unmatched([report for report, *_ in reports], settings)
     return code
+
+
+@contextmanager
+def _show_progress() -> Generator[ProgressLine | None]:
+    """Show how far slimify is, if someone is looking and there is no log to look at."""
+    if _LOG.isEnabledFor(logging.DEBUG) or not is_terminal(sys.stderr):
+        yield None
+        return
+    with ProgressLine(sys.stderr) as line:
+        yield line
 
 
 def _read_extras(options: argparse.Namespace, other: str, *, needed: bool) -> list[str]:
@@ -200,10 +224,14 @@ def _find_wheels(
         return
     with TemporaryDirectory(prefix="slimify-") as directory:
         if package is not None:
-            index_url = settings.index_url
-            yield [str(download_wheel(package, Path(directory), index_url=index_url))]
-            return
-        yield [str(build_wheel(Path.cwd(), Path(directory)))]
+            with _show_progress():
+                wheel = download_wheel(
+                    package, Path(directory), index_url=settings.index_url
+                )
+        else:
+            with _show_progress():
+                wheel = build_wheel(Path.cwd(), Path(directory))
+        yield [str(wheel)]
 
 
 def _slim(options: argparse.Namespace, settings: Settings) -> int:
@@ -223,7 +251,9 @@ def _slim(options: argparse.Namespace, settings: Settings) -> int:
         print(json.dumps([slimming_as_dict(report) for report in reports], indent=2))
     elif reports:
         texts = [slimming_as_text(report, show_all=options.all) for report in reports]
-        print("\n\n".join(texts))
+        show("\n\n".join(texts), sys.stdout)
+    if not code:
+        _warn_unmatched(reports, settings)
     return code
 
 
@@ -235,15 +265,19 @@ def _check(options: argparse.Namespace, settings: Settings) -> int:
             wheels,
             lambda wheel: _check_wheel(wheel, settings, extras, show_all=options.all),
         )
-    for text, passed in results:
-        print(text)
-        code = code or int(not passed)
-    return code
+    for _, text, _ in results:
+        show(text, sys.stdout)
+    if not code:
+        # In a wheel that was slimmed, what had to be removed is gone.
+        reports = [report for report, *_ in results]
+        _warn_unmatched(reports, settings, leave_out={"remove"})
+    return code or int(not all(passed for *_, passed in results))
 
 
 def _check_wheel(
     wheel: str, settings: Settings, extras: Iterable[str], *, show_all: bool
-) -> tuple[str, bool]:
+) -> tuple[Report, str, bool]:
+    """Return what is in the wheel, what to print about it, and whether it passes."""
     report = inspect_wheel(wheel, settings)
     problems: list[str] = []
     details: list[str] = []
@@ -279,9 +313,10 @@ def _check_wheel(
         found, sections = _check_comments(wheel, settings, show_all=show_all)
         problems += found
         details += sections
-    name = f"{printable(report.wheel.name)} ({size})"
-    lines = [f"{name}: {'; '.join(problems) or 'ok'}", *details]
-    return "\n".join(lines), not problems
+    name = f"{bold(printable(report.wheel.name))} ({size})"
+    result = red("; ".join(problems)) if problems else green("ok")
+    lines = [f"{name}: {result}", *details]
+    return report, "\n".join(lines), not problems
 
 
 def _check_comments(
@@ -297,27 +332,30 @@ def _check_comments(
             f"{c.path}:{c.line}  {textwrap.shorten(c.text, MESSAGE_LENGTH)}"
             for c in report.comments
         ]
-        details += ["", "Comments:", *shorten_list(entries, show_all=show_all)]
+        details += ["", bold("Comments:"), *shorten_list(entries, show_all=show_all)]
     if report.unreadable:
         # Passing would suggest that there is nothing in them.
         problems.append(f"{count_files(report.unreadable)} that can't be searched")
-        details += ["", "This Python version can't read:"]
+        details += ["", bold("This Python version can't read:")]
         details += shorten_list(report.unreadable, show_all=show_all)
     return problems, details
 
 
 def _verify(options: argparse.Namespace, _: Settings) -> int:
-    result = verify_wheel(options.before, options.after)
-    for difference in result.differences:
-        print(f"{difference.module}: {printable(difference.problem)}")
+    with _show_progress():
+        result = verify_wheel(options.before, options.after)
+    lines = [
+        f"{bold(difference.module)}: {red(printable(difference.problem))}"
+        for difference in result.differences
+    ]
     if result.not_importable:
-        print(
-            f"Not compared, because the original can't be imported here: "
-            f"{', '.join(result.not_importable)}"
-        )
+        reason = yellow("Not compared, because the original can't be imported here:")
+        lines.append(f"{reason} {', '.join(result.not_importable)}")
     compared, different = len(result.compared), len(result.differences)
-    print(f"Compared {compared} module{'' if compared == 1 else 's'}: ", end="")
-    print(f"{different} changed." if different else "no differences.")
+    outcome = red(f"{different} changed") if different else green("no differences")
+    modules = f"{compared} module{'' if compared == 1 else 's'}"
+    lines.append(f"Compared {modules}: {outcome}.")
+    show("\n".join(lines), sys.stdout)
     if not compared:
         msg = "nothing could be compared, are the dependencies installed?"
         return _fail(msg, needs_log=True)
@@ -335,21 +373,19 @@ def _diagnose(options: argparse.Namespace, settings: Settings) -> int:
             msg = "the output would replace the wheel, choose another directory"
             raise SettingsError(msg)
 
-    def show(need: Need) -> None:
-        print(f"Needed: {printable(describe_item(need.item))}", file=sys.stderr)
+    with _show_progress() as line:
 
-    diagnosis = diagnose_wheel(
-        wheel,
-        options.output,
-        settings,
-        options.test_command,
-        # A search can take minutes, so show that something happens.
-        on_need=show if sys.stderr.isatty() else None,
-    )
+        def show_need(need: Need) -> None:
+            if line is not None:
+                line.write(f"{bold('Needed:')} {printable(describe_item(need.item))}")
+
+        diagnosis = diagnose_wheel(
+            wheel, options.output, settings, options.test_command, on_need=show_need
+        )
     if options.json:
         print(json.dumps(diagnosis_as_dict(diagnosis), indent=2))
     else:
-        print(diagnosis_as_text(diagnosis, show_all=options.all))
+        show(diagnosis_as_text(diagnosis, show_all=options.all), sys.stdout)
     return 0
 
 
@@ -360,7 +396,8 @@ def _config(_: argparse.Namespace, settings: Settings) -> int:
 
 def _badge(options: argparse.Namespace, settings: Settings) -> int:
     if options.after is None:
-        report = slim_wheel(options.before, None, settings)
+        with _show_progress():
+            report = slim_wheel(options.before, None, settings)
         size, new_size = report.size, report.new_size
     else:
         size = inspect_wheel(options.before).size
@@ -393,7 +430,8 @@ def _for_each_wheel(
     code = 0
     for wheel in [path for given in wheels for path in _expand(given)]:
         try:
-            results.append(action(wheel))
+            with _show_progress():
+                results.append(action(wheel))
         except (
             InvalidWheelError,
             SettingsError,
@@ -407,14 +445,39 @@ def _for_each_wheel(
     return results, code
 
 
+def _warn_unmatched(
+    reports: Sequence[Report | SlimReport],
+    settings: Settings,
+    leave_out: Container[str] = (),
+) -> None:
+    """Name the patterns that match nothing in any of the wheels.
+
+    One that only matches in some of them is fine, such as a file for Windows. So don't
+    call this if a wheel can't be read, because nobody knows what is in that one.
+    """
+    # The same settings apply to all wheels, so every report has the same order.
+    for found in reports[0].unmatched:
+        if found.setting in leave_out:
+            continue
+        if all(found in report.unmatched for report in reports):
+            message = (
+                f"{found.setting}: {found.pattern!r} matches no file in the package "
+                f"(from {settings.origins[found.setting]})"
+            )
+            show(
+                f"{bold('slimify:')} {yellow('warning:')} {_safe_lines(message)}",
+                sys.stderr,
+            )
+
+
 def _fail(
     message: str, error: Exception | None = None, *, needs_log: bool = False
 ) -> int:
-    print(f"slimify: {_safe_lines(message)}", file=sys.stderr)
+    show(f"{bold(red('slimify:'))} {_safe_lines(message)}", sys.stderr)
     if error is not None:
         _LOG.debug("the error came from here", exc_info=error)
     if needs_log and not _LOG.isEnabledFor(logging.DEBUG):
-        print("Add --verbose to see what slimify did.", file=sys.stderr)
+        show("Add --verbose to see what slimify did.", sys.stderr)
     return 2
 
 
