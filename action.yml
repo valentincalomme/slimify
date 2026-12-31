@@ -57,6 +57,8 @@ runs:
         # Someone who runs a failed job again can ask GitHub for debug logging.
         SLIMIFY_VERBOSE: ${{ env.SLIMIFY_VERBOSE || runner.debug }}
         SLIMIFY_FORBID_COMMENTS: ${{ inputs.forbid-comments || env.SLIMIFY_FORBID_COMMENTS }}
+        # The log of a job shows colours, but slimify can't tell that by itself.
+        FORCE_COLOR: "1"
         SLIMIFY_ACTION: ${{ github.action_path }}
       # Slimify has no dependencies, so it runs without being installed.
       run: |

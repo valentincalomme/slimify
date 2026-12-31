@@ -2,6 +2,16 @@
 
 from collections.abc import Collection, Sequence, Sized
 
+from slimify._terminal import (
+    bar,
+    bold,
+    cyan,
+    dim,
+    green,
+    printable,
+    red,
+    yellow,
+)
 from slimify.dependencies import Dependencies, Package
 from slimify.diagnosis import Diagnosis, Need, Problem
 from slimify.inspection import Category, FlaggedFile, Report
@@ -12,6 +22,9 @@ from slimify.verification import Verification
 
 SHOWN_PER_CATEGORY = 10
 MESSAGE_LENGTH = 200
+BAR_WIDTH = 20
+# What is left of 80 columns after the numbers in front of the bars, and a gap
+ROOM_FOR_BARS = 57
 
 KIND_TITLES = {
     Kind.CODE: "Code",
@@ -41,7 +54,8 @@ def inspection_as_text(
 ) -> str:
     """Return what `slimify inspect` prints about one wheel."""
     size, installed = format_size(report.size), format_size(makeup.installed_size)
-    lines = [f"{printable(report.wheel.name)} ({size}, {installed} installed)", ""]
+    name = bold(printable(report.wheel.name))
+    lines = [f"{name} ({size}, {installed} installed)", ""]
     lines += [*makeup_section(makeup), ""]
     if dependencies is not None:
         section = dependencies_section(dependencies, report.size, show_all=show_all)
@@ -62,10 +76,10 @@ def inspection_as_text(
     if report.flagged:
         lines.append(
             f"Without {count_files(report.flagged)}, the wheel would be about "
-            f"{format_size(report.savings)} ({report.savings_percent:.1f}%) smaller."
+            f"{_highlight_savings(report.savings, report.savings_percent)} smaller."
         )
     else:
-        lines.append("No unnecessary files found.")
+        lines.append(green("No unnecessary files found."))
     return "\n".join(lines)
 
 
@@ -122,9 +136,9 @@ def slimming_as_text(
 ) -> str:
     """Return what `slimify slim` prints about one wheel."""
     size, new_size = format_size(report.size), format_size(report.new_size)
-    lines = [f"{printable(report.wheel.name)} ({size})", ""]
+    lines = [f"{bold(printable(report.wheel.name))} ({size})", ""]
     if report.removed:
-        lines += [f"Removed {count_files(report.removed)}:"]
+        lines += [bold(f"Removed {count_files(report.removed)}:")]
         lines += shorten_list([file.path for file in report.removed], show_all=show_all)
         lines += [""]
     if report.changed:
@@ -137,11 +151,12 @@ def slimming_as_text(
             "",
         ]
     if report.skipped:
-        lines += [f"Left {count_files(report.skipped)} unchanged, to be safe:"]
+        lines += [yellow(f"Left {count_files(report.skipped)} unchanged, to be safe:")]
         entries = [f"{file.path}: {file.reason}" for file in report.skipped]
         lines += [*shorten_list(entries, show_all=show_all), ""]
     if report.reads_docstrings:
-        lines += ["These files read docstrings, so compare the wheels with verify:"]
+        warning = "These files read docstrings, so compare the wheels with verify:"
+        lines += [yellow(warning)]
         lines += shorten_list(report.reads_docstrings, show_all=show_all)
         lines += [""]
 
@@ -150,13 +165,16 @@ def slimming_as_text(
     else:
         verb = "Would be" if report.output is None else "Now"
         # Another program can have compressed the original better than Python does.
-        difference = "smaller" if report.savings >= 0 else "larger"
         percent = f"{abs(report.savings_percent):.1f}%"
-        lines.append(f"{verb} {new_size}, {percent} {difference}.")
+        smaller = report.savings >= 0
+        difference = green(f"{percent} smaller") if smaller else f"{percent} larger"
+        lines.append(f"{verb} {new_size}, {difference}.")
     if verification is not None:
         lines.append(verification_as_text(verification))
     if verification is not None and not verification.passed:
-        lines.append("Nothing was written, because the smaller wheel may be broken.")
+        lines.append(
+            red("Nothing was written, because the smaller wheel may be broken.")
+        )
     elif report.output is None:
         lines.append("This was a dry run, so nothing was written.")
     else:
@@ -167,16 +185,16 @@ def slimming_as_text(
 def verification_as_text(verification: Verification) -> str:
     """Return what `slimify verify` prints."""
     lines = [
-        f"{difference.module}: {printable(difference.problem)}"
+        f"{bold(difference.module)}: {red(printable(difference.problem))}"
         for difference in verification.differences
     ]
     if verification.not_importable:
-        names = ", ".join(verification.not_importable)
-        lines += [f"Not compared, because the original can't be imported here: {names}"]
+        reason = yellow("Not compared, because the original can't be imported here:")
+        lines.append(f"{reason} {', '.join(verification.not_importable)}")
     compared, different = len(verification.compared), len(verification.differences)
-    result = f"{different} changed" if different else "no differences"
+    outcome = red(f"{different} changed") if different else green("no differences")
     modules = f"{compared} module{'' if compared == 1 else 's'}"
-    lines += [f"Compared {modules}: {result}."]
+    lines.append(f"Compared {modules}: {outcome}.")
     return "\n".join(lines)
 
 
@@ -184,7 +202,7 @@ def diagnosis_as_text(diagnosis: Diagnosis, *, show_all: bool) -> str:
     """Return what `slimify diagnose` prints."""
     report = diagnosis.report
     lines = [
-        f"{printable(report.wheel.name)} ({format_size(report.size)})",
+        f"{bold(printable(report.wheel.name))} ({format_size(report.size)})",
         "",
         f"Tried to remove {_count_items(diagnosis.tried)}.",
     ]
@@ -200,14 +218,15 @@ def diagnosis_as_text(diagnosis: Diagnosis, *, show_all: bool) -> str:
 
     lines.append("")
     if diagnosis.not_importable:
-        lines += ["Not checked, because the original can't be imported here:"]
+        lines += [yellow("Not checked, because the original can't be imported here:")]
         lines += [*shorten_list(diagnosis.not_importable, show_all=show_all), ""]
     if not diagnosis.needs:
-        lines.append("Nothing breaks.")
+        lines.append(green("Nothing breaks."))
     size = format_size(report.new_size)
     rest = " without the rest" if diagnosis.needs else ""
     verb = "Would be" if report.output is None else "Now"
-    lines.append(f"{verb} {size}{rest}, {report.savings_percent:.1f}% smaller.")
+    smaller = green(f"{report.savings_percent:.1f}% smaller")
+    lines.append(f"{verb} {size}{rest}, {smaller}.")
     if extra := report.new_size - diagnosis.size_without_needs:
         lines.append(f"What is needed takes {format_size(extra)}.")
     if report.output is not None:
@@ -222,14 +241,16 @@ def _need_section(needs: Sequence[Need], *, show_all: bool) -> list[str]:
         where = f"{problem.path}:{problem.line}"
     elif problem.module is not None:
         where = f"import {problem.module}"
-    lines = [f"{printable(where)} needs {_count_items([n.item for n in needs])}:"]
+    needed = _count_items([n.item for n in needs])
+    lines = [f"{bold(printable(where))} needs {needed}:"]
     lines += shorten_list([describe_item(n.item) for n in needs], show_all=show_all)
     if problem.code:
         lines.append(f"Code: {printable(problem.code)}")
     message = printable(problem.message)
     if len(message) > MESSAGE_LENGTH and not show_all:
         message = f"{message[:MESSAGE_LENGTH]}..."
-    return [*lines, f"Problem: {message}", f"Tip: {find_tip(needs[0].item, problem)}"]
+    tip = f"{green('Tip:')} {find_tip(needs[0].item, problem)}"
+    return [*lines, f"{yellow('Problem:')} {message}", tip]
 
 
 def find_tip(item: Item, problem: Problem) -> str:
@@ -279,13 +300,22 @@ def describe_item(item: Item) -> str:
 
 def makeup_section(makeup: Makeup) -> list[str]:
     """Return the lines that show what a wheel is made of."""
-    lines = ["Made of:"]
+    lines = [bold("Made of:")]
+    longest = max(len(_title(part.kind)) for part in makeup.parts)
+    # The bars get the space that the numbers in front and the titles leave
+    width = min(BAR_WIDTH, ROOM_FOR_BARS - longest)
     for part in makeup.parts:
-        share = f"{100 * part.size / makeup.size:.1f}%"
-        lines.append(f"  {format_size(part.size):>9}  {share:>6}  {_title(part.kind)}")
-    lines += ["", "Largest files:"]
+        share = part.size / makeup.size
+        unnecessary = isinstance(part.kind, Category)
+        title = _title(part.kind)
+        lines.append(
+            f"  {_size_column(part.size)}  {f'{share:.1%}':>6}  "
+            f"{bar(part.size / makeup.parts[0].size, width, warn=unnecessary)}"
+            f"{yellow(title) if unnecessary else title}"
+        )
+    lines += ["", bold("Largest files:")]
     lines += [
-        f"  {format_size(file.size):>9}  {printable(file.path)}"
+        f"  {_size_column(file.size)}  {printable(file.path)}"
         for file in makeup.largest
     ]
     return lines
@@ -302,16 +332,16 @@ def dependencies_section(
         counted = format_size(size + dependencies.counted_size)
         lines.append(f"Without the {skipped} that you don't count, it is {counted}.")
     lines.append("")
-    lines += ["  Brings in  Saves if dropped"]
+    lines += [bold("  Brings in  Saves if dropped")]
     rows = [
-        f"  {format_size(d.total):>9}  {format_size(d.freed):>16}  "
+        f"  {_size_column(d.total)}  {cyan(f'{format_size(d.freed):>16}')}  "
         f"{_name_package(d.package)}"
         for d in dependencies.direct
     ]
     lines += _limited(rows, show_all=show_all)
-    lines += ["", "Largest packages:"]
+    lines += ["", bold("Largest packages:")]
     rows = [
-        f"  {format_size(package.size):>9}  {_name_package(package)}, "
+        f"  {_size_column(package.size)}  {_name_package(package)}, "
         f"needed by {printable(', '.join(package.needed_by))}"
         f"{'' if package in dependencies.counted else ' (not counted)'}"
         for package in dependencies.packages
@@ -335,18 +365,28 @@ def _name_package(package: Package) -> str:
 def _limited(rows: Sequence[str], *, show_all: bool) -> list[str]:
     shown = rows if show_all else rows[:SHOWN_PER_CATEGORY]
     hidden = len(rows) - len(shown)
-    return [*shown, *([f"  and {hidden} more (use --all)"] if hidden else [])]
+    return [*shown, *([dim(f"  and {hidden} more (use --all)")] if hidden else [])]
 
 
 def _section(title: str, files: Sequence[FlaggedFile], *, show_all: bool) -> list[str]:
     shown = files if show_all else files[:SHOWN_PER_CATEGORY]
     total = format_size(sum(file.savings for file in files))
-    lines = [f"{title}: {count_files(files)}, {total}"]
-    lines += [f"  {format_size(f.savings):>9}  {printable(f.path)}" for f in shown]
+    lines = [f"{bold(yellow(f'{title}:'))} {count_files(files)}, {total}"]
+    lines += [f"  {_size_column(f.savings)}  {printable(f.path)}" for f in shown]
     if hidden := files[len(shown) :]:
         size = format_size(sum(file.savings for file in hidden))
-        lines.append(f"  {size:>9}  in {len(hidden)} more (use --all to list them)")
+        lines.append(
+            dim(f"  {size:>9}  in {len(hidden)} more (use --all to list them)")
+        )
     return lines
+
+
+def _size_column(size: int) -> str:
+    return cyan(f"{format_size(size):>9}")
+
+
+def _highlight_savings(size: int, percent: float) -> str:
+    return green(f"{format_size(size)} ({percent:.1f}%)")
 
 
 def _title(kind: Kind | Category) -> str:
@@ -360,7 +400,7 @@ def shorten_list(entries: Sequence[str], *, show_all: bool) -> list[str]:
     shown = entries if show_all else entries[:SHOWN_PER_CATEGORY]
     lines = [f"  {printable(entry)}" for entry in shown]
     if hidden := len(entries) - len(shown):
-        lines.append(f"  and {hidden} more (use --all to list them)")
+        lines.append(dim(f"  and {hidden} more (use --all to list them)"))
     return lines
 
 
@@ -373,8 +413,3 @@ def _markdown_code(text: str) -> str:
 def count_files(files: Sized) -> str:
     """Return how many files there are, in words."""
     return f"{len(files)} file{'' if len(files) == 1 else 's'}"
-
-
-def printable(text: str) -> str:
-    """Escape control characters, and characters that some terminals can't show."""
-    return text.encode("unicode_escape").decode("ascii").replace("\\\\", "\\")

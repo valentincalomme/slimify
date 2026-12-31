@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 from slimify._log import run
+from slimify._progress import step
 from slimify._source import CannotSlimError, find_docstrings
 from slimify.inspection import WheelContents, open_wheel
 from slimify.settings import Settings
@@ -169,6 +170,7 @@ class _Trial:
         """Remove these things, and put everything else back."""
         wanted = set(items)
         _LOG.debug("trying without %d of %d things", len(wanted), len(self.items))
+        step(f"Trying without {len(wanted)} of {len(self.items)} things")
         for name in {item.path for item in wanted ^ self.removed}:
             here = self.by_path[name]
             path = self.site / name
@@ -205,6 +207,7 @@ class _Checks:
     def __init__(self, trial: _Trial, command: str | None) -> None:
         self.trial = trial
         self.command = command
+        step(f"Importing {len(trial.modules)} modules")
         outcomes = import_modules(trial.site, trial.modules)
         self.before: dict[str, Outcome] = {
             module: outcome
@@ -217,6 +220,7 @@ class _Checks:
                 msg = "no module can be imported, are the dependencies installed?"
                 raise DiagnosisError(msg)
             return
+        step("Running the command with the original wheel")
         if problem := self.run_command():
             msg = f"the command fails with the original wheel too: {problem.message}"
             raise DiagnosisError(msg)

@@ -2,10 +2,6 @@
 requires = ["uv_build >= 0.14.0, < 0.15"]
 build-backend = "uv_build"
 
-# Next to the package itself, the source distribution only gets what this lists.
-[tool.uv.build-backend]
-source-include = ["CHANGELOG.md", "tests/**"]
-
 [project]
 name = "slimify"
 description = "Python Build Slimmer: Only What You Need."
@@ -47,11 +43,18 @@ docs = [
     "zensical >= 0.1.8",
 ]
 lint = [
-    "ast-grep-cli >= 0.51.4", # Checks what Ruff has no rule for, see ast-grep.yml
+    "actionlint-py >= 1.7.12.25", # Checks the workflows of GitHub
+    "ast-grep-cli >= 0.51.4", # Checks what Ruff has no rule for, see .config/ast-grep.yml
+    "check-jsonschema >= 0.40.0", # GitHub silently leaves out a form with a mistake in it
     "commitizen >= 4.21.3",
     "deptry >= 0.25.1", # Finds imports in the package that users don't have, such as tests
     "ruff >= 0.17.0",
+    "rumdl >= 0.4.5", # Checks and formats Markdown
+    "ryl >= 0.31.0", # Checks and formats YAML
+    "shellcheck-py >= 0.12.0.1", # Actionlint uses it for the scripts in workflows
+    "tombi >= 1.12.11", # Checks and formats TOML
     "ty >= 1.5.0",
+    "zizmor >= 1.34.0", # Finds security problems in workflows
 ]
 # Not part of dev, because only `just build` and `just release` need it.
 release = [
@@ -69,128 +72,13 @@ test = [
     "towncrier >= 25.8.0",
 ]
 
+# Next to the package itself, the source distribution only gets what this lists.
+[tool.uv.build-backend]
+source-include = ["CHANGELOG.md", "tests/**"]
+
 # `just build` slims the wheel with these, and the documentation shows them.
 # --8<-- [start:slimify]
 [tool.slimify]
 comments = "all"
 docstrings = ["details", "private:all"]
 # --8<-- [end:slimify]
-
-# Folders with other needs have a .ruff.toml, which adds to these settings.
-[tool.ruff]
-src = [".", "src"] # Otherwise, the folders with a .ruff.toml take slimify for a dependency
-
-[tool.ruff.lint]
-# Every rule is on, also the new ones after an upgrade of Ruff. If one is wrong about a line,
-# use a comment such as `# ruff: ignore[print]`. Turn it off here or in a .ruff.toml only if
-# it doesn't fit at all.
-select = ["ALL"]
-preview = true
-ignore = [
-    # The formatter already takes care of it
-    "missing-trailing-comma",
-
-    # Docstrings here say in a sentence what is returned or raised, if it isn't obvious
-    "missing-docstring-returns-section",
-    "missing-docstring-yields-section",
-    "undocumented-raised-exception",
-
-    # The LICENSE file is enough
-    "missing-copyright-notice",
-
-    # Starting other programs is part of the job, and Ruff can't tell which input is safe
-    "subprocess-without-shell-equals-true",
-    "suspicious-subprocess-import",
-
-    # A limit on these leads to worse code: a name explains something, and the errors
-    # that a try has to catch can come from any line in it
-    "too-many-locals",
-    "too-many-statements-in-try-clause",
-]
-
-[tool.ruff.lint.per-file-ignores]
-"src/slimify/cli.py" = ["print"] # The only module that prints
-# Not part of a package. Argparse has no public way to ask what is in a parser, and slimify
-# has none to change a single module.
-"docs/commands.py" = ["implicit-namespace-package", "import-private-name", "private-member-access"]
-
-[tool.ruff.lint.flake8-bugbear]
-# These never change, so they are safe as the default of a parameter
-extend-immutable-calls = ["pathlib.PurePosixPath"]
-
-[tool.ruff.lint.pydocstyle]
-convention = "google"
-
-# Checks commit messages and pull request titles. docs/contributing/pull-requests.md explains the format.
-[tool.commitizen]
-name = "cz_customize"
-# Git writes these itself, and so does the revert button on GitHub
-allowed_prefixes = ["Merge ", 'Revert "', 'Reapply "', "fixup! ", "squash! ", "amend! "]
-
-[tool.commitizen.customize]
-schema_pattern = '(?=.{1,72}(\n|\Z))(feat|fix|perf|refactor|docs|test|build|ci|chore)!?: [a-z].*[^.\s]\s*(\n\n|\Z)'
-
-# This also changes the version above, and starts from it.
-[tool.bumpversion]
-parse = '(?P<major>\d+)\.(?P<minor>\d+)\.(?P<patch>\d+)(rc(?P<rc>\d+))?'
-serialize = ["{major}.{minor}.{patch}rc{rc}", "{major}.{minor}.{patch}"]
-allow_dirty = true
-
-[tool.bumpversion.parts.rc]
-optional_value = "none" # A version without rc
-
-[[tool.bumpversion.files]]
-filename = "src/slimify/__init__.py"
-
-# The version in the examples for the action and the hook
-[[tool.bumpversion.files]]
-filename = "docs/guides/action.md"
-search = "v{current_version}"
-replace = "v{new_version}"
-
-[[tool.bumpversion.files]]
-filename = "docs/guides/limits.md"
-search = "v{current_version}"
-replace = "v{new_version}"
-
-[[tool.bumpversion.files]]
-filename = "tests/usage/automate/ci.yml"
-
-[[tool.bumpversion.files]]
-filename = "tests/usage/automate/release.yml"
-
-[tool.towncrier]
-directory = "changes"
-filename = "CHANGELOG.md"
-title_format = "## {version} ({project_date})"
-issue_format = "[#{issue}](https://github.com/valentincalomme/slimify/pull/{issue})"
-ignore = [] # Without this, a file with a wrong name is left out instead of an error
-type = [
-    { name = "Added" },
-    { name = "Changed" },
-    { name = "Deprecated" },
-    { name = "Removed" },
-    { name = "Fixed" },
-    { name = "Security" },
-]
-
-[tool.pytest.ini_options]
-testpaths = ["src", "tests"]
-# Unknown settings and marks are errors, and so are two cases of a test with the same name.
-# A test that is expected to fail, but passes, is a failure.
-strict = true
-verbosity_assertions = 2 # Show the whole difference when a test fails
-markers = [
-    "network: downloads packages from PyPI",
-    "slow: runs other test suites, and is left out where `just test-quick` is used",
-]
-
-[tool.coverage.run]
-branch = true
-# By name and not by path, or the example projects in the tests count too.
-source_pkgs = ["slimify"]
-
-[tool.coverage.report]
-fail_under = 100
-show_missing = true
-skip_covered = true

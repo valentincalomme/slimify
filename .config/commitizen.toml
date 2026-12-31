@@ -1,0 +1,8 @@
+# Checks commit messages and pull request titles. docs/contributing/pull-requests.md explains the format.
+[tool.commitizen]
+name = "cz_customize"
+# Git writes these itself, and so does the revert button on GitHub
+allowed_prefixes = ["Merge ", 'Revert "', 'Reapply "', "fixup! ", "squash! ", "amend! "]
+
+[tool.commitizen.customize]
+schema_pattern = '(?=.{1,72}(\n|\Z))(feat|fix|perf|refactor|docs|test|build|ci|chore)!?: [a-z].*[^.\s]\s*(\n\n|\Z)'

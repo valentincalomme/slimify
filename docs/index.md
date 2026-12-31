@@ -8,7 +8,7 @@ hide:
 
 <div class="hero" markdown>
 
-![](assets/logo.svg)
+![Logo of slimify](assets/logo.svg)
 
 # Slimify
 

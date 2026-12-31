@@ -100,6 +100,16 @@ def test_the_readme_shows_the_example(name: str) -> None:
     )
 
 
+def test_the_badge_for_coverage_finds_the_limit() -> None:
+    """The badge asks shields.io for a value in a file on main."""
+    address = r"main%2F([^&]+)&query=%24\.([\w.]+)"
+    [(path, query)] = re.findall(address, read("README.md"))
+    value = tomllib.loads(read(path.replace("%2F", "/")))
+    for key in query.split("."):
+        value = value[key]
+    assert value == 100, f"{query} in {path} is not the limit"
+
+
 @pytest.mark.parametrize(
     "path",
     [
@@ -124,9 +134,18 @@ def test_every_category_of_files_is_explained() -> None:
     assert table("docs/guides/slimming.md", "Category") == list(Category)
 
 
+def test_hooks_have_no_versions_of_their_own() -> None:
+    """A hook from another repository can run another version than uv.lock has."""
+    hooks = read(".pre-commit-config.yaml")
+    sources = set(re.findall(r"^ *- repo: (\S+)", hooks, flags=re.MULTILINE))
+    assert sources == {"builtin", "local"}, (
+        "add the tool to pyproject.toml and `just lint` instead of a hook"
+    )
+
+
 def test_the_types_of_commits_are_explained() -> None:
     """Commitizen accepts what its pattern lists."""
-    [types] = re.findall(r"\((feat\|[a-z|]+)\)", read("pyproject.toml"))
+    [types] = re.findall(r"\((feat\|[a-z|]+)\)", read(".config/commitizen.toml"))
     page = "docs/contributing/pull-requests.md"
     assert table(page, "Type") == types.split("|")
 
@@ -152,7 +171,7 @@ def test_the_commands_for_contributors_exist() -> None:
 def test_people_without_mise_know_what_to_install() -> None:
     """They follow a table, because the files of mise mean nothing to them."""
     guide = read("docs/contributing/setup.md").lower().replace(" ", "")
-    files = [path.name for path in ROOT.glob("mise*.toml")]
+    files = [f".config/{path.name}" for path in ROOT.glob(".config/mise*.toml")]
     assert files
     for file in files:
         assert f"`{file}`" in guide
@@ -174,8 +193,9 @@ def test_the_drawing_of_the_modules_is_right() -> None:
         for used in targets.strip("[]").split("; ")
         if used
     }
-    # The page says that it leaves these two out.
-    imports = {pair for pair in find_imports() if pair[1] not in {"settings", "_log"}}
+    # The page says that it leaves these out.
+    left_out = {"settings", "_log", "_progress"}
+    imports = {pair for pair in find_imports() if pair[1] not in left_out}
     assert arrows <= imports, "an arrow without an import"
 
     ways = set(arrows)
@@ -200,6 +220,14 @@ def test_the_form_for_bugs_asks_for_what_exists() -> None:
     assert "`slimify config --comments all`" in form
     assert "`--verbose`" in form
     assert options.command == "config"
+
+
+def test_the_form_for_files_asks_for_what_exists() -> None:
+    """It asks for the log, which says why files stay."""
+    form = read(".github/ISSUE_TEMPLATE/file.yml")
+    options = build_parser().parse_args(["inspect", "dist/demo.whl", "--verbose"])
+    assert "`slimify inspect dist/*.whl --verbose`" in form
+    assert options.command == "inspect"
 
 
 def test_the_required_check_waits_for_every_job() -> None:

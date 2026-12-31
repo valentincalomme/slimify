@@ -1,0 +1,10 @@
+# How `just test` and `just coverage` measure which code the tests run.
+[run]
+branch = true
+# By name and not by path, or the example projects in the tests count too.
+source_pkgs = ["slimify"]
+
+[report]
+fail_under = 100
+show_missing = true
+skip_covered = true

@@ -4,38 +4,21 @@ default_install_hook_types: [pre-commit, commit-msg]
 default_stages: [pre-commit]
 
 repos:
-  - repo: https://github.com/rhysd/actionlint
-    rev: v1.7.12
-    hooks:
-      # Lint github actions configuration files
-      - id: actionlint
-        # It doesn't know yet that `$/` stands for this repository
-        args: ["-ignore", 'specifying action "\$/.+" in invalid format']
-
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
+  # These are part of prek, and `just lint` runs the other linters. So every version is in
+  # uv.lock, and there is none to keep the same here.
+  - repo: builtin
     hooks:
       # Makes sure that no large files are added to the repository by mistake
       # By default, this means 500KB per file
       - id: check-added-large-files
-      # Checks that the files have valid Python code
-      - id: check-ast
       # Checks for files that would conflict in case-insensitive filesystems.
       - id: check-case-conflict
       # Checks that .json files are valid
       - id: check-json
       # Ensures that no merge conflict strings are present in the repository
       - id: check-merge-conflict
-      # Checks that .toml files are valid
-      - id: check-toml
       # Checks that .xml files are valid
       - id: check-xml
-      # Checks that .yaml files are valid
-      - id: check-yaml
-        # ast-grep.yml has one for each rule
-        args: [--allow-multiple-documents]
-      # Checks for debugger imports and py37+ `breakpoint()` calls in python source.
-      - id: debug-statements
       # Detects the presence of private keys.
       - id: detect-private-key
       # Makes sure files end in a newline and only a newline.
@@ -52,7 +35,7 @@ repos:
         name: lint
         entry: just lint
         language: system
-        files: (\.py|^justfile|^pyproject\.toml|\.ruff\.toml|^ast-grep\.yml)$
+        files: (\.(py|md|toml|ya?ml)|^justfile)$
         pass_filenames: false
 
       - id: typecheck
@@ -61,6 +44,20 @@ repos:
         language: system
         files: (\.py|^pyproject\.toml)$
         pass_filenames: false
+
+      # GitHub silently leaves out a form with a mistake in it. uv.lock has the version.
+      - id: issue-forms
+        name: forms for issues are valid
+        entry: uv run check-jsonschema --builtin-schema vendor.github-issue-forms
+        language: system
+        files: ^\.github/ISSUE_TEMPLATE/.+\.yml$
+        exclude: /config\.yml$
+
+      - id: issue-config
+        name: the page to choose a form is valid
+        entry: uv run check-jsonschema --builtin-schema vendor.github-issue-config
+        language: system
+        files: ^\.github/ISSUE_TEMPLATE/config\.yml$
 
       - id: commit-message
         name: 'commit message such as "feat: add size limits", see docs/contributing/pull-requests.md'

@@ -69,7 +69,8 @@ class TestAskingPip:
         monkeypatch.setattr(_log.subprocess, "run", fake)
         assert download_wheel("other", tmp_path).name == "other-1.0-py3-none-any.whl"
         uv = ["/bin/uv", "tool", "run", "--python", sys.executable, "pip"]
-        options = ["--only-binary=:all:", "--disable-pip-version-check", "--quiet"]
+        options = ["--only-binary=:all:", "--disable-pip-version-check"]
+        options += ["--no-color", "--quiet"]
         rest = ["--no-deps", f"--dest={tmp_path}", "other"]
         assert calls == [[*uv, "download", *options, *rest]]
 

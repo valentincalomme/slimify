@@ -6,8 +6,8 @@ on:
     paths:
       - .devcontainer/**
       - .github/workflows/devcontainer.yml
-      - mise.toml
-      - mise.lock
+      - .config/mise.toml
+      - .config/mise.lock
 
 permissions:
   contents: read

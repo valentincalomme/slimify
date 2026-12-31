@@ -32,6 +32,7 @@ if TYPE_CHECKING:
     from zensical.extensions.macros import MacroEnv
 
 ROOT = Path(__file__).parent.parent
+REPOSITORY = "https://github.com/valentincalomme/slimify"
 
 # A shorter function rarely shows enough of the code around a change
 SHORTEST_EXAMPLE = 10
@@ -65,6 +66,7 @@ def define_env(env: "MacroEnv") -> None:
     action = yaml.safe_load((ROOT / "action.yml").read_text(encoding="utf-8"))
     env.variables["action_inputs"] = action["inputs"]
     env.variables["recipes"] = _find_recipes()
+    env.variables["issue_forms"] = tuple(_find_issue_forms())
     env.macro(tables)
     env.macro(run_on_itself)
     env.macro(change_itself)
@@ -91,6 +93,7 @@ def run_on_itself(*commands: str) -> str:
     """
     # What the options do should not depend on who builds the site
     environ = {k: v for k, v in os.environ.items() if not k.startswith("SLIMIFY_")}
+    environ["NO_COLOR"] = "1"
     shown = []
     with tempfile.TemporaryDirectory() as name:
         directory = Path(name)
@@ -159,7 +162,7 @@ def draw(source: str, *_: object, **__: object) -> str:
     """
     # D2 drops the other layout engines after version 0.12, including its default.
     options = ["--layout=tala", "--pad=2", "--background=transparent", "--no-xml-tag"]
-    # mise has the version in mise.docs.toml. Without mise, use what someone installed.
+    # mise has the version in .config/mise.docs.toml. Without it, use what is installed.
     mise = ["mise", "--env", "docs", "exec", "--"] if shutil.which("mise") else []
     # Two drawings on one page may not share the names that their styles use.
     salt = hashlib.sha256(source.encode()).hexdigest()
@@ -198,6 +201,16 @@ def _find_recipes() -> dict[str, dict[str, str]]:
                 rows = groups.setdefault(attribute["group"], {})
                 rows[" ".join(["just", name, *needed])] = recipe["doc"]
     return groups
+
+
+def _find_issue_forms() -> Iterator[tuple[str, str, str]]:
+    """Yield the name, description and address of each form for issues on GitHub."""
+    # GitHub sorts them by file name too
+    for path in sorted((ROOT / ".github" / "ISSUE_TEMPLATE").glob("*.yml")):
+        if path.name != "config.yml":
+            form = yaml.safe_load(path.read_text(encoding="utf-8"))
+            address = f"{REPOSITORY}/issues/new?template={path.name}"
+            yield form["name"], form["description"], address
 
 
 def _run_just(*options: str) -> str:

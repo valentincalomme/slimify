@@ -13,24 +13,17 @@
 !/.pre-commit-config.yaml
 !/.pre-commit-hooks.yaml
 !/action.yml
-!/ast-grep.yml
 !/CHANGELOG.md
 !/CONTRIBUTING.md
 !/LICENSE
-!/lychee.toml
 !/justfile
-!/mise.docs.lock
-!/mise.docs.toml
-!/mise.lock
-!/mise.record.lock
-!/mise.record.toml
-!/mise.toml
 !/pyproject.toml
 !/README.md
 !/uv.lock
 !/zensical.toml
 
 # Folders. Git doesn't look inside any other folder, such as .venv, dist or site.
+!/.config/
 !/.devcontainer/
 !/.github/
 !/changes/

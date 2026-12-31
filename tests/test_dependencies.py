@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from slimify.dependencies import (
+    DependencyError,
     install_dependencies,
     measure_dependencies,
 )
@@ -170,6 +171,17 @@ class TestInstalling:
         install_dependencies(app, tmp_path / "needed")
         found = {path.name for path in (tmp_path / "needed").glob("*.py")}
         assert found == {"direct.py", "indirect.py"}
+
+    @pytest.mark.usefixtures("index")
+    def test_error_of_pip_has_no_colours(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The action asks for colours, and slimify would show the codes of pip."""
+        monkeypatch.setenv("FORCE_COLOR", "1")
+        app = build_package(tmp_path, "app", 10, ["absent"])
+        with pytest.raises(DependencyError, match="No matching distribution") as error:
+            install_dependencies(app, tmp_path / "needed")
+        assert "\x1b" not in str(error.value)
 
     @pytest.mark.usefixtures("index")
     def test_installs_nothing_without_dependencies(self, tmp_path: Path) -> None:

@@ -11,7 +11,11 @@ upcoming := "3.16"
 # Runs in an environment of its own, and leaves .venv and uv.lock as they are
 
 isolated := "uv run --isolated --no-default-groups --group test"
-pytest := "pytest --doctest-modules -n auto --dist worksteal"
+pytest := "pytest -c .config/pytest.toml --rootdir . --cov-config .config/coverage.toml --doctest-modules -n auto --dist worksteal"
+
+# Without --dir, towncrier looks for the changes in .config
+
+towncrier := "--config .config/towncrier.toml --dir ."
 
 # Markdown is left out, because the formatter breaks the lines that include an example
 
@@ -27,14 +31,13 @@ install:
     uv sync
     uv run prek install --prepare-hooks
 
-# Upgrade uv, just, D2, VHS, all dependencies and the git hooks. Needs mise.
+# Upgrade uv, just, D2, VHS and all dependencies. Needs mise.
 [group("setup")]
 upgrade:
     mise --env docs,record upgrade --bump
     mise --env docs,record lock
     uv lock --upgrade
     uv sync
-    uv run prek update
 
 # Run the linters, type checker and tests
 [group("check")]
@@ -47,11 +50,19 @@ ci: check changes docs build
 # Run the linters, and all git hooks that check files
 [group("check")]
 lint:
-    uv run ast-grep scan --rule ast-grep.yml {{ code }}
+    uv run actionlint
+    uv run ast-grep scan --rule .config/ast-grep.yml {{ code }}
     just --fmt --check
     uv run deptry src
-    uv run ruff check --no-fix pyproject.toml {{ code }}
+    uv run ruff check --no-fix {{ code }}
+    uv run ruff check --no-fix --config .config/ruff.toml pyproject.toml
     uv run ruff format --check {{ code }}
+    uv run rumdl check .
+    uv run ryl check --config-file .config/ryl.toml .
+    uv run ryl format --config-file .config/ryl.toml --check .
+    uv run tombi lint --offline --error-on-warnings
+    uv run tombi format --offline --check
+    uv run zizmor --offline --no-progress .
     uv run prek run --all-files --skip lint --skip typecheck
 
 # Run the type checker
@@ -63,28 +74,32 @@ typecheck:
 [group("check")]
 fix:
     just --fmt
-    uv run ruff check --fix pyproject.toml {{ code }}
+    uv run ruff check --fix {{ code }}
+    uv run ruff check --fix --config .config/ruff.toml pyproject.toml
     uv run ruff format {{ code }}
+    uv run rumdl fmt .
+    uv run ryl format --config-file .config/ryl.toml .
+    uv run tombi format --offline
 
 # Check the messages of the commits that are not on main yet
 [group("check")]
 check-commits base="origin/main":
-    uv run cz check --rev-range {{ quote(base + "..HEAD") }}
+    uv run cz --config .config/commitizen.toml check --rev-range {{ quote(base + "..HEAD") }}
 
 # Check the title of a pull request, which has the same format as a commit
 [group("check")]
 check-title title:
-    uv run cz check --message={{ quote(title) }}
+    uv run cz --config .config/commitizen.toml check --message={{ quote(title) }}
 
 # Check that a branch adds or changes an entry for the changelog, or is a release
 [group("check")]
 check-change base="origin/main":
-    uv run towncrier check --compare-with {{ quote(base) }}
+    uv run towncrier check {{ towncrier }} --compare-with {{ quote(base) }}
 
 # Check one commit message. The git hook calls this.
 [private]
 check-message file:
-    @uv run cz check --commit-msg-file {{ quote(file) }}
+    @uv run cz --config .config/commitizen.toml check --commit-msg-file {{ quote(file) }}
 
 # Run all tests, or some of them, such as `just test -k badge`
 [group("test")]
@@ -145,7 +160,7 @@ docs: docs-wheel
 # Find dead links in the documentation, the README and the code, on the internet too
 [group("docs")]
 links: docs
-    uv run lychee --remap "^https://valentincalomme.github.io/slimify file://{{ justfile_directory() }}/site" site README.md CONTRIBUTING.md 'src/slimify/*.py'
+    uv run lychee --config .config/lychee.toml --remap "^https://valentincalomme.github.io/slimify file://{{ justfile_directory() }}/site" site README.md CONTRIBUTING.md .github/SECURITY.md 'src/slimify/*.py'
 
 # Show the documentation while you work on it
 [group("docs")]
@@ -172,19 +187,19 @@ build:
 # Describe a change for the changelog, such as `just change added 12` for pull request 12
 [group("release")]
 change type pull="+":
-    uv run towncrier create {{ pull }}.{{ type }}.md
+    uv run towncrier create {{ towncrier }} {{ pull }}.{{ type }}.md
 
 # Show what the changelog will say about the next release
 [group("release")]
 changes:
-    uv run towncrier build --draft --version next
+    uv run towncrier build {{ towncrier }} --draft --version next
 
 # Set the version and date the changelog, such as `just release 0.1.0`. Publishes nothing.
 [group("release")]
 release version:
-    uv run --group release bump-my-version bump --new-version {{ version }}
+    uv run --group release bump-my-version bump --config-file .config/bumpversion.toml --current-version "$(uv run slimify --version)" --new-version {{ version }}
     uv lock
-    uv run towncrier build --yes --version "$(uv run slimify --version)"
+    uv run towncrier build {{ towncrier }} --yes --version "$(uv run slimify --version)"
 
 # Print what the changelog says about a version. A final one includes its trial versions.
 [group("release")]

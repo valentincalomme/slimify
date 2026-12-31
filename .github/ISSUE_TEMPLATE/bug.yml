@@ -9,6 +9,8 @@ body:
 
         Everyone can read this. Look through what you paste, and take out the names that you want to keep private.
 
+        Could the bug help someone do harm? Then [report it privately](https://github.com/valentincalomme/slimify/security/policy) instead.
+
   - type: textarea
     id: problem
     attributes:

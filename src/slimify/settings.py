@@ -6,7 +6,7 @@ import os
 import re
 import tomllib
 import urllib.parse
-from collections.abc import Container, Iterable, Mapping
+from collections.abc import Collection, Container, Iterable, Mapping
 from dataclasses import dataclass, field, fields, replace
 from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
@@ -20,6 +20,7 @@ __all__ = [
     "Override",
     "Settings",
     "SettingsError",
+    "UnmatchedPattern",
     "load_settings",
 ]
 
@@ -306,6 +307,39 @@ def matches(path: PurePosixPath, patterns: Iterable[str]) -> bool:
     names = [str(part) for part in (path, *path.parents[:-1])]
     return any(
         fnmatchcase(name, pattern.rstrip("/")) for pattern in patterns for name in names
+    )
+
+
+@dataclass(frozen=True)
+class UnmatchedPattern:
+    """A pattern in the settings that matches no file, maybe by a typing mistake."""
+
+    setting: str
+    """The key that it is in: `keep`, `remove` or `overrides`."""
+    pattern: str
+
+
+def find_unmatched(
+    settings: Settings, paths: Collection[PurePosixPath]
+) -> tuple[UnmatchedPattern, ...]:
+    """Return the patterns that match none of these files.
+
+    >>> settings = Settings(keep=("demo/core.py", "demo/cor.py"))
+    >>> find_unmatched(settings, [PurePosixPath("demo/core.py")])
+    (UnmatchedPattern(setting='keep', pattern='demo/cor.py'),)
+    """
+    given = [
+        (key, pattern)
+        for key, name in KEYS.items()
+        if key in LISTS_OF_PATTERNS
+        for pattern in getattr(settings, name)
+    ]
+    given += [(OVERRIDES, file) for part in settings.overrides for file in part.files]
+    return tuple(
+        UnmatchedPattern(key, pattern)
+        # Several overrides can be for the same files, and saying it once is enough.
+        for key, pattern in dict.fromkeys(given)
+        if not any(matches(path, [pattern]) for path in paths)
     )
 
 

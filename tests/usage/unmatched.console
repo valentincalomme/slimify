@@ -1,0 +1,11 @@
+$ slimify slim dist/*.whl -o slimmed --keep "greetings/tset/*"
+greetings-1.0-py3-none-any.whl (4.9 kB)
+
+Removed 3 files:
+  greetings/tests/names.csv
+  greetings/tests/test_core.py
+  greetings/tests/__init__.py
+
+Now 2.6 kB, 46.3% smaller.
+Written to slimmed/greetings-1.0-py3-none-any.whl
+slimify: warning: keep: 'greetings/tset/*' matches no file in the package (from --keep)

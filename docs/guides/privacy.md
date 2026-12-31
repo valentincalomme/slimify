@@ -17,7 +17,9 @@ Slimify removes much of what you wrote only for each other. It doesn't hide your
     ```
 
 - **TODOs and other comments** can name customers, people, plans and weak spots.
+
 - **Docstrings of private code** are often written for colleagues.
+
 - **Leftovers**, such as a `.env` file or the settings of your tools, can hold passwords or the names of internal systems.
 
 ## What to remove
