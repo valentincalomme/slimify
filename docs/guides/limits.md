@@ -48,7 +48,7 @@ The total can change without a change of yours, because it uses the newest versi
 
 ## Raise a limit
 
-When a wheel has to grow, raise the limit in the same change. That way it is a decision that someone can review.
+When a wheel has to grow, raise the limit in the same change. That way it is a decision that someone can review. [`slimify compare`](growth.md) shows what made it grow.
 
 The exit code is 0 when all is well, 1 when a wheel fails, and 2 when something else is wrong, such as a file that can't be read.
 

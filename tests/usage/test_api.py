@@ -69,6 +69,21 @@ def test_dependencies(monkeypatch: pytest.MonkeyPatch) -> None:
     assert len(dependencies.packages) == 5
 
 
+def test_compare() -> None:
+    """Find out what grew."""
+    # --8<-- [start:compare]
+    from slimify.comparison import compare_wheels
+
+    comparison = compare_wheels(
+        "dist/greetings-1.0-py3-none-any.whl", "next/greetings-1.1-py3-none-any.whl"
+    )
+    print(f"{comparison.growth_percent:+.1f}%")
+    for file in comparison.files:
+        print(file.path, file.growth)
+    # --8<-- [end:compare]
+    assert comparison.growth > 0
+
+
 def test_verify() -> None:
     """Compare two wheels."""
     # --8<-- [start:verify]

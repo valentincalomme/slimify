@@ -11,6 +11,7 @@ from pathlib import PurePath
 from typing import Any, ClassVar, Protocol
 
 from slimify._as_text import find_tip
+from slimify.comparison import Comparison
 from slimify.dependencies import Dependencies
 from slimify.diagnosis import Diagnosis, Need
 from slimify.inspection import Report
@@ -54,6 +55,11 @@ def slimming_as_dict(
     if verification is not None:
         result["verification"] = _as_dict(verification)
     return result
+
+
+def comparison_as_dict(comparison: Comparison) -> dict[str, object]:
+    """Return what `slimify compare` found."""
+    return _as_dict(comparison)
 
 
 def diagnosis_as_dict(diagnosis: Diagnosis) -> dict[str, object]:
