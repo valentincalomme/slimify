@@ -79,7 +79,24 @@ Install it with `prek install --hook-type pre-push`, or the same with `pre-commi
 
 - **If you slim after the build**, as [the action](action.md) does, add `args: [--slim]`. The hook then checks the wheel as it will be after slimming, so the hook and the action can share one limit, and [`forbid-comments`](privacy.md#let-slimify-guard-it) only counts comments that stay. Without it, the hook checks the wheel as you build it, and also tells you about unnecessary files.
 - **What it builds** are the files on your disk, and not the commit that you push. If you deleted a test but didn't commit that, the hook doesn't see the test. The action does, because it only has what you pushed.
-- **To pin the hook to a commit**, which [zizmor](https://docs.zizmor.sh) asks for, run `prek update --freeze` or `pre-commit autoupdate --freeze`.
+
+### Pin the hook to a commit
+
+A commit never changes, and a tag can in most repositories. [Pin the action to a commit](action.md#pin-it-to-a-commit) explains when that matters. For the hook, this updates it to the last release and writes down the commit:
+
+```bash
+prek update --freeze
+```
+
+With pre-commit, it is `pre-commit autoupdate --freeze`. Both leave the version behind as a comment:
+
+```yaml
+repos:
+  - repo: https://github.com/valentincalomme/slimify
+    rev: {{ commit }}  # frozen: v{{ version }}
+    hooks:
+      - id: slimify-check
+```
 
 ## Without a hook
 

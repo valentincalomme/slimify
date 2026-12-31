@@ -49,7 +49,25 @@ If you build a wheel for each system, use the action in the job that built it. A
 
 ## Pin it to a commit
 
-The examples name a version. Some teams want the commit instead, and [zizmor](https://docs.zizmor.sh) asks for it, because a tag can be moved in most repositories. Releases of slimify can't be changed, tag included, but a check can't see that. [pinact](https://github.com/suzuki-shunsuke/pinact) replaces versions by commits, and Dependabot keeps those up to date.
+A tag such as `v{{ version }}` can be moved to other code in most repositories, and that code then runs in your workflow. A commit never changes. So slimify's own workflows name the commit of every action, with the version in a comment. For slimify, that is:
+
+```yaml
+- run: uv build
+- uses: valentincalomme/slimify@{{ commit }} # v{{ version }}
+  with:
+    output: dist
+    verify: true
+```
+
+You don't have to look up commits yourself. [pinact](https://github.com/suzuki-shunsuke/pinact) replaces the version of every action in your workflows, and leaves it behind as a comment:
+
+```bash
+pinact run
+```
+
+[Dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot) then updates the commit and the comment together. [zizmor](https://docs.zizmor.sh) tells you when an action isn't pinned.
+
+Tags of slimify's releases can't be moved, because GitHub locks them. A tool that checks your workflows can't see that, so it asks for the commit here too. [The hook](limits.md#pin-the-hook-to-a-commit) can be pinned in the same way.
 
 ## Next
 
