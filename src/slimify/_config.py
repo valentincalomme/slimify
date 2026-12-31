@@ -8,7 +8,7 @@ from collections.abc import Iterable, Mapping
 
 from slimify import __version__
 from slimify._log import HIDDEN, redact
-from slimify.settings import ADDRESSES, KEYS, OVERRIDABLE, OVERRIDES, Settings, is_same
+from slimify.settings import ADDRESSES, KEYS, OVERRIDABLE, OVERRIDES, Settings
 
 PRINTABLE = range(ord(" "), ord("~") + 1)
 SHORT_CODE = 4
@@ -47,10 +47,8 @@ def _source(settings: Settings, key: str) -> str:
 
 def _losers(settings: Settings, key: str) -> str:
     """Return which values the one in use replaces, on the same line."""
-    used = getattr(settings, KEYS[key])
     others = [
-        f"{'the same value' if is_same(used, other.value) else _show(key, other.value)}"
-        f" from {_escape(other.origin)}"
+        f"{_show(key, other.value)} from {_escape(other.origin)}"
         for other in settings.replaced.get(key, ())
     ]
     return f", replaces {' and '.join(others)}" if others else ""

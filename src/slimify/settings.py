@@ -2,13 +2,12 @@
 
 import contextlib
 import enum
-import itertools
 import logging
 import os
 import re
 import tomllib
 import urllib.parse
-from collections.abc import Collection, Container, Iterable, Iterator, Mapping
+from collections.abc import Collection, Container, Iterable, Mapping
 from dataclasses import dataclass, field, fields, replace
 from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
@@ -348,39 +347,16 @@ def _convert_file(
     return values, overrides
 
 
-def find_repeated(settings: Settings) -> Iterator[tuple[str, str, str]]:
-    """Yield each key that two places give the same value, with both places.
-
-    >>> settings = load_settings(
-    ...     {"comments": ["all"]}, environ={"SLIMIFY_COMMENTS": "all"}, directory="none"
-    ... )
-    >>> list(find_repeated(settings))
-    [('comments', '--comments', 'SLIMIFY_COMMENTS')]
-    """
-    for key, others in settings.replaced.items():
-        used = Found(getattr(settings, KEYS[key]), settings.origins[key])
-        for one, other in itertools.pairwise([used, *others]):
-            if is_same(one.value, other.value):
-                yield key, one.origin, other.origin
-
-
-def is_same(one: object, other: object) -> bool:
-    """Compare two values of a setting. The order of a list makes no difference."""
-    if isinstance(one, tuple) and isinstance(other, tuple):
-        return set(one) == set(other)
-    return one == other
-
-
-def find_unused_files(directory: str | os.PathLike[str] = ".") -> list[str]:
-    """Return the files with settings, except for the first, which is the one in use."""
+def find_config_files(directory: str | os.PathLike[str] = ".") -> list[str]:
+    """Return the files with settings, in order. All but the first are ignored."""
     found = [name for name in CONFIG_FILES if Path(directory, name).is_file()]
     if len(found) > 1 and found[-1] == "pyproject.toml":
         # Another file is in use, so a mistake in this one is not for slimify to report.
         with contextlib.suppress(SettingsError):
             if _read_config(Path(directory, found[-1]), found[-1]) is not None:
-                return found[1:]
+                return found
         found.pop()
-    return found[1:]
+    return found
 
 
 def parse_size(text: str) -> int:

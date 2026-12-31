@@ -21,7 +21,7 @@ Slimify uses the first of these files that exists in the current directory:
 
 1. `{{ file }}`{{ ", if it has a `tool.slimify` table" if file == "pyproject.toml" else "" }}
 {% endfor %}
-Except for `pyproject.toml`, this is the order in which [mise](https://mise.jdx.dev/configuration.html#mise-toml) ranks its own files in a directory. Unlike mise, slimify doesn't combine files, and doesn't look in your home directory or the directories above. So a wheel comes out the same for everyone who builds the project. Use `--config FILE` for a file in another place.
+Except for `pyproject.toml`, this is the order in which [mise](https://mise.jdx.dev/configuration.html#mise-toml) ranks its own files in a directory. If there are several, every command warns that the others are ignored. Unlike mise, slimify doesn't combine files, and doesn't look in your home directory or the directories above. So a wheel comes out the same for everyone who builds the project. Use `--config FILE` for a file in another place.
 
 === "slimify.toml"
 
@@ -68,8 +68,6 @@ If both of the first two are set, `NO_COLOR` wins. With `--verbose`, the log tak
 ```console
 --8<-- "tests/usage/config/config.console"
 ```
-
-Here `comments` is in three places. The option wins, and the variable repeats what the file already says, so slimify prints a warning. It also warns when there is a second file with settings, because only the first counts. The other commands don't print these warnings.
 
 To see the settings of another command, give its options for settings to `config` too.
 

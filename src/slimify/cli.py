@@ -84,8 +84,7 @@ from slimify.settings import (
     KEYS,
     Settings,
     SettingsError,
-    find_repeated,
-    find_unused_files,
+    find_config_files,
     format_size,
     load_settings,
 )
@@ -121,6 +120,9 @@ def _run(options: argparse.Namespace) -> int:
     }
     try:
         settings = load_settings(given, config=getattr(options, "config", None))
+        # Not every command has settings, and with --config nothing is searched.
+        if getattr(options, "config", "") is None:
+            _warn_ignored_files()
         return COMMANDS[options.command](options, settings)
     except (
         SettingsError,
@@ -484,14 +486,8 @@ def _diagnose(options: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
-def _config(options: argparse.Namespace, settings: Settings) -> int:
+def _config(_: argparse.Namespace, settings: Settings) -> int:
     print(format_settings(settings))
-    # Only here, because a repeated value does no harm to the other commands.
-    for key, one, other in find_repeated(settings):
-        _warn(f"{key}: {one} repeats the value from {other}, so one is not needed")
-    if options.config is None:
-        for file in find_unused_files():
-            _warn(f"{file} is not used, because another file comes first")
     return 0
 
 
@@ -576,6 +572,13 @@ def _warn_unmatched(
                 f"(from {settings.origins[found.setting]})"
             )
             _warn(message)
+
+
+def _warn_ignored_files() -> None:
+    """Name the settings files that do nothing, because only the first one counts."""
+    used, *ignored = find_config_files() or [""]
+    if ignored:
+        _warn(f"settings come from {used}, so these are ignored: {', '.join(ignored)}")
 
 
 def _warn(message: str) -> None:

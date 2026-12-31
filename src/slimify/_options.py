@@ -185,8 +185,7 @@ def build_parser() -> argparse.ArgumentParser:
         parents=[code, limits, lookup],
         help="show which settings are used, and where they come from",
         description="Print every setting with its value, and the option, variable or "
-        "file that it comes from, and which values that one replaces. Warn about a "
-        "value that is repeated, and a settings file that is not used. This has the "
+        "file that it comes from, and which values that one replaces. This has the "
         "format of `slimify.toml`, so someone else can use the same settings. Only "
         "the server of an address is shown, because the rest can hold a password. To "
         "see the settings of another command, give its options for settings to this "
