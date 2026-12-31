@@ -2,6 +2,7 @@
 
 import contextlib
 import runpy
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -85,6 +86,27 @@ class TestCommandLine:
         assert result.code == 2
         assert result.err.startswith("slimify: no.")
         assert "No such file" in result.err
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            ["compare", "dist/*.whl", "dist/*.whl"],
+            ["verify", "dist/*.whl", "dist/*.whl"],
+            ["diagnose", "dist/*.whl"],
+            ["badge", "dist/*.whl"],
+            ["badge", "dist/*.whl", "dist/*.whl"],
+        ],
+        ids=" ".join,
+    )
+    def test_fills_in_a_pattern_for_one_wheel(
+        self, command: list[str], wheel: Path, slimify: Slimify
+    ) -> None:
+        """The shells on Windows leave that to the program."""
+        assert slimify(*command).code == 0
+        shutil.copy(wheel, wheel.with_name("other-1.0-py3-none-any.whl"))
+        result = slimify(*command)
+        assert result.code == 2
+        assert "matches 2 files, choose one wheel" in result.err
 
     def test_reads_the_settings_of_the_project(
         self,
