@@ -8,7 +8,7 @@ from collections.abc import Iterable, Mapping
 
 from slimify import __version__
 from slimify._log import HIDDEN, redact
-from slimify.settings import ADDRESSES, KEYS, OVERRIDABLE, OVERRIDES, Settings
+from slimify.settings import ADDRESSES, KEYS, OVERRIDABLE, OVERRIDES, Settings, is_same
 
 PRINTABLE = range(ord(" "), ord("~") + 1)
 SHORT_CODE = 4
@@ -27,8 +27,8 @@ def format_settings(settings: Settings) -> str:
             # TOML has no way to say this. Only the defaults can be None.
             lines.append(f"# {key} is not set")
             continue
-        shown = _format(hide_address(value) if key in ADDRESSES else value)
-        lines.append(f"{key} = {shown}{_source(settings, key) or '  # default'}")
+        source = _source(settings, key) or "  # default"
+        lines.append(f"{key} = {_show(key, value)}{source}{_losers(settings, key)}")
 
     for override in settings.overrides:
         lines += ["", f"[[{OVERRIDES}]]{_source(settings, OVERRIDES)}"]
@@ -43,6 +43,21 @@ def format_settings(settings: Settings) -> str:
 def _source(settings: Settings, key: str) -> str:
     origin = settings.origins.get(key)
     return f"  # from {_escape(origin)}" if origin else ""
+
+
+def _losers(settings: Settings, key: str) -> str:
+    """Return which values the one in use replaces, on the same line."""
+    used = getattr(settings, KEYS[key])
+    others = [
+        f"{'the same value' if is_same(used, other.value) else _show(key, other.value)}"
+        f" from {_escape(other.origin)}"
+        for other in settings.replaced.get(key, ())
+    ]
+    return f", replaces {' and '.join(others)}" if others else ""
+
+
+def _show(key: str, value: object) -> str:
+    return _format(hide_address(str(value)) if key in ADDRESSES else value)
 
 
 def _environment() -> str:

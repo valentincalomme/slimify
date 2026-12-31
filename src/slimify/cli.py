@@ -84,6 +84,8 @@ from slimify.settings import (
     KEYS,
     Settings,
     SettingsError,
+    find_repeated,
+    find_unused_files,
     format_size,
     load_settings,
 )
@@ -482,8 +484,14 @@ def _diagnose(options: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
-def _config(_: argparse.Namespace, settings: Settings) -> int:
+def _config(options: argparse.Namespace, settings: Settings) -> int:
     print(format_settings(settings))
+    # Only here, because a repeated value does no harm to the other commands.
+    for key, one, other in find_repeated(settings):
+        _warn(f"{key}: {one} repeats the value from {other}, so one is not needed")
+    if options.config is None:
+        for file in find_unused_files():
+            _warn(f"{file} is not used, because another file comes first")
     return 0
 
 
@@ -567,10 +575,11 @@ def _warn_unmatched(
                 f"{found.setting}: {found.pattern!r} matches no file in the package "
                 f"(from {settings.origins[found.setting]})"
             )
-            show(
-                f"{bold('slimify:')} {yellow('warning:')} {_safe_lines(message)}",
-                sys.stderr,
-            )
+            _warn(message)
+
+
+def _warn(message: str) -> None:
+    show(f"{bold('slimify:')} {yellow('warning:')} {_safe_lines(message)}", sys.stderr)
 
 
 def _fail(

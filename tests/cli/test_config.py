@@ -50,8 +50,10 @@ class TestWhereSettingsComeFrom:
         monkeypatch.setenv("SLIMIFY_COMMENTS", "all")
         shown = lines(slimify, "--comments", "todos", "--max-size", "2 kB")
         for place, line in {
-            "option": 'comments = ["todos"]  # from --comments',
-            "variable": 'docstrings = ["sections"]  # from SLIMIFY_DOCSTRINGS',
+            "option": 'comments = ["todos"]  # from --comments, replaces ["all"] from '
+            'SLIMIFY_COMMENTS and ["directives"] from slimify.toml',
+            "variable": 'docstrings = ["sections"]  # from SLIMIFY_DOCSTRINGS, '
+            'replaces ["all"] from slimify.toml',
             "file": 'keep = ["demo/tests"]  # from slimify.toml',
             "nowhere": "remove = []  # default",
             "option with a size": "max-size = 2000  # from --max-size",
@@ -65,9 +67,8 @@ class TestWhereSettingsComeFrom:
         self, slimify: Slimify
     ) -> None:
         """The value is the same, but someone chose it."""
-        assert "docstrings = []  # from --docstrings" in lines(
-            slimify, "--docstrings", "none"
-        )
+        shown = lines(slimify, "--docstrings", "none")
+        assert any(line.startswith("docstrings = []  # from --doc") for line in shown)
 
     def test_two_places_can_give_equal_settings(self) -> None:
         """Where a value comes from doesn't change what slimify does."""
@@ -82,6 +83,65 @@ class TestWhereSettingsComeFrom:
         assert format_settings(Settings(overrides=(override,))).endswith(
             '\n[[overrides]]\nfiles = ["a"]\ncomments = []'
         )
+
+
+class TestWarnings:
+    """Someone who cleans up the settings sees what can go."""
+
+    def test_a_repeated_value(
+        self,
+        slimify: Slimify,
+        monkeypatch: pytest.MonkeyPatch,
+        subtests: pytest.Subtests,
+    ) -> None:
+        """Changing it in one place would have no effect, or only half of it."""
+        monkeypatch.setenv("SLIMIFY_KEEP", "b,demo/tests")
+        result = slimify("config", "--comments", "directives", "--keep", "demo/tests")
+        with subtests.test("warning"):
+            assert result.err == (
+                "slimify: warning: comments: --comments repeats the value from "
+                "slimify.toml, so one is not needed\n"
+            )
+        with subtests.test("line"):
+            line = "# from --comments, replaces the same value from slimify.toml\n"
+            assert line in result.out
+        with subtests.test("a value that is needed to undo another"):
+            assert 'replaces ["b", "demo/tests"] from SLIMIFY_KEEP' in result.out
+
+    def test_order_makes_no_difference(
+        self, slimify: Slimify, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The kinds in a list add up."""
+        monkeypatch.setenv("SLIMIFY_CODE", "lines,spaces")
+        assert "code: --code repeats" in slimify("config", "--code", "spaces,lines").err
+
+    def test_a_file_that_is_not_used(
+        self, project: Path, slimify: Slimify, subtests: pytest.Subtests
+    ) -> None:
+        """Only the first file counts, which is easy to forget."""
+        warning = "slimify: warning: {} is not used, because another file comes first\n"
+        other = project / "pyproject.toml"
+        for content, name in {
+            "[tool.slimify]": "with settings",
+            "[project]": "without settings",
+            "[": "with a mistake",
+        }.items():
+            other.write_text(content, encoding="utf-8")
+            expected = warning.format(other.name) if name == "with settings" else ""
+            with subtests.test(name):
+                assert slimify("config").err == expected
+        (project / ".config").mkdir()
+        (project / ".config" / "slimify.toml").touch()
+        with subtests.test("another place"):
+            expected = warning.format(".config/slimify.toml")
+            assert slimify("config").err == expected
+        with subtests.test("a file that was chosen"):
+            assert slimify("config", "--config", "slimify.toml").err == ""
+
+    def test_other_commands_do_not_warn(self, wheel: Path, slimify: Slimify) -> None:
+        """There, a repeated value does no harm."""
+        Path("slimify.toml").write_text('comments = "all"', encoding="utf-8")
+        assert slimify("slim", wheel, "--dry-run", "--comments", "all").err == ""
 
 
 class TestReproducing:
@@ -167,6 +227,15 @@ class TestPublicPlaces:
         monkeypatch.setenv("SLIMIFY_INDEX_URL", address)
         line = 'index-url = "https://example.org/****"  # from SLIMIFY_INDEX_URL'
         assert line in lines(slimify)
+
+    def test_the_command_hides_addresses_that_lost(
+        self, slimify: Slimify, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The one that is not used can still have a password that works."""
+        monkeypatch.setenv("SLIMIFY_INDEX_URL", "https://ann:s3cret@a.org/simple")
+        shown = "\n".join(lines(slimify, "--index-url", "https://b.org/simple"))
+        assert "s3cret" not in shown, "the output shows the password"
+        assert 'replaces "https://a.org/****" from SLIMIFY_INDEX_URL' in shown
 
     def test_addresses_in_other_settings_lose_their_password(
         self, slimify: Slimify

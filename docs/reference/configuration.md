@@ -59,7 +59,7 @@ If both of the first two are set, `NO_COLOR` wins. With `--verbose`, the log tak
 
 ## See which settings are used
 
-`slimify config` shows every setting that slimify uses here, and where it comes from:
+`slimify config` shows every setting that slimify uses here, where it comes from, and what it replaces:
 
 ```toml title="slimify.toml"
 --8<-- "tests/usage/config/slimify.toml"
@@ -68,6 +68,8 @@ If both of the first two are set, `NO_COLOR` wins. With `--verbose`, the log tak
 ```console
 --8<-- "tests/usage/config/config.console"
 ```
+
+Here `comments` is in three places. The option wins, and the variable repeats what the file already says, so slimify prints a warning. It also warns when there is a second file with settings, because only the first counts. The other commands don't print these warnings.
 
 To see the settings of another command, give its options for settings to `config` too.
 
