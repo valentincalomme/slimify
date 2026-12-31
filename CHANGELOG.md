@@ -4,6 +4,18 @@ What changed in each release, for people who use slimify. The changes for the ne
 
 <!-- towncrier release notes start -->
 
+## 0.2.0 (2026-12-31)
+
+### Added
+
+- Add `slimify skill`, which writes instructions for coding agents to your project. `slimify --help` also says where they are in the package. ([#117](https://github.com/valentincalomme/slimify/pull/117))
+
+### Fixed
+
+- Fix patterns such as `dist/*.whl` for `slimify verify` and `slimify badge` on Windows. ([#117](https://github.com/valentincalomme/slimify/pull/117))
+- Fix the removal of examples and other files from skills for coding agents that a package ships. ([#117](https://github.com/valentincalomme/slimify/pull/117))
+
+
 ## 0.1.1 (2026-12-31)
 
 The first final version. This part has what is new since 0.1.0rc3. The parts about the trial versions in the [changelog](https://github.com/valentincalomme/slimify/blob/main/CHANGELOG.md) describe the rest of what slimify can do. There is no 0.1.0, because PyPI doesn't accept that number for slimify any more.
