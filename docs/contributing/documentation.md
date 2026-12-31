@@ -123,6 +123,7 @@ Everything that someone can run into. These fail a test if you forget them:
 | An option | In a guide. The reference gets it by itself |
 | An error, a warning, or a reason to leave a module alone | [Messages](../reference/messages.md), with what to do about it. Put the text in a variable called `msg`, because that is how the test finds it |
 | A list of names, such as files or decorators | [What slimify recognizes](../reference/recognized.md). A new name in a list shows up by itself |
+| A command | In the table of [the instructions for coding agents](../guides/agents.md), which are in `src/slimify/.agents`. The tests run each command there |
 | A public module | [The Python reference](../reference/api.md). Its functions, classes and fields come from the docstrings, with [mkdocstrings](https://mkdocstrings.github.io) |
 | A public function | An example in `tests/usage/test_api.py` |
 

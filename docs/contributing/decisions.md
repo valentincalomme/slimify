@@ -134,6 +134,10 @@ It is a *working choice* that these are kinds of one setting, `code`, without an
 
 The usual tool also isn't safe on a finished wheel. In December 2026 we stripped the 424 compiled files of 25 packages and what they need. They all loaded as before after `strip` from GNU binutils 2.42. After `llvm-strip` 18, libraries of h5py, psycopg-binary and scipy no longer did. A slimmed wheel can't depend on which program someone has.
 
+### Skills for coding agents stay whole
+
+*Working choice.* A directory with a `SKILL.md` is written for agents, so names such as `examples` and `README.md` don't mean there what they mean elsewhere. The price is that a package with a skill at an unusual place, such as around its own code, keeps files that could go.
+
 ## How it stays safe
 
 ### Slimming is deterministic and idempotent
@@ -181,6 +185,16 @@ Slimify refuses a password in a settings file, because those are usually committ
 ### Search for what is needed
 
 *Decided* that slimify helps maintainers to find the few docstrings that a package can't do without. A *working choice* that it does so by halves, and with imports or a command of the user. Reading the code can't tell this reliably, since a docstring can be used far away from where it is written.
+
+### Instructions for agents come with the package
+
+*Decided* that agents should get instructions with the package. How is a *working choice*:
+
+- The text is a file in the package, so it describes the version that someone has, and needs no internet. A link to this site would show the last release only.
+- `slimify skill` copies it to a project, because most people install slimify as a tool, where agents don't look. It never replaces a file that it didn't write.
+- The format is that of [Agent Skills](https://agentskills.io), and the place in the package that of [Library Skills](https://library-skills.io), which FastAPI and Typer use too.
+
+The price is a few kilobytes in every install, and a text that repeats part of the documentation. So `tests/usage/test_skill.py` runs what it shows.
 
 ## How the project is run
 

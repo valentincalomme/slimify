@@ -4,12 +4,29 @@ import argparse
 
 from slimify import __version__
 from slimify._as_text import SHOWN_PER_CATEGORY
+from slimify._skill import SKILL
 from slimify.settings import Code, Comments, Docstrings
+
+DOCUMENTATION = "https://valentincalomme.github.io/slimify/"
+
+
+class _MainParser(argparse.ArgumentParser):
+    """Ends its help with where to read more, for people and for coding agents."""
+
+    def format_help(self) -> str:
+        """Return the help. An agent that doesn't know slimify starts here."""
+        # Not in the epilog. The reference shows that, and this path is only right on
+        # this computer. Argparse would also break a long path over two lines.
+        return (
+            f"{super().format_help()}\n"
+            f"Documentation: {DOCUMENTATION}\n"
+            f"Instructions for coding agents: {SKILL}\n"
+        )
 
 
 def build_parser() -> argparse.ArgumentParser:
     """Describe the commands and their options."""
-    parser = argparse.ArgumentParser(
+    parser = _MainParser(
         prog="slimify",
         description="Keep Python wheels tidy and small.",
         epilog="A pattern such as `dist/*.whl` works for wheels, also on Windows. The "
@@ -18,7 +35,9 @@ def build_parser() -> argparse.ArgumentParser:
         "when a wheel fails.",
     )
     parser.add_argument("--version", action="version", version=__version__)
-    commands = parser.add_subparsers(dest="command", required=True)
+    commands = parser.add_subparsers(
+        dest="command", required=True, parser_class=argparse.ArgumentParser
+    )
 
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument(
@@ -190,6 +209,16 @@ def build_parser() -> argparse.ArgumentParser:
         "the server of an address is shown, because the rest can hold a password. To "
         "see the settings of another command, give its options for settings to this "
         "one.",
+    )
+
+    commands.add_parser(
+        "skill",
+        parents=[common],
+        help="write instructions for coding agents to the current directory",
+        description="Write instructions that tell coding agents how to use slimify to "
+        "`.agents/skills` and `.claude/skills` in the current directory. This replaces "
+        "what an earlier version wrote. If one of the files is your own, nothing is "
+        "written.",
     )
 
     return parser

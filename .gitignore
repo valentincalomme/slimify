@@ -35,6 +35,8 @@
 !/src/**/
 !/src/**/*.py
 !/src/**/py.typed
+# The instructions for coding agents, where tools look for them in a package
+!/src/slimify/.agents/skills/**/*.md
 
 # Changes for the next release
 !/changes/*.md

@@ -34,6 +34,10 @@ Each guide answers one question. If slimify is new to you, [get started](../star
 
     A build hook, so that every wheel is small from the start.
 
+- **[Work with coding agents](agents.md)**
+
+    Instructions for agents such as Claude Code, Codex and Cursor.
+
 </div>
 
 ## Keep an eye on the size

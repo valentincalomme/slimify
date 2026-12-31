@@ -115,6 +115,7 @@ Add one step after the one that builds your wheels. It replaces them with smalle
 - `slimify inspect --package rich` looks inside any package from PyPI.
 - `slimify diagnose` finds the docstrings and files that a package breaks without, shows which line needs them, and suggests what to change.
 - `slimify badge` makes a badge with the size of your wheel, and how much smaller slimify made it.
+- `slimify skill` tells [coding agents](https://valentincalomme.github.io/slimify/guides/agents/) how to use slimify, and when to ask you first.
 - Settings come from options, environment variables, or a file such as `slimify.toml`, `.config/slimify.toml` or `pyproject.toml`.
 
 ## What to expect

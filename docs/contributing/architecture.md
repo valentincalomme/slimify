@@ -38,10 +38,11 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `_as_text` | Turns reports into text and Markdown |
 | `_as_json` | Turns reports into JSON, with every field they have |
 | `_config` | Shows the settings in use as a settings file, for `slimify config` |
+| `_skill` | Writes the instructions for coding agents to a project, for `slimify skill` |
 | `_build` | Builds the wheel of a project like a release does, for `--build` |
 | `_hatch` | Runs `slimify slim` during a build with Hatchling, which is the only one that loads this module |
 
-`__main__` makes `python -m slimify` work, and `__init__` only holds the version.
+`__main__` makes `python -m slimify` work, and `__init__` only holds the version. The instructions themselves are in `.agents/skills/slimify/SKILL.md`, next to the modules.
 
 ## Which module uses which
 
@@ -50,6 +51,7 @@ direction: down
 _hatch -> cli
 cli -> [_options; _as_json; comments; badge; _build; _config]
 [_options; _as_json] -> _as_text
+_options -> _skill
 _as_text -> [diagnosis; comparison; dependencies; _terminal]
 comparison -> makeup
 diagnosis -> [slimming; verification]

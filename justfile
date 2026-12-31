@@ -189,6 +189,8 @@ build:
     uv run slimify verify built/*.whl dist/*.whl
     @# This fails if the wheel in dist was not slimmed
     uv run slimify check dist/*.whl --forbid-comments all
+    @# This fails if the instructions for coding agents are not in the wheel
+    uv run --isolated --no-project --with "{{ justfile_directory() }}/dist/slimify-$(uv version --short)-py3-none-any.whl" python -c "from slimify._skill import SKILL; SKILL.read_bytes()"
     uv run --group release twine check --strict dist/*
 
 # Describe a change for the changelog, such as `just change added 12` for pull request 12

@@ -25,6 +25,7 @@ nav = [
             { "Use the GitHub Action" = "guides/action.md" },
             { "Use any build backend" = "guides/backends.md" },
             { "Slim while Hatch builds" = "guides/hatch.md" },
+            { "Work with coding agents" = "guides/agents.md" },
         ] },
         { "Keep an eye on the size" = [
             { "See what a wheel is made of" = "guides/makeup.md" },

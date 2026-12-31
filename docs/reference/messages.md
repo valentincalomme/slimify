@@ -15,6 +15,7 @@ Unless the text says otherwise, the exit code is 2 and nothing was written for t
 | `the wheel is signed, and changing it would break the signature` | [Slim it first](../guides/problems.md#the-wheel-is-signed), and sign it after that |
 | `the output would replace it, use --in-place if you want that` | `slimify slim -o` got the directory that the wheel is in. Choose another one, or use `--in-place` |
 | `the output would replace the wheel, choose another directory` | `slimify diagnose -o` got the directory that the wheel is in |
+| `was not written by slimify, so nothing was changed` | [`slimify skill`](../guides/agents.md) found instructions that you wrote, or a link to those in the package. Move or delete them to get those of slimify |
 
 An error of your system, such as "No such file or directory", has the name of the file in front. If that is a pattern, such as `dist/*.whl`, then no file matches it.
 
@@ -25,7 +26,7 @@ An error of your system, such as "No such file or directory", has the name of th
 | `give the wheels to look at, or --build to build one` | `slimify inspect` and `slimify check` need exactly one of these: wheels, or `--build` |
 | `or --package to download one` | `slimify inspect` can also download a wheel. Choose one of the three |
 | `give an old and a new wheel. --package can download the old one, and --build can build the new one` | `slimify compare` needs two wheels, and each of these options takes the place of one |
-| `matches … files, choose one wheel` | `compare` and `diagnose` need to know which wheel you mean, and the pattern fits several. Write out the name, or empty `dist` before you build |
+| `matches … files, choose one wheel` | `compare`, `verify`, `diagnose` and `badge` need to know which wheel you mean, and the pattern fits several. Write out the name, or empty `dist` before you build |
 | `--extras only makes sense with` | Add `--dependencies` to `slimify inspect`, or set `max-total-size` for `slimify check`. Without those, no dependencies are counted |
 | `--command only makes sense with --verify` | Add `--verify` to `slimify slim` |
 
