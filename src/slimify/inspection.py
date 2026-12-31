@@ -111,8 +111,15 @@ def open_wheel(
             raise
         msg = f"not a readable wheel: {error}"
         raise InvalidWheelError(msg) from error
-    except (zipfile.BadZipFile, zlib.error, EOFError, RuntimeError) as error:
-        # RuntimeError covers encrypted files and unknown compression methods.
+    except (
+        zipfile.BadZipFile,
+        zlib.error,
+        EOFError,
+        # Encrypted files, and unknown compression methods.
+        RuntimeError,
+        # The name of a file.
+        UnicodeDecodeError,
+    ) as error:
         msg = f"not a readable wheel: {error}"
         raise InvalidWheelError(msg) from error
 
