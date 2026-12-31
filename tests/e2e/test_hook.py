@@ -22,6 +22,10 @@ version = "1.0"
 [tool.slimify]
 max-size = "10kB"
 """
+ONLY_FOR_THE_SDIST = """
+[tool.hatch.build.targets.sdist]
+exclude = ["greetings/data.bin"]
+"""
 
 
 @pytest.mark.network
@@ -68,3 +72,13 @@ def test_hook_builds_and_checks_the_wheel(
     with subtests.test("a large package fails"):
         output = run(command, check=False, PREK_HOME=home)
         assert "over the limit of 10.0 kB" in output
+
+    # The setting is only for the sdist, but a release builds the wheel from that.
+    (project / "pyproject.toml").write_text(
+        PROJECT + ONLY_FOR_THE_SDIST, encoding="utf-8"
+    )
+    # Prek sets changes aside that are not staged.
+    run(["git", "-C", str(project), "add", "pyproject.toml"])
+    with subtests.test("what a release leaves out does not count"):
+        output = run(command, PREK_HOME=home)
+        assert ": ok" in output

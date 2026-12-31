@@ -1,0 +1,22 @@
+$ slimify slim helper/*.whl -o slimmed --docstrings all
+greetings-1.0-py3-none-any.whl (5.1 kB)
+
+Removed 3 files:
+  greetings/tests/names.csv
+  greetings/tests/test_core.py
+  greetings/tests/__init__.py
+
+Shortened 3 files by 441 B before compression.
+
+These files read docstrings, so compare the wheels with verify:
+  greetings/helper.py
+
+Now 2.7 kB, 48.1% smaller.
+Written to slimmed/greetings-1.0-py3-none-any.whl
+
+$ slimify verify helper/greetings-1.0-py3-none-any.whl slimmed/greetings-1.0-py3-none-any.whl
+Compared 4 modules: no differences.
+
+$ slimify verify helper/greetings-1.0-py3-none-any.whl slimmed/greetings-1.0-py3-none-any.whl --command "pytest tests"
+Compared 4 modules: no differences.
+The command fails with the slimmed wheel: FAILED tests/test_help.py::test_help - AssertionError: assert ''

@@ -4,3 +4,7 @@
 !/*.lock
 !/*.toml
 !/ast-grep.yml
+
+# What the documentation adds to the theme of Zensical
+!/theme/
+!/theme/*.html

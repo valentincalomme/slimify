@@ -62,7 +62,7 @@ class TestDiagnose:
         """It can't tell a good wheel from a bad one."""
         result = slimify("diagnose", reader, "--command", "exit 3")
         assert result.code == 2
-        assert "with the original wheel too" in result.err
+        assert "already fails with the original wheel" in result.err
 
     def test_says_when_nothing_is_needed(
         self, tmp_path: Path, slimify: Slimify, subtests: pytest.Subtests

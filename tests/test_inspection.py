@@ -3,6 +3,7 @@
 import ast
 import errno
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -337,6 +338,25 @@ class TestUnreadableWheels:
         """There is no place where such a file could be installed."""
         with pytest.raises(InvalidWheelError, match="a file without a name"):
             inspect_wheel(make_wheel({".": ""}))
+
+    @pytest.mark.parametrize(
+        "find",
+        [
+            pytest.param(bytes.rindex, id="in the list of files"),
+            pytest.param(bytes.index, id="in front of the file itself"),
+        ],
+    )
+    def test_rejects_a_damaged_name(
+        self, make_wheel: MakeWheel, find: Callable[[bytes, bytes], int]
+    ) -> None:
+        """A zip file has each name twice, and Python can fail to decode both."""
+        # Slimify only reads code if there is something that the code could need.
+        wheel = make_wheel({"demo/é.py": "", "tests/test_demo.py": ""})
+        content = bytearray(wheel.read_bytes())
+        content[find(bytes(content), "é.py".encode())] = 0xFF
+        wheel.write_bytes(content)
+        with pytest.raises(InvalidWheelError, match=r"not a readable wheel: .*decode"):
+            inspect_wheel(wheel)
 
     @pytest.mark.parametrize(
         ("code", "error", "message"),

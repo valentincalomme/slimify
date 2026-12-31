@@ -1,6 +1,8 @@
 """Tests for `slimify slim`."""
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -135,3 +137,35 @@ class TestSlimVerify:
         assert result.code == 2
         assert "nothing could be compared, so it was not written" in result.err
         assert not (tmp_path / "out").exists()
+
+    def test_runs_a_command_before_it_writes(
+        self, tmp_path: Path, slimify: Slimify, subtests: pytest.Subtests
+    ) -> None:
+        """Here the docstring is only read when the function is called."""
+        code = "def f():\n    'Help.'\n    return f.__doc__.upper()\n"
+        wheel = build_wheel(tmp_path, {"greetings/shell.py": code})
+        python = subprocess.list2cmdline([sys.executable, "-P"])
+        test = f'{python} -c "import greetings.shell as s; s.f()"'
+        command = ("slim", wheel, "-o", tmp_path / "out", "--verify", "--command")
+        with subtests.test("a command that says nothing"):
+            result = slimify(*command, "exit 0")
+            assert result.code == 2
+            assert "doesn't use the wheel" in result.err
+            assert not (tmp_path / "out").exists()
+        with subtests.test("the function breaks"):
+            result = slimify(*command, test, "--docstrings", "all")
+            assert result.code == 1
+            assert "slimmed wheel: AttributeError" in result.out
+            assert not (tmp_path / "out").exists()
+        with subtests.test("the function works"):
+            result = slimify(*command, test)
+            assert result.code == 0
+            assert (tmp_path / "out" / wheel.name).exists(), "no wheel was written"
+
+    def test_refuses_a_command_without_verify(
+        self, wheel: Path, slimify: Slimify
+    ) -> None:
+        """The command would not run, and nobody would notice."""
+        result = slimify("slim", wheel, "-o", "out", "--command", "pytest")
+        assert result.code == 2
+        assert "--command only makes sense with --verify" in result.err

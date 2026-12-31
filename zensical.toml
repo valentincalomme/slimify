@@ -82,6 +82,7 @@ icon = "fontawesome/brands/python"
 link = "https://pypi.org/project/slimify/"
 
 [project.theme]
+custom_dir = ".config/theme"
 logo = "assets/logo.png"
 favicon = "assets/logo.png"
 icon.repo = "fontawesome/brands/github"

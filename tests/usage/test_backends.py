@@ -1,6 +1,5 @@
 """Build the same project with every backend on the page about build backends."""
 
-import shutil
 import tomllib
 from pathlib import Path
 
@@ -13,7 +12,6 @@ from slimify.settings import Settings
 from slimify.slimming import slim_wheel
 from slimify.verification import verify_wheel
 from tests.demo import FILES, read_wheel
-from tests.e2e.conftest import run
 
 EXAMPLES = sorted((Path(__file__).parent / "backends").glob("*.toml"))
 # The files are named after the package to install, which is not always the name that a
@@ -107,9 +105,8 @@ def test_suggested_settings_work_without_src(
     toml.write_text(before + flat, encoding="utf-8")
 
     def build(directory: Path) -> Path:
-        run(["uv", "build", "--out-dir", directory, project])
-        [wheel] = directory.glob("*.whl")
-        return wheel
+        directory.mkdir()
+        return build_wheel(project, directory)
 
     wheel = build(tmp_path / "before")
     advice = inspect_wheel(wheel).advice
@@ -134,27 +131,10 @@ def test_suggested_settings_work_without_src(
 
 @pytest.mark.network
 @pytest.mark.parametrize("example", EXAMPLES, ids=lambda path: path.stem)
-def test_settings_leave_the_tests_out(
-    tmp_path: Path, example: Path, subtests: pytest.Subtests
-) -> None:
-    """The settings on the page work, for Flit only by way of the sdist."""
+def test_settings_leave_the_tests_out(tmp_path: Path, example: Path) -> None:
+    """The settings on the page work, also those of Flit, which are for the sdist."""
     settings = example.read_text(encoding="utf-8")
-    project = write_project(tmp_path / "project", settings)
-
-    released = tmp_path / "released"
-    uv = shutil.which("uv")
-    assert uv is not None, "this test builds with uv"
-    # Without --wheel, uv builds an sdist, and then the wheel from that sdist.
-    run([uv, "build", "--out-dir", released, project])
-    [wheel] = released.glob("*.whl")
-    with subtests.test("wheel from an sdist"):
-        assert find_tests(wheel) == []
-
-    direct = tmp_path / "direct"
-    direct.mkdir()
-    tests = find_tests(build_wheel(project, direct))
-    with subtests.test("wheel without an sdist"):
-        if example.stem == "flit":
-            assert tests, "the page can leave out the exception for Flit"
-        else:
-            assert tests == []
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    wheel = build_wheel(write_project(tmp_path / "project", settings), dist)
+    assert find_tests(wheel) == []

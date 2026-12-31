@@ -18,12 +18,15 @@ def build_wheel(project: Path, directory: Path) -> Path:
 
     Uses `build` if it is installed next to slimify, and otherwise `uv`.
     """
+    # Without --wheel, both build the wheel from the source distribution, as they do for
+    # a release. That takes longer, but a wheel straight from the project can have files
+    # that the released one doesn't have, or the other way around.
     found = importlib.util.find_spec("build")
     # Without an origin it is only a directory called build, as setuptools makes.
     if found is not None and found.origin is not None:
-        command = [sys.executable, "-m", "build", "--wheel", "--outdir", str(directory)]
+        command = [sys.executable, "-m", "build", "--outdir", str(directory)]
     elif uv := shutil.which("uv"):
-        command = [uv, "build", "--wheel", "--out-dir", str(directory)]
+        command = [uv, "build", "--out-dir", str(directory)]
     else:
         msg = "--build needs a tool to build with, install build or uv"
         raise BuildError(msg)
