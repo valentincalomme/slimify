@@ -15,7 +15,7 @@ from slimify.dependencies import Dependencies
 from slimify.diagnosis import Diagnosis, Need
 from slimify.inspection import Report
 from slimify.makeup import Makeup
-from slimify.slimming import COMMENTS, Item, SlimReport
+from slimify.slimming import CODE, COMMENTS, Item, SlimReport
 from slimify.verification import Verification
 
 
@@ -75,7 +75,7 @@ def _need_as_dict(need: Need) -> dict[str, object]:
         **_as_dict(item),
         "kind": _item_kind(item),
         # These have a value that only means something inside slimify.
-        "line": item.line or None,
+        "line": None if item.line in {CODE, COMMENTS} else item.line,
         "name": item.name or None,
         "problem": _as_dict(problem) | {"code": problem.code or None},
         "tip": find_tip(item, problem),
@@ -85,7 +85,7 @@ def _need_as_dict(need: Need) -> dict[str, object]:
 def _item_kind(item: Item) -> str:
     if item.line is None:
         return "file"
-    return "comments" if item.line == COMMENTS else "docstring"
+    return {CODE: "code", COMMENTS: "comments"}.get(item.line, "docstring")
 
 
 def _as_dict(report: _Dataclass, leave_out: Collection[str] = ()) -> dict[str, object]:

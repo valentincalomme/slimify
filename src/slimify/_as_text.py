@@ -17,7 +17,7 @@ from slimify.diagnosis import Diagnosis, Need, Problem
 from slimify.inspection import Category, FlaggedFile, Report
 from slimify.makeup import Kind, Makeup
 from slimify.settings import format_size
-from slimify.slimming import COMMENTS, Item, SlimReport
+from slimify.slimming import CODE, COMMENTS, Item, SlimReport
 from slimify.verification import Verification
 
 SHOWN_PER_CATEGORY = 10
@@ -210,7 +210,7 @@ def diagnosis_as_text(diagnosis: Diagnosis, *, show_all: bool) -> str:
     groups: dict[object, list[Need]] = {}
     for need in diagnosis.needs:
         problem, item = need.problem, need.item
-        kind = (item.line is None, item.line == COMMENTS)
+        kind = item.line if item.line in {None, CODE, COMMENTS} else "docstring"
         place = (problem.path, problem.line) if problem.path else problem.message
         groups.setdefault((kind, place), []).append(need)
     for needs in groups.values():
@@ -261,6 +261,11 @@ def find_tip(item: Item, problem: Problem) -> str:
         return (
             "it reads its own source, so put '# slimify: keep-comments' in these files."
         )
+    if item.line == CODE:
+        return (
+            "find out which kind of code it needs, and leave that out of the settings. "
+            "Or put '# slimify: keep-code' in these files."
+        )
     if "NoneType" in problem.message:
         return (
             "allow for a missing docstring there, for example with "
@@ -280,11 +285,12 @@ def find_tip(item: Item, problem: Problem) -> str:
 def _count_items(items: Collection[Item]) -> str:
     counts = [
         (sum(i.line is None for i in items), "file"),
-        (sum(bool(i.line) for i in items), "docstring"),
+        (sum((i.line or 0) > 0 for i in items), "docstring"),
     ]
     parts = [f"{n:,} {name}{'' if n == 1 else 's'}" for n, name in counts if n]
-    if comments := sum(i.line == COMMENTS for i in items):
-        parts.append(f"the comments of {count_files(range(comments))}")
+    for kind, name in ((COMMENTS, "the comments"), (CODE, "some code")):
+        if count := sum(i.line == kind for i in items):
+            parts.append(f"{name} of {count_files(range(count))}")
     *most, last = parts or ["nothing"]
     return f"{', '.join(most)} and {last}" if most else last
 
@@ -295,6 +301,8 @@ def describe_item(item: Item) -> str:
         return item.path
     if item.line == COMMENTS:
         return f"{item.path} (comments)"
+    if item.line == CODE:
+        return f"{item.path} (code)"
     return f"{item.path}:{item.line} {item.name}"
 
 

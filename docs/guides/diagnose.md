@@ -10,7 +10,7 @@ Most packages work without their docstrings, but often a few of them are used wh
 --8<-- "tests/usage/diagnose.console"
 ```
 
-It takes the same settings as [`slimify slim`](slimming.md), and tries everything that those would remove: unnecessary files, comments and docstrings. The original wheel is not changed.
+It takes the same settings as [`slimify slim`](slimming.md), and tries everything that those would remove: unnecessary files, comments, docstrings and [parts of the code](slimming.md#parts-of-the-code). The original wheel is not changed.
 
 For example, NumPy 2.6.0 can't be imported without docstrings. Diagnosing it takes about a minute, and shows that only 3 of 1,634 docstrings are needed, all by one `assert` in `numpy/ma/core.py`.
 

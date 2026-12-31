@@ -205,6 +205,6 @@ As long as you support several versions, your source needs every branch. Whether
 | `py3-none-any.whl` | every Python 3 that `requires-python` allows, on every system | all of them |
 | `cp313-cp313-win_amd64.whl` | CPython 3.13 on Windows | only those for that version and system |
 
-In a wheel of the second kind, a branch for Python 3.11 or for Linux never runs. Slimify does not remove such branches.
+In a wheel of the second kind, a branch for Python 3.11 or for Linux never runs. Slimify removes such branches with [`--code other-versions,other-systems`](slimming.md#parts-of-the-code).
 
 In our measurement those wheels had little to gain. Of the 100 wheels, 28 were made for a specific system, and these branches were at most 0.3% of their size. The large savings in the first table are all in `py3-none-any` wheels, which need every branch.

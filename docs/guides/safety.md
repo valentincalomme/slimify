@@ -4,8 +4,9 @@ A smaller wheel is only worth it if it does the same. This is what slimify does 
 
 ## For each module
 
-- Code is never regenerated. Slimify cuts the comments and docstrings out, and leaves every other character where it is.
+- Code is never regenerated. Slimify cuts out what you chose, and leaves every other character where it is.
 - The syntax tree of the result has to be the same as before, on the same lines. After changing docstrings, everything but the docstrings has to be the same.
+- With [`code`](slimming.md#parts-of-the-code), the program changes on purpose. Slimify then works out which syntax tree to expect, and the result has to match that one.
 - If a module can't be parsed or fails this check, it stays as it was, and the report says so.
 
 ## For the wheel

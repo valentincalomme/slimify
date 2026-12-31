@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from slimify.settings import Settings
+from slimify.settings import Code, Settings
 from slimify.slimming import slim_wheel
 from tests.e2e.test_real_packages import PACKAGES, Package, download
 
@@ -20,7 +20,7 @@ from tests.e2e.test_real_packages import PACKAGES, Package, download
             ),
             id="parts",
         ),
-        pytest.param(Settings(comments=("all",), docstrings=("all",)), id="everything"),
+        pytest.param(Settings(("all",), ("all",), tuple(Code)), id="everything"),
     ],
 )
 @pytest.mark.parametrize("package", PACKAGES, ids=lambda package: package.module)

@@ -13,7 +13,7 @@ Often not. Look at how your library is typed:
 | Your library has | Advice |
 | --- | --- |
 | Large `.pyi` files | Consider a separate package. Those files leave the wheel completely. |
-| Hints in the `.py` files | Keep them there. A separate package saves nothing as long as the hints also stay in the code, and slimify can't remove them yet. |
+| Hints in the `.py` files | Keep them there. A separate package saves nothing as long as the hints also stay in the code. Slimify can [remove some of them](slimming.md#parts-of-the-code), but not those of classes. |
 | No types | Start with hints in the code. If you can't change the code, publish stubs. |
 
 This is what we measured in December 2026, in one wheel of each of the 100 most downloaded packages on PyPI:

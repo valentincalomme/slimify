@@ -1,16 +1,15 @@
-"""Remove comments and docstrings from the source of a module.
+"""Slim the source of a module, and remove its comments and docstrings.
 
 Code is never regenerated. The exact characters to remove are cut from the source,
-and every line keeps its number, so tracebacks still match the repository.
+and every line keeps its number, so tracebacks still match the repository. Only `lines`
+changes that, for those who ask.
 """
 
 # Why it works like this, and not with ast.unparse:
 # https://valentincalomme.github.io/slimify/contributing/decisions/#cut-characters-and-compare-the-program
 
 import ast
-import io
 import re
-import tokenize
 import warnings
 from collections.abc import (
     Collection,
@@ -21,24 +20,28 @@ from collections.abc import (
     MutableSequence,
     Sequence,
 )
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from fnmatch import fnmatchcase
 from pathlib import PurePosixPath
 
+from slimify._code import remove_code
+from slimify._layout import compact
+from slimify._module import (
+    CannotSlimError,
+    Documented,
+    column_of,
+    find_directives,
+    is_string,
+    licence_lines,
+    read_module,
+)
 from slimify._references import parse
+from slimify._target import ANYWHERE, Target
 from slimify._trim import trim_docstring
 from slimify.settings import Comments, Docstrings, Settings
 
 CODING = re.compile(r"^[ \t\f]*#.*?coding[:=]")
 LAST_CODING_LINE = 2  # Python ignores an encoding below it
-# This also finds comments that only mention a licence. Those stay too, because a notice
-# that is gone by mistake is worse than a comment that is left.
-LICENCE = re.compile(r"copyright|licen[cs]e|spdx-|\(c\)\s*\d{4}|©", re.IGNORECASE)
-# Slimming leaves the whole line with one of these alone. Without it, a second run would
-# not know what to keep, and remove more than the first.
-DIRECTIVE = re.compile(
-    r"(?:^|\s)#\s*slimify:\s*(keep-comments|keep-docstrings|keep|skip-file)(?![\w-])"
-)
 TODO = re.compile(r"#[\s:!-]*(todo|fixme|xxx|hack)\b", re.IGNORECASE)
 # A line that belongs to the TODO above it is indented further.
 CONTINUATION = re.compile(r"#(\s{2,}|\t)\S")
@@ -54,70 +57,37 @@ TOOL = re.compile(
 # Click and Typer show the docstrings of these functions as help.
 COMMAND_DECORATORS = frozenset({"callback", "command", "group"})
 
-Documented = ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
-
-
-class CannotSlimError(Exception):
-    """The source can't be changed safely, so it has to stay as it is."""
-
-
-@dataclass(frozen=True)
-class _Module:
-    """What the functions below need to know of a module."""
-
-    tree: ast.Module
-    encoding: str
-    lines: list[str]
-    """Not a tuple, because this is what slimming edits."""
-    comments: Sequence[tuple[int, int]]
-    """The line, counted from 1, and column where each comment starts."""
-
-
-def _read(source: bytes) -> _Module:
-    """Read a module, or raise `CannotSlimError` with the reason why that fails."""
-    tree = parse(source)
-    if tree is None:
-        msg = "this Python version can't parse it"
-        raise CannotSlimError(msg)
-    try:
-        encoding, _ = tokenize.detect_encoding(io.BytesIO(source).readline)
-        text = source.decode(encoding)
-        comments = tuple(_find_comments(text))
-    except (SyntaxError, tokenize.TokenError, UnicodeError, RecursionError) as error:
-        msg = f"it can't be read: {error}"
-        raise CannotSlimError(msg) from error
-    # Python ends a line there, and the split below doesn't, so the numbers of lines
-    # would not match.
-    if "\r" in text.replace("\r\n", "\n"):
-        msg = "it has old Mac line endings"
-        raise CannotSlimError(msg)
-    return _Module(tree, encoding, text.split("\n"), comments)
-
 
 def slim_source(
     source: bytes,
     settings: Settings,
     path: PurePosixPath = PurePosixPath(),
     needed: Container[int] = (),
+    target: Target = ANYWHERE,
 ) -> bytes:
-    """Return the source without the comments and docstrings that have to go.
+    """Return the source without the comments, docstrings and code that have to go.
 
     `path` is where the module is installed, which tells what kind of module it is.
-    Docstrings that start on a line in `needed` stay.
+    Docstrings that start on a line in `needed` stay. `target` is where the wheel can be
+    installed, which tells what code can never run.
 
-    Raises `CannotSlimError` if the result would not be the same program.
+    Raises `CannotSlimError` if the result would not be the program it should be.
 
     >>> slim_source(b"x = 1  # one", Settings(comments=("all",)))
     b'x = 1'
     """
-    module = _read(source)
+    module = read_module(source)
     lines, found = module.lines, module.comments
-    directives = _find_directives(lines, found)
+    directives = find_directives(lines, found)
     if "skip-file" in directives.values():
         return source
 
     settings = _follow_directives(settings, directives)
     try:
+        # First, so that what follows sees the module as a second run would.
+        source = remove_code(source, settings.code, target, path)
+        module = read_module(source)
+        lines, found = module.lines, module.comments
         _remove_comments(lines, found, settings.comments, kept=set(directives))
         if settings.docstrings:
             chosen = _choose_docstrings(module.tree, settings, path, directives)
@@ -127,11 +97,12 @@ def slim_source(
         if not is_same_program(source, result, docstrings=bool(settings.docstrings)):
             msg = "the result would not be the same program"
             raise CannotSlimError(msg)
+        # Last, because this can move lines, and `needed` has their old numbers.
+        return compact(result, settings.code)
     except RecursionError as error:
         # Python can parse more nested code than it can walk through afterwards.
         msg = f"it can't be read: {error}"
         raise CannotSlimError(msg) from error
-    return result
 
 
 def find_comments(source: bytes, kinds: Collection[str]) -> dict[int, str]:
@@ -145,15 +116,15 @@ def find_comments(source: bytes, kinds: Collection[str]) -> dict[int, str]:
     >>> find_comments(b"# Copyright Ada\n# TODO: ask Bob\nx = 1  # one", ["all"])
     {2: '# TODO: ask Bob', 3: '# one'}
     """
-    module = _read(source)
+    module = read_module(source)
     lines, found = module.lines, module.comments
-    directives = _find_directives(lines, found)
+    directives = find_directives(lines, found)
     if not {"skip-file", "keep-comments"}.isdisjoint(directives.values()):
         return {}
 
     chosen: dict[int, int] = {}
     if Comments.ALL in kinds:
-        licences = _licence_lines(lines, found)
+        licences = licence_lines(lines, found)
         chosen = {n: column for n, column in found if n not in licences}
         kinds = {*kinds, Comments.TODOS}
     for number, column in _choose_comments(lines, found, kinds):
@@ -177,10 +148,10 @@ def find_docstrings(
     if not settings.docstrings:
         return {}
     try:
-        module = _read(source)
+        module = read_module(source)
     except CannotSlimError:
         return {}
-    directives = _find_directives(module.lines, module.comments)
+    directives = find_directives(module.lines, module.comments)
     settings = _follow_directives(settings, directives)
     names = _qualified_names(module.tree)
     chosen = _choose_docstrings(module.tree, settings, path, directives)
@@ -200,7 +171,7 @@ def split_source(source: bytes) -> tuple[bytes, bytes, bytes] | None:
     (b"'Doc.'; x = 1  # one", b"'Doc.'; x = 1", b'; x = 1')
     """
     try:
-        module = _read(source)
+        module = read_module(source)
     except CannotSlimError:
         return None
     lines = module.lines
@@ -211,8 +182,8 @@ def split_source(source: bytes) -> tuple[bytes, bytes, bytes] | None:
     # The result is only measured, so nothing checks here that it is still a program.
     for node in sorted(docstrings, key=lambda node: -node.lineno):
         first, last = node.lineno - 1, (node.end_lineno or 0) - 1
-        before = lines[first][: _column(lines[first], node.col_offset)]
-        after = lines[last][_column(lines[last], node.end_col_offset or 0) :]
+        before = lines[first][: column_of(lines[first], node.col_offset)]
+        after = lines[last][column_of(lines[last], node.end_col_offset or 0) :]
         lines[first : last + 1] = [before + after]
     return source, without_comments, "\n".join(lines).encode(module.encoding)
 
@@ -243,30 +214,14 @@ def is_same_program(before: bytes, after: bytes, *, docstrings: bool) -> bool:
     return ast.dump(old) == ast.dump(new) and _line_numbers(old) == _line_numbers(new)
 
 
-def _find_comments(text: str) -> Iterator[tuple[int, int]]:
-    """Yield the line, counted from 1, and column where each comment starts."""
-    for token in tokenize.generate_tokens(io.StringIO(text).readline):
-        if token.type == tokenize.COMMENT:
-            yield token.start
-
-
-def _find_directives(
-    lines: Sequence[str], found: Iterable[tuple[int, int]]
-) -> dict[int, str]:
-    """Return the lines with a comment for slimify, and what it asks for."""
-    return {
-        line: match[1]
-        for line, column in found
-        if (match := DIRECTIVE.search(lines[line - 1][column:]))
-    }
-
-
 def _follow_directives(settings: Settings, directives: Mapping[int, str]) -> Settings:
     """Return the settings without what a comment in the module rules out."""
     if "keep-comments" in directives.values():
         settings = replace(settings, comments=())
     if "keep-docstrings" in directives.values():
         settings = replace(settings, docstrings=())
+    if "keep-code" in directives.values():
+        settings = replace(settings, code=())
     return settings
 
 
@@ -276,7 +231,7 @@ def _remove_comments(
     comments: Collection[str],
     kept: Iterable[int],
 ) -> None:
-    kept_lines = _licence_lines(lines, found).union(kept)
+    kept_lines = licence_lines(lines, found).union(kept)
     if Comments.ALL not in comments:
         found = _choose_comments(lines, found, comments)
     for number, column in found:
@@ -320,38 +275,6 @@ def _choose_comments(
             whole = any(fnmatchcase(left, pattern) for pattern in patterns)
             chosen.append((number, column if whole else column + tool.start()))
     return chosen
-
-
-def _licence_lines(
-    lines: Sequence[str], found: Collection[tuple[int, int]]
-) -> set[int]:
-    """Return the lines of comments that hold a licence or copyright notice.
-
-    A notice at the top of a file often has several paragraphs, so everything up to
-    the first line of code belongs to it.
-    """
-    alone = {n for n, column in found if not lines[n - 1][:column].strip()}
-    blocks: list[list[int]] = []
-    for number, _ in found:
-        follows = blocks and blocks[-1][-1] == number - 1
-        if follows and {number, number - 1} <= alone:
-            blocks[-1].append(number)
-        else:
-            blocks.append([number])
-
-    header = []
-    for number, line in enumerate(lines, 1):
-        if number in alone:
-            header.append(number)
-        elif line.strip():
-            break
-    blocks.append(header)
-    return {
-        number
-        for block in blocks
-        if LICENCE.search("\n".join(lines[n - 1] for n in block))
-        for number in block
-    }
 
 
 def _choose_docstrings(
@@ -400,9 +323,9 @@ def _edit_docstring(
     first, last = docstring.lineno - 1, (docstring.end_lineno or 0) - 1
     crlf = lines[first].endswith("\r")
     block = "\n".join(line.removesuffix("\r") for line in lines[first : last + 1])
-    start = _column(lines[first], docstring.col_offset)
+    start = column_of(lines[first], docstring.col_offset)
     tail = lines[last].removesuffix("\r")
-    after = tail[_column(tail, docstring.end_col_offset or 0) :]
+    after = tail[column_of(tail, docstring.end_col_offset or 0) :]
     before, literal = block[:start], block[start : len(block) - len(after)]
 
     # Nothing else than a comment may follow, or the next statement would move.
@@ -420,11 +343,6 @@ def _edit_docstring(
     new = f"{before}{replacement}{after}".rstrip().split("\n")
     new += [""] * (last - first + 1 - len(new))
     lines[first : last + 1] = [line + "\r" for line in new] if crlf else new
-
-
-def _column(line: str, offset: int) -> int:
-    """Turn the offset that `ast` gives, in UTF-8 bytes, into one in characters."""
-    return len(line.encode()[:offset].decode())
 
 
 def _documented_nodes(tree: ast.Module) -> Iterator[Documented]:
@@ -489,16 +407,8 @@ def _is_private(name: str) -> bool:
     return name.startswith("_") and not _is_magic(name)
 
 
-def _is_string(node: ast.stmt) -> bool:
-    return (
-        isinstance(node, ast.Expr)
-        and isinstance(node.value, ast.Constant)
-        and isinstance(node.value.value, str)
-    )
-
-
 def _get_docstring(node: Documented) -> ast.stmt | None:
-    return node.body[0] if node.body and _is_string(node.body[0]) else None
+    return node.body[0] if node.body and is_string(node.body[0]) else None
 
 
 def _can_be_cut(node: Documented) -> bool:
@@ -508,7 +418,7 @@ def _can_be_cut(node: Documented) -> bool:
     """
     if len(node.body) == 1:
         return isinstance(node, ast.Module)
-    return not _is_string(node.body[1])
+    return not is_string(node.body[1])
 
 
 def _is_command(node: ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef) -> bool:

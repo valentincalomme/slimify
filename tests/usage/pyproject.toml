@@ -1,6 +1,7 @@
 [tool.slimify]
 comments = ["directives", "todos"]
 docstrings = ["sections", "private:all", "init-modules:all"]
+code = ["asserts", "local-hints", "spaces"]
 keep = ["greetings/tests/public/*"]
 remove = ["greetings/words.json"]
 max-size = "500kB"

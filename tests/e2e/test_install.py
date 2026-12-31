@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from slimify.settings import Settings
+from slimify.settings import Code, Settings
 from slimify.slimming import slim_wheel
 from slimify.verification import verify_wheel
 from tests.demo import FILES, build_wheel
@@ -47,12 +47,24 @@ def package_tests(tmp_path: Path) -> Path:
     "comments",
     [pytest.param((), id="comments stay"), pytest.param(("all",), id="comments go")],
 )
+@pytest.mark.parametrize(
+    "code",
+    [
+        pytest.param((), id="code stays"),
+        # Tracebacks show the other two kinds: the code on a line, and its number.
+        pytest.param(
+            tuple(kind for kind in Code if kind not in {Code.SPACES, Code.LINES}),
+            id="code goes",
+        ),
+    ],
+)
 def test_slimmed_wheel_does_the_same(
     tmp_path: Path,
     environment: Environment,
     package_tests: Path,
     comments: tuple[str, ...],
     docstrings: tuple[str, ...],
+    code: tuple[str, ...],
     subtests: pytest.Subtests,
 ) -> None:
     """Someone who installs the slimmed wheel can't tell the difference."""
@@ -65,7 +77,7 @@ def test_slimmed_wheel_does_the_same(
         assert "ValueError: unknown language" in expected["error"]
         assert tests.exists(), "the tests were not installed"
 
-    settings = Settings(comments=comments, docstrings=docstrings)
+    settings = Settings(comments, docstrings, code)
     slimmed = slim_wheel(wheel, tmp_path / "slimmed", settings).output
     assert slimmed is not None, "no wheel was written"
     with subtests.test("the wheel is smaller"):

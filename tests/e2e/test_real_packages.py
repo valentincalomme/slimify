@@ -12,7 +12,7 @@ from xml.etree import ElementTree as ET
 
 import pytest
 
-from slimify.settings import Settings
+from slimify.settings import Code, Settings
 from slimify.slimming import slim_wheel
 from slimify.verification import verify_wheel
 from tests.e2e.conftest import Environment, run_python
@@ -153,7 +153,7 @@ def test_own_tests_give_the_same_result(
 ) -> None:
     """With everything removed that slimify can remove, each test does the same."""
     wheel = download(package.wheel, tmp_path)
-    settings = Settings(comments=("all",), docstrings=("all",))
+    settings = Settings(("all",), ("all",), tuple(Code))
     report = slim_wheel(wheel, tmp_path / "slimmed", settings)
     assert report.output is not None, "no wheel was written"
     with subtests.test("the wheel is much smaller"):

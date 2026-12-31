@@ -1,20 +1,23 @@
 """Tests for leaving code alone when it can't be slimmed safely."""
 
 import ast
+import itertools
 import sysconfig
 import tokenize
 from pathlib import Path
+from types import CodeType
 
 import pytest
 
-from slimify import _source
+from slimify import _code, _layout, _module, _source
 from slimify._source import (
     CannotSlimError,
     is_same_program,
     slim_source,
     split_source,
 )
-from slimify.settings import Settings
+from slimify._target import find_target
+from slimify.settings import Code, Settings
 
 
 class TestSafety:
@@ -43,7 +46,7 @@ class TestSafety:
             msg = "odd"
             raise tokenize.TokenError(msg)
 
-        monkeypatch.setattr(_source, "_find_comments", fail)
+        monkeypatch.setattr(_module, "_find_comments", fail)
         with (
             subtests.test("slimming"),
             pytest.raises(CannotSlimError, match="it can't be read: odd"),
@@ -59,6 +62,29 @@ class TestSafety:
         monkeypatch.setattr(_source, "is_same_program", lambda *_, **__: False)
         with pytest.raises(CannotSlimError, match="would not be the same program"):
             slim_source(b"x = 1  # note", Settings(comments=("all",)))
+
+    @pytest.mark.parametrize("kind", ["asserts", "spaces", "lines"])
+    @pytest.mark.parametrize(
+        "result", [pytest.param("other", id="other"), pytest.param("(", id="broken")]
+    )
+    def test_refuses_code_that_is_not_what_it_expects(
+        self, monkeypatch: pytest.MonkeyPatch, kind: str, result: str
+    ) -> None:
+        """Each step has a check of its own."""
+        monkeypatch.setattr(_code._Remover, "apply", lambda _: result)
+        monkeypatch.setattr(_layout, "_write", lambda *_, **__: [result])
+        with pytest.raises(CannotSlimError, match="would not be the"):
+            slim_source(b"assert x", Settings(code=(kind,)))
+
+    def test_refuses_what_only_the_compiler_notices(self) -> None:
+        """The inner function needs a name from code that never runs."""
+        source = (
+            b"from typing import TYPE_CHECKING\n"
+            b"def f():\n    if TYPE_CHECKING:\n        x = 1\n"
+            b"    def g():\n        nonlocal x\n"
+        )
+        with pytest.raises(CannotSlimError, match="expected program"):
+            slim_source(source, Settings(code=("type-checking",)))
 
     @pytest.mark.parametrize(
         ("before", "after"),
@@ -86,6 +112,8 @@ class TestSafety:
         )
 
 
+# Not the installed copy, which can be slimmed already
+SLIMIFY = sorted((Path(__file__).parents[2] / "src" / "slimify").glob("*.py"))
 STDLIB = sorted(Path(sysconfig.get_paths()["stdlib"]).glob("*.py"))
 
 
@@ -158,3 +186,41 @@ class TestRealCode:
                 ast.parse(result)
                 after += len(result)
         assert after < before * 0.9, "less than 10% was removed"
+
+    def test_standard_library_without_every_kind_of_code(
+        self, subtests: pytest.Subtests
+    ) -> None:
+        """Each step compares its result with the program that it should be."""
+        target = find_target("demo-1.0-cp313-cp313-win_amd64.whl", "")
+        settings = Settings(("all",), ("all",), tuple(Code))
+        before = after = 0
+        for path in STDLIB:
+            source = path.read_bytes()
+            before += len(source)
+            with subtests.test(path.name):
+                after += len(slim_source(source, settings, target=target))
+        assert after < before * 0.7, "less than 30% was removed"
+
+    def test_hints_of_local_variables_do_nothing(self) -> None:
+        """Python makes the same instructions without them."""
+        settings = Settings(code=("local-hints",))
+        changed = 0
+        for path in itertools.chain(STDLIB, SLIMIFY):
+            source = path.read_bytes()
+            result = slim_source(source, settings)
+            changed += result != source
+            assert instructions(result) == instructions(source), path.name
+        assert changed > 5, "too little code has such hints"
+
+
+def instructions(source: bytes) -> list[tuple[object, ...]]:
+    """Return what Python runs for a source, and for each function in it."""
+    queue = [compile(source, "x", "exec", dont_inherit=True)]
+    found: list[tuple[object, ...]] = []
+    while queue:
+        code = queue.pop()
+        inner = [c for c in code.co_consts if isinstance(c, CodeType)]
+        others = [repr(c) for c in code.co_consts if not isinstance(c, CodeType)]
+        found.append((code.co_name, code.co_code, others, code.co_varnames))
+        queue += inner
+    return found

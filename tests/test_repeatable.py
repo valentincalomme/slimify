@@ -20,20 +20,23 @@ from hypothesis import HealthCheck, example, given, reject, settings
 from hypothesis import strategies as st
 
 from slimify._source import CannotSlimError, slim_source
+from slimify._target import find_target
 from slimify._trim import trim_text
 from slimify.cli import main
-from slimify.settings import Comments, Docstrings, Override, Settings
+from slimify.settings import Code, Comments, Docstrings, Override, Settings
 from slimify.slimming import SlimReport, slim_wheel
 from tests.demo import RECORD, build_wheel, read_wheel
 
-EVERYTHING = Settings(comments=("all",), docstrings=("all",))
+EVERYTHING = Settings(comments=("all",), docstrings=("all",), code=tuple(Code))
+# Rules out some versions and systems, so that there is code for others.
+TARGET = find_target("greetings-1.0-cp313-cp313-win_amd64.whl", "")
 
 # Runs in a new process, because Python orders sets differently in each one.
 SLIM = """
 import sys
-from slimify.settings import Settings
+from slimify.settings import Code, Settings
 from slimify.slimming import slim_wheel
-everything = Settings(comments=("all",), docstrings=("sections", "private:all"))
+everything = Settings(("all",), ("sections", "private:all"), tuple(Code))
 slim_wheel(sys.argv[1], sys.argv[2], everything)
 """
 
@@ -89,6 +92,15 @@ STATEMENTS = st.sampled_from(
         "class A:\n    '''Doc.'''\n    # note\n    x = 1",
         "from . import tests",
         "import greetings.a",
+        "assert x",
+        "assert __doc__",
+        "def f():\n    assert x\n    'Text.'",
+        "def f(a: int) -> int:\n    x: int = [\n        1,\n    ]\n\n    x: int",
+        "logger.debug('docs/b.md')",
+        "import sys",
+        "if sys.version_info < (3, 12):\n    from . import tests",
+        "if sys.version_info < (3, 12):\n    'Text.'\nelse:\n    assert x",
+        "if x:\n    y\nelif sys.platform != 'win32':\n    'docs/a.md'\nelse:\n    z",
     ]
 )
 SOURCES = st.lists(
@@ -100,8 +112,10 @@ KINDS = st.lists(st.sampled_from([*Comments, "# note", "# TODO*"]), unique=True)
 DOC_PARTS = st.lists(
     st.sampled_from([*Docstrings, "private:all", "modules:all"]), unique=True
 ).map(tuple)
+CODE = st.lists(st.sampled_from(Code), unique=True).map(tuple)
 SETTINGS = st.builds(
     Settings,
+    code=CODE,
     comments=KINDS,
     docstrings=DOC_PARTS,
     keep=st.sampled_from([(), ("greetings/tests",), ("*/a.py",)]),
@@ -112,6 +126,7 @@ SETTINGS = st.builds(
             files=st.sampled_from([("greetings/a.py",), ("greetings/*",)]),
             comments=st.none() | KINDS,
             docstrings=st.none() | DOC_PARTS,
+            code=st.none() | CODE,
         ),
         max_size=2,
     ).map(tuple),
@@ -200,6 +215,21 @@ class TestIdempotent:
             assert "greetings/docs/a.md" in removed
             assert "greetings/examples/b.md" not in removed, "code can open this one"
 
+    def test_file_that_only_code_for_another_version_names(
+        self, tmp_path: Path
+    ) -> None:
+        """Once that code is gone, nothing needs the file anymore."""
+        source = "import sys\nif sys.version_info < (3, 5):\n    x = 'docs/a.md'\n"
+        metadata = "Metadata-Version: 2.1\nName: greetings\nRequires-Python: >=3.11\n"
+        extra = {
+            "greetings/a.py": source,
+            "greetings/docs/a.md": "Text.",
+            "greetings-1.0.dist-info/METADATA": metadata,
+        }
+        chosen = Settings(code=("other-versions",))
+        report, _ = slim_twice(build_wheel(tmp_path, extra), tmp_path, chosen)
+        assert "greetings/docs/a.md" in {file.path for file in report.removed}
+
     def test_two_files_for_one_module(self, tmp_path: Path) -> None:
         """Both are slimmed, although Python only imports one of them."""
         names = {"greetings/a.py", "greetings/a/__init__.py"}
@@ -220,10 +250,10 @@ class TestIdempotent:
         """The result can be read, and has nothing left to remove."""
         path = PurePosixPath("greetings/_a.py")
         try:
-            once = slim_source(source.encode(), chosen, path)
+            once = slim_source(source.encode(), chosen, path, target=TARGET)
         except CannotSlimError:
             reject()
-        assert slim_source(once, chosen, path) == once
+        assert slim_source(once, chosen, path, target=TARGET) == once
 
     @settings(suppress_health_check=[HealthCheck.function_scoped_fixture])
     @given(FILES, SETTINGS)
@@ -236,14 +266,17 @@ class TestIdempotent:
     def test_standard_library(self) -> None:
         """Code that people wrote holds as well."""
         chosen = Settings(
-            comments=("directives", "todos"), docstrings=("sections", "doctests")
+            comments=("directives", "todos"),
+            docstrings=("sections", "doctests"),
+            code=tuple(Code),
         )
         library = Path(sysconfig.get_paths()["stdlib"])
         # Every other module is enough, because this takes a while.
         for path in sorted(library.glob("*.py"))[::2]:
             with contextlib.suppress(CannotSlimError):
-                once = slim_source(path.read_bytes(), chosen)
-                assert slim_source(once, chosen) == once, path.name
+                once = slim_source(path.read_bytes(), chosen, target=TARGET)
+                again = slim_source(once, chosen, target=TARGET)
+                assert again == once, path.name
 
 
 class TestDeterministic:
@@ -311,8 +344,8 @@ class TestDeterministic:
             names = [n for n in archive.namelist() if n.startswith("greetings/")]
             assert archive.namelist()[-1] == RECORD
             dates = {info.date_time for info in archive.infolist()}
-            assert archive.read("greetings/z.py") == '\r\nx = "é"\r\n'.encode()
-            assert archive.read("greetings/a.py") == b"def f():\n    pass\n"
+            assert archive.read("greetings/z.py") == 'x="é"\r\n'.encode()
+            assert archive.read("greetings/a.py") == b"def f():\n pass\n"
         assert names == [
             "greetings/__init__.py",
             "greetings/cli.py",

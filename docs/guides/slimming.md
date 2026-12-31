@@ -57,13 +57,13 @@ Files that you keep are not changed either. To leave out only the comments of a 
 
 ## Code
 
-Comments and docstrings only go if you ask for it, and you choose which ones. The examples below all start from this module:
+Comments, docstrings and [parts of the code itself](#parts-of-the-code) only go if you ask for it, and you choose which ones. The examples for comments and docstrings start from this module:
 
 ```python
 --8<-- "tests/usage/code/original.txt"
 ```
 
-Lines are left empty rather than removed, so that line numbers in tracebacks still match your repository.
+Lines are left empty rather than removed, so that line numbers in tracebacks still match your repository. Only [`--code lines`](#parts-of-the-code) changes that.
 
 ## Comments
 
@@ -201,6 +201,131 @@ If other code reads docstrings while running, slimify says so. Compare the wheel
 --8<-- "tests/usage/verify.console"
 ```
 
+## Parts of the code
+
+`--code` takes one or more of these, separated by commas. Most of them save little, and some change what your package can do. So read what you give up, and [compare the wheels](verify.md) or run your tests with the slimmed wheel.
+
+| Kind | What goes | What you give up |
+| --- | --- | --- |
+| `asserts` | Statements with `assert`, as with `python -O` | Mistakes that they catch go on unnoticed |
+| `debug-logs` | Calls such as `logger.debug(...)` | Nobody can turn these messages on |
+| `other-versions` | Code for versions of Python that the wheel can't be installed on | Nothing |
+| `other-systems` | Code for operating systems that the wheel can't be installed on | Nothing |
+| `type-checking` | Code behind `if TYPE_CHECKING` | Type checkers know less about your package |
+| `local-hints` | Type hints of variables in functions | Nothing, because Python never looks at them |
+| `function-hints` | Type hints of parameters and results | Editors and type checkers know less. Code that reads hints while running can break |
+| `spaces` | Indentation, down to one space for each level, and spaces between words and signs | The installed code is harder to read |
+| `lines` | Empty lines, and line breaks between brackets | Line numbers in tracebacks no longer match your repository |
+
+There is no `all`, because these differ too much. If nobody reads the installed code, `other-versions,other-systems,local-hints,spaces` is a good start: the package does the same, and tracebacks keep their line numbers.
+
+The examples start from this module, in a wheel for Python 3.13 on Linux called `demo-1.0-cp313-cp313-manylinux_2_28_x86_64.whl`:
+
+```python
+--8<-- "tests/usage/code/program.txt"
+```
+
+=== "asserts"
+
+    ```python
+    --8<-- "tests/usage/code/code-asserts.txt"
+    ```
+
+=== "debug-logs"
+
+    ```python
+    --8<-- "tests/usage/code/code-debug-logs.txt"
+    ```
+
+=== "other-versions"
+
+    ```python
+    --8<-- "tests/usage/code/code-other-versions.txt"
+    ```
+
+=== "other-systems"
+
+    ```python
+    --8<-- "tests/usage/code/code-other-systems.txt"
+    ```
+
+=== "type-checking"
+
+    ```python
+    --8<-- "tests/usage/code/code-type-checking.txt"
+    ```
+
+=== "local-hints"
+
+    ```python
+    --8<-- "tests/usage/code/code-local-hints.txt"
+    ```
+
+=== "function-hints"
+
+    ```python
+    --8<-- "tests/usage/code/code-function-hints.txt"
+    ```
+
+=== "spaces"
+
+    ```python
+    --8<-- "tests/usage/code/code-spaces.txt"
+    ```
+
+=== "lines"
+
+    ```python
+    --8<-- "tests/usage/code/code-lines.txt"
+    ```
+
+And in slimify itself:
+
+{% for value in ["local-hints", "function-hints", "spaces"] -%}
+=== "{{ value }}"
+
+    {{ change_itself(code=value) | indent(4) }}
+
+{% endfor %}
+
+### What each kind leaves alone
+
+- **`asserts`** stay in test files, and in directories called `test`, `tests` or `testing`, because a test without them always passes. If you offer helpers for tests elsewhere, protect them with [settings for those files](#settings-for-some-files). An `assert` that gives a name a value stays too.
+- **`debug-logs`** go if the logger has a name such as `logger`, `log` or `self._logger`. If the message calls something that could have an effect, as in `logger.debug(queue.pop())`, it stays. Harmless calls such as `len(x)` can go.
+- **`other-versions`** looks at the name of the wheel, and at the lowest version in `Requires-Python`. **`other-systems`** only looks at the name. A wheel that ends in `py3-none-any` is for every system, so nothing goes there. Slimify only knows conditions about `sys.version_info`, `sys.platform`, `os.name` and `platform.system()`.
+- **`local-hints`** and **`function-hints`** never touch the hints in the body of a class or at the top of a module, because dataclasses, Pydantic and others read those.
+- **`function-hints`** also skips functions with a decorator, unless it is a well-known one such as `property` or `staticmethod`. FastAPI, Typer and `functools.singledispatch` read the hints of the functions that they decorate. Without a decorator, slimify can't see that a function is used like that, as in `typer.run(main)` or `Depends(get_user)`.
+
+### What each kind saves
+
+This is how much smaller the Python code of 42 popular packages got, after compression:
+
+| Kind | Half of them saved at least | The most |
+| --- | --- | --- |
+| `asserts` | 0.2% | 0.9% (fastapi) |
+| `debug-logs` | 0% | 1.0% (botocore) |
+| `other-versions` | 0% | 0.5% (aiohttp) |
+| `other-systems` | 0% | 0.3% (tornado) |
+| `type-checking` | 0.3% | 2.5% (requests) |
+| `local-hints` | 0.2% | 0.8% (fastapi) |
+| `function-hints` | 2.2% | 18.8% (fastapi) |
+| `spaces` | 3.7% | 5.9% (fastapi) |
+| `lines` | 2.3% | 4.8% (sqlalchemy) |
+
+If comments and docstrings go too, `spaces,lines` saved about 9% of the code that was left.
+
+### What broke
+
+The test suites of ten of these packages ran before and after slimming, in three rounds. In the round with only `lines`, nothing changed. The others showed what the table at the top warns about:
+
+- **`function-hints` broke FastAPI.** It reads the hints of its own functions, so 246 of its 4,960 tests failed. In Pydantic, 9 of 10,898 failed, about the signatures that it makes for models. Nothing changed in the other eight. So don't use this kind for packages that are about hints.
+- **`asserts` turned off checks.** FastAPI, Flask and Pydantic use some to tell developers about mistakes, and 27 tests noticed that these were gone.
+- **`debug-logs`** made 3 tests fail in packaging and urllib3, which look for such a message.
+
+All modules could still be imported, so `slimify verify` alone doesn't find such problems. Run your tests against the slimmed wheel, for example with [`slimify diagnose --command`](diagnose.md).
+
+Several statements on one line, as tools for JavaScript write them, would make most wheels a little larger. So slimify doesn't do that.
+
 ## Settings for some files
 
 To protect one file, [a comment in that file](#protect-code) is enough. For several files, or to remove more from some of them, use the settings.
@@ -222,7 +347,7 @@ Some files need something else than the rest. Maybe people read the comments in 
 Here all comments go, except for those in `greetings/core.py`. The docstrings go from `greetings/cli.py`, and from files and directories in `greetings` that start with an underscore.
 
 - `files` takes one pattern or a list. They work like [those of `--keep`](#choose-files-yourself), with the same warning if one matches nothing.
-- `comments` and `docstrings` take the same values as the general settings, and replace those for these files. Use `none` to leave them all in. What you leave out follows the general setting.
+- `comments`, `docstrings` and `code` take the same values as the general settings, and replace those for these files. Use `none` to leave them all in. What you leave out follows the general setting.
 - `forbid-comments` works here too. If you [forbid comments](privacy.md#let-slimify-guard-it) and let a module keep them, set it to `none` for that module, or `slimify check` fails.
 - If several overrides set the same thing for a file, the last one wins. So put the exceptions below the rule.
 - Overrides also count when you use options such as `--comments`, because those only replace the general settings.
@@ -234,12 +359,13 @@ A comment in the code itself can also tell slimify what to leave alone. Then the
 
 | Comment | What stays |
 | --- | --- |
-| `# slimify: keep` | The comments on that line. Behind a docstring, or on the line with `def` or `class`, the docstring too |
+| `# slimify: keep` | The comments and the code on that line. Behind a docstring, or on the line with `def` or `class`, the docstring too |
+| `# slimify: keep-code` | All code in the file |
 | `# slimify: keep-comments` | All comments in the file |
 | `# slimify: keep-docstrings` | All docstrings in the file |
 | `# slimify: skip-file` | The whole file, as it is |
 
-The last three work anywhere in a file, but are easiest to find at the top. All of them can follow another comment, as in `# noqa  # slimify: keep`, and you can put a reason behind them, as in `# slimify: keep, our tests read this`.
+The last four work anywhere in a file, but are easiest to find at the top. All of them can follow another comment, as in `# noqa  # slimify: keep`, and you can put a reason behind them, as in `# slimify: keep, our tests read this`.
 
 These comments always win over the settings. Slimify never removes them, so slimming a wheel again doesn't remove more.
 

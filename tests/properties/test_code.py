@@ -1,5 +1,6 @@
 """Rules for slimming code, whatever it looks like."""
 
+import ast
 import io
 import tokenize
 from collections.abc import Iterable
@@ -10,10 +11,7 @@ from hypothesis import strategies as st
 
 from slimify._source import CannotSlimError, is_same_program, slim_source, split_source
 from slimify._trim import trim_docstring, trim_text
-from slimify.settings import (
-    Docstrings,
-    Settings,
-)
+from slimify.settings import Code, Docstrings, Settings
 
 EVERYTHING = Settings(comments=("all",), docstrings=("all",))
 
@@ -107,6 +105,12 @@ CHOICES = st.sampled_from(
 )
 
 
+def find_comment_texts(source: str) -> list[str]:
+    """Return every comment, in order."""
+    tokens = tokenize.generate_tokens(io.StringIO(source).readline)
+    return [token.string for token in tokens if token.type == tokenize.COMMENT]
+
+
 class TestSourceCode:
     """Whatever the code looks like, it stays the same program."""
 
@@ -135,6 +139,19 @@ class TestSourceCode:
         assert [
             text for text in left if "slimify" not in text and text.isascii()
         ] == [], "comments were left"
+
+    @given(
+        st.lists(st.tuples(STATEMENTS, COMMENTS)),
+        st.sets(st.sampled_from([Code.SPACES, Code.LINES]), min_size=1),
+    )
+    def test_less_space_is_the_same_program(
+        self, parts: list[tuple[str, str]], kinds: set[Code]
+    ) -> None:
+        """Every comment is still there, in the same order."""
+        source = "\n\n".join(f"{code}{behind}" for code, behind in parts)
+        result = slim_source(source.encode(), Settings(code=tuple(kinds))).decode()
+        assert ast.dump(ast.parse(result)) == ast.dump(ast.parse(source))
+        assert find_comment_texts(result) == find_comment_texts(source)
 
     @given(
         st.text(max_size=60) | st.binary(max_size=60).map(lambda b: b.decode("latin-1"))

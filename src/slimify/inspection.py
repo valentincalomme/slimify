@@ -1,7 +1,9 @@
 """Inspect a built wheel for files that its users don't need."""
 
 import configparser
+import contextlib
 import errno
+import functools
 import logging
 import os
 import re
@@ -9,13 +11,14 @@ import zipfile
 import zlib
 from collections.abc import Generator, Iterable, Iterator
 from collections.abc import Set as AbstractSet
-from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 from slimify._progress import step
 from slimify._references import References, defines_tests, find_references, parse
 from slimify._rules import Category, categorize, is_test_filename
+from slimify._source import CannotSlimError, slim_source
+from slimify._target import Target, find_target
 from slimify.settings import (
     Settings,
     UnmatchedPattern,
@@ -31,6 +34,8 @@ _LOG = logging.getLogger(__name__)
 # what that takes in bytes, besides the name.
 LOCAL_HEADER_SIZE = 30
 CENTRAL_HEADER_SIZE = 46
+
+METADATA = r"[^/]+\.dist-info/METADATA"
 
 
 class InvalidWheelError(Exception):
@@ -79,8 +84,9 @@ def inspect_wheel(
 ) -> Report:
     """Find the files in a wheel that look unnecessary. The wheel is not changed.
 
-    Only `keep` and `remove` from the settings are used. The patterns of `overrides`
-    are only compared with the files, for `unmatched`.
+    From the settings, this uses `keep`, `remove` and `code`: a file that only code
+    that goes refers to is unnecessary too. The patterns of `overrides` are only
+    compared with the files, for `unmatched`.
 
     Raises `InvalidWheelError` if the file is not a wheel, and `OSError` if it
     can't be opened.
@@ -89,7 +95,7 @@ def inspect_wheel(
         return contents.report()
 
 
-@contextmanager
+@contextlib.contextmanager
 def open_wheel(
     wheel: str | os.PathLike[str], settings: Settings
 ) -> Generator["WheelContents"]:
@@ -135,6 +141,7 @@ class WheelContents:
     ) -> None:
         self.wheel = wheel
         self.archive = archive
+        self.settings = settings
         self.files = {i.filename: i for i in archive.infolist() if not i.is_dir()}
         if not any(re.match(r"[^/]+\.dist-info/", name) for name in self.files):
             msg = "not a wheel: it has no .dist-info directory"
@@ -188,6 +195,14 @@ class WheelContents:
             in_use=tuple(sorted(in_use)),
             unmatched=self.unmatched,
         )
+
+    @functools.cached_property
+    def target(self) -> Target:
+        """Where the wheel can be installed."""
+        metadata = [n for n in self.files if re.fullmatch(METADATA, n)]
+        # Without it, or with more than one, nobody knows which Python it needs.
+        text = self.archive.read(metadata[0]) if len(metadata) == 1 else b""
+        return find_target(self.wheel.name, text.decode(errors="replace"))
 
     def _find_candidates(self) -> Iterator[tuple[str, Category]]:
         siblings = frozenset(str(path) for path in self.installed.values())
@@ -262,13 +277,18 @@ class WheelContents:
         return (reached & self.candidates.keys()) - self.chosen
 
     def _references(self, name: str) -> References:
-        tree = parse(self.archive.read(name))
+        source, path = self.archive.read(name), self.installed[name]
+        settings = self.settings.for_file(path)
+        if settings.code and name not in self.kept:
+            # What goes doesn't count. Otherwise a second run would remove more files.
+            with contextlib.suppress(CannotSlimError):
+                source = slim_source(source, settings, path, target=self.target)
+        tree = parse(source)
         # Code for another Python version, or a template. No tool can follow its
         # imports.
         if tree is None:
             _LOG.debug("%s can't be parsed, so what it uses is not known", name)
             return References()
-        path = self.installed[name]
         return find_references(tree, ".".join(path.parts[:-1]))
 
     def _resolve(self, dotted_names: Iterable[str]) -> list[str]:

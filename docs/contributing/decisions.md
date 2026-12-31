@@ -81,6 +81,24 @@ Overrides only work in a file. An option for them would need a small language of
 
 A *working choice* that they start with `# slimify:`, like those of other tools start with the name of the tool. `slimify check --forbid-comments` accepts them, and what they keep.
 
+### Parts of the code can go, even if that saves little
+
+*Decided.* Asserts, debug logs, type hints, spaces, and code for other versions or systems were left out at first, because they save little. They are there for those who want them, and none of them is on by default.
+
+It is a *working choice* that these are kinds of one setting, `code`, without an `all`. Some are free, and others change what a package can do, so nobody should turn on all of them without reading what they are.
+
+### No code moves to another place in the program
+
+*Working choice.* When only one branch is left, its code stays indented below a condition, and unused imports stay as well. An import can have an effect that slimify can't see. The price is a few bytes for each.
+
+### No more than one statement on a line
+
+*Working choice.* Tools for JavaScript write several statements on one line. In Python that would need a `;` between them. Measured on 42 packages, this made the compressed code larger, because a line break is already very common and costs next to nothing.
+
+### Hints in classes stay
+
+*Working choice.* Dataclasses, Pydantic, attrs and typed dictionaries read the hints in the body of a class. Slimify can't tell for certain which classes are free of that, because a parent class can be in another package.
+
 ### Type stubs are advice, not a feature
 
 *Decided.* Moving types to a package of their own changes how a project is maintained. [Ship type stubs separately](../guides/stubs.md) explains how to do it, and slimify doesn't do it for you.
@@ -176,16 +194,6 @@ The price is that these texts also have to work in a terminal, so they have no l
 *Decided* that there is one way to handle them. How it works is a *working choice*. They are made when the documentation is published, and a git hook refuses them in a commit. So they are never older than what they are made from, and no workflow has to push to a branch. The price is that a pull request doesn't show how they change, and that publishing takes a minute longer when the recording has to be made again.
 
 A file stays in the repository when something reads it there, such as `uv.lock` or an example that the tests compare. [Files that a tool makes](documentation.md#files-that-a-tool-makes) lists them.
-
-## What we left out, for now
-
-These were considered and measured. They may still come, see [Ideas](ideas.md).
-
-| Idea | Why it isn't there |
-| --- | --- |
-| Joining lines, as tools for JavaScript do | Saves about 4%, and the line numbers in tracebacks would no longer match the repository |
-| Removing type hints | Code such as Pydantic models reads them while running |
-| Removing code for other Python versions or systems | Saves at most 0.3% in wheels that are made for one system. It saves more in a few others, but those are for every version and system, and need that code |
 
 ## Add a decision
 

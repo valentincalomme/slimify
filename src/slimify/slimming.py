@@ -19,6 +19,7 @@ from pathlib import Path, PurePosixPath
 from slimify._progress import track
 from slimify._references import parse
 from slimify._source import CannotSlimError, slim_source
+from slimify._target import Target
 from slimify.inspection import (
     FlaggedFile,
     InvalidWheelError,
@@ -35,21 +36,23 @@ _LOG = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class Item:
-    """One thing to remove: a file, or a docstring or the comments of a module."""
+    """One thing to remove: a file, or a docstring, the comments or code of a module."""
 
     path: str
     line: int | None = None
-    """Where a docstring starts, or `COMMENTS`. None is the whole file."""
+    """Where a docstring starts, or `COMMENTS` or `CODE`. None is the whole file."""
     name: str = ""
     """What a docstring belongs to, such as `Greeter.greet`."""
 
 
-COMMENTS = 0  # Not the number of any line, since those start at 1
+# Not the number of any line, since those start at 1
+COMMENTS = 0
+CODE = -1  # What the setting `code` removes from a module
 
 
 @dataclass(frozen=True)
 class ChangedFile:
-    """A module that comments or docstrings were removed from."""
+    """A module that comments, docstrings or code were removed from."""
 
     path: str
     size: int
@@ -197,7 +200,7 @@ def _edit_modules(
         if not file_settings.changes_code:
             continue
         try:
-            new = slim_module(source, file_settings, path, lines)
+            new = slim_module(source, file_settings, path, lines, contents.target)
         except CannotSlimError as error:
             _LOG.debug("%s stays as it is: %s", name, error)
             edits.skipped.append(SkippedFile(name, str(error)))
@@ -209,12 +212,18 @@ def _edit_modules(
 
 
 def slim_module(
-    source: bytes, settings: Settings, path: PurePosixPath, needed: Container[int]
+    source: bytes,
+    settings: Settings,
+    path: PurePosixPath,
+    needed: Container[int],
+    target: Target,
 ) -> bytes:
-    """Do the same as `slim_source`, where `needed` can hold `COMMENTS` too."""
+    """Do the same as `slim_source`, but `needed` can hold `COMMENTS` and `CODE` too."""
     if COMMENTS in needed:
         settings = replace(settings, comments=())
-    return slim_source(source, settings, path, needed)
+    if CODE in needed:
+        settings = replace(settings, code=())
+    return slim_source(source, settings, path, needed, target)
 
 
 def _reads_docstrings(source: bytes) -> bool:

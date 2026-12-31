@@ -15,6 +15,7 @@ from typing import Any
 from slimify._log import redact
 
 __all__ = [
+    "Code",
     "Comments",
     "Docstrings",
     "Override",
@@ -63,6 +64,29 @@ class Docstrings(enum.StrEnum):
     """Examples that start with `>>>`, with their output."""
 
 
+class Code(enum.StrEnum):
+    """Parts of the code to remove. Each of them changes what the program can do."""
+
+    ASSERTS = "asserts"
+    """Statements with `assert`, as `python -O` does."""
+    DEBUG_LOGS = "debug-logs"
+    """Calls such as `logger.debug(...)`."""
+    OTHER_VERSIONS = "other-versions"
+    """Code for versions of Python that the wheel can't be installed on."""
+    OTHER_SYSTEMS = "other-systems"
+    """The same for operating systems."""
+    FOR_TYPE_CHECKERS = "type-checking"
+    """Code behind `if TYPE_CHECKING`, which only runs in a type checker."""
+    LOCAL_HINTS = "local-hints"
+    """Type hints of variables in functions, which Python never looks at."""
+    FUNCTION_HINTS = "function-hints"
+    """Type hints of parameters and results."""
+    SPACES = "spaces"
+    """Spaces that Python doesn't need, also those that indent the code."""
+    LINES = "lines"
+    """Empty lines, and line breaks between brackets. This moves the lines below."""
+
+
 KINDS = ("modules", "classes", "functions", "methods")
 SCOPES = (
     *KINDS,
@@ -85,11 +109,12 @@ class Override:
     comments: tuple[str, ...] | None = None
     docstrings: tuple[str, ...] | None = None
     forbid_comments: tuple[str, ...] | None = None
+    code: tuple[str, ...] | None = None
 
     def __post_init__(self) -> None:
         """Refuse the same mistakes as in the settings for all files."""
         comments = (*(self.comments or ()), *(self.forbid_comments or ()))
-        _check_kinds(comments, self.docstrings or ())
+        _check_kinds(comments, self.docstrings or (), self.code or ())
 
 
 # How the value of a setting is written, as the metadata of its field in Settings. The
@@ -112,6 +137,8 @@ class Settings:
     """Kinds from `Comments`, or patterns such as `# region*`."""
     docstrings: tuple[str, ...] = field(default=(), metadata=CHOICES)
     """Parts from `Docstrings`, for all docstrings or for a scope: `private:all`."""
+    code: tuple[str, ...] = field(default=(), metadata=CHOICES)
+    """Kinds from `Code`."""
     keep: tuple[str, ...] = field(default=(), metadata=PATTERNS)
     """Patterns of files to leave alone, such as `demo/tests/public/*`."""
     remove: tuple[str, ...] = field(default=(), metadata=PATTERNS)
@@ -140,7 +167,8 @@ class Settings:
 
     def __post_init__(self) -> None:
         """Refuse kinds that don't exist, since they would do nothing."""
-        _check_kinds((*self.comments, *self.forbid_comments), self.docstrings)
+        comments = (*self.comments, *self.forbid_comments)
+        _check_kinds(comments, self.docstrings, self.code)
 
     def for_file(self, path: PurePosixPath) -> "Settings":
         """Return the settings for one file, with the overrides for it filled in.
@@ -173,7 +201,7 @@ class Settings:
     def changes_code(self) -> bool:
         """Whether modules can change, and not only the list of files."""
         return self.changes_docstrings or any(
-            part.comments for part in (self, *self.overrides)
+            part.comments or part.code for part in (self, *self.overrides)
         )
 
     @property
@@ -399,7 +427,9 @@ def _convert_override(table: Mapping[str, object], origin: str) -> Override:
     return Override(files=tuple(files), **values)
 
 
-def _check_kinds(comments: Iterable[str], docstrings: Iterable[str]) -> None:
+def _check_kinds(
+    comments: Iterable[str], docstrings: Iterable[str], code: Iterable[str]
+) -> None:
     for value in comments:
         if value not in list(Comments) and not value.startswith("#"):
             msg = (
@@ -414,6 +444,10 @@ def _check_kinds(comments: Iterable[str], docstrings: Iterable[str]) -> None:
             raise SettingsError(msg)
         if separator and scope not in SCOPES:
             msg = f"{scope!r} is not one of {_choices(SCOPES)}"
+            raise SettingsError(msg)
+    for value in code:
+        if value not in list(Code):
+            msg = f"{value!r} is not one of {_choices(Code)}"
             raise SettingsError(msg)
 
 

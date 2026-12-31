@@ -121,13 +121,15 @@ def run_on_itself(*commands: str) -> str:
     return "```console\n" + "\n".join(shown) + "```"
 
 
-def change_itself(comments: str = "none", docstrings: str = "none") -> str:
+def change_itself(
+    comments: str = "none", docstrings: str = "none", code: str = "none"
+) -> str:
     """Show what a setting changes in the shortest suitable function of slimify.
 
     The function is looked up, and not named in the page, so nobody has to change the
     page when they change the code.
     """
-    settings = _settings(comments, docstrings)
+    settings = _settings(comments, docstrings, code)
     examples = []
     for path in sorted((ROOT / "src" / "slimify").glob("*.py")):
         source = path.read_bytes()
@@ -147,9 +149,11 @@ def change_itself(comments: str = "none", docstrings: str = "none") -> str:
     return "\n".join([f'```diff title="src/slimify/{name}"', *changes, "```"])
 
 
-def measure_itself(comments: str = "none", docstrings: str = "none") -> str:
+def measure_itself(
+    comments: str = "none", docstrings: str = "none", code: str = "none"
+) -> str:
     """Say how much smaller a setting makes the wheel of slimify."""
-    settings = _settings(comments, docstrings)
+    settings = _settings(comments, docstrings, code)
     report = slim_wheel(_find_wheel(), settings=settings)
     return f"{1 - report.new_size / report.size:.1%}"
 
@@ -226,9 +230,13 @@ def _run_just(*options: str) -> str:
     return result.stdout
 
 
-def _settings(comments: str, docstrings: str) -> Settings:
+def _settings(comments: str, docstrings: str, code: str) -> Settings:
     """Read the values as the command line does, where `none` changes nothing."""
-    environ = {"SLIMIFY_COMMENTS": comments, "SLIMIFY_DOCSTRINGS": docstrings}
+    environ = {
+        "SLIMIFY_COMMENTS": comments,
+        "SLIMIFY_DOCSTRINGS": docstrings,
+        "SLIMIFY_CODE": code,
+    }
     return load_settings(directory=ROOT / "docs", environ=environ)
 
 

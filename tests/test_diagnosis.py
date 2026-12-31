@@ -10,10 +10,11 @@ import pytest
 
 from slimify import diagnosis as diagnosis_module
 from slimify._source import CannotSlimError
+from slimify._target import Target
 from slimify.diagnosis import DiagnosisError, Need, Problem, _Trial, diagnose_wheel
 from slimify.inspection import open_wheel
 from slimify.settings import Override, Settings
-from slimify.slimming import COMMENTS
+from slimify.slimming import CODE, COMMENTS
 from slimify.verification import verify_wheel
 from tests.demo import build_wheel, read_wheel, written
 
@@ -86,10 +87,11 @@ class TestWhatIsTried:
             settings: Settings,
             path: PurePosixPath,
             needed: Collection[int],
+            target: Target,
         ) -> bytes:
             if needed and path.name == "many.py":
                 raise CannotSlimError
-            return real(source, settings, path, needed)
+            return real(source, settings, path, needed, target)
 
         wheel = build_wheel(
             tmp_path,
@@ -208,6 +210,16 @@ class TestImporting:
             assert "greetings/tests/names.csv" in files
         with subtests.test("the other tests go"):
             assert "greetings/tests/test_core.py" not in files
+
+    def test_code_that_does_something_after_all(self, tmp_path: Path) -> None:
+        """An assert should not change anything, but nothing prevents it."""
+        files = {
+            "greetings/a.py": "found = [1]\nassert found.pop()  # note\n",
+            "greetings/b.py": "from greetings.a import found\n1 / (not found)\n",
+        }
+        settings = Settings(comments=("all",), code=("asserts",))
+        diagnosis = diagnose_wheel(build_wheel(tmp_path, files), None, settings)
+        assert found(diagnosis.needs) == [("greetings/a.py", CODE, "")]
 
     def test_keeps_one_of_two_that_can_replace_each_other(self, tmp_path: Path) -> None:
         """One of these two is enough, so only one has to stay."""

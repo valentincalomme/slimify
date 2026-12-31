@@ -30,12 +30,15 @@ import importlib, json, os, sys, traceback, warnings
 warnings.simplefilter("ignore")
 modules = json.loads(sys.stdin.read())
 site = os.path.join(sys.argv[2], "")
+# Python adds these to a module with type hints, and nobody imports them.
+HINTS = {"__annotate__", "__annotations__", "__conditional_annotations__"}
 with open(sys.argv[1], "a", encoding="utf-8") as log:
     for module in modules:
         print(json.dumps([module, "started", None, None]), file=log, flush=True)
         problem = names = place = None
         try:
-            names = sorted(vars(importlib.import_module(module)))
+            found = vars(importlib.import_module(module))
+            names = sorted(found.keys() - HINTS)
         except BaseException as error:
             problem = f"{type(error).__name__}: {error}"
             traceback.print_exc()

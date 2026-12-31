@@ -30,6 +30,12 @@ class TestDirectives:
         )
         assert found == {}, "diagnose would look for docstrings that stay anyway"
 
+    def test_keep_code_only_keeps_code(self) -> None:
+        """Comments and docstrings still go."""
+        source = "def f(x):  # slimify: keep-code\n    assert x  # note\n"
+        result = slim(source, comments=("all",), code=("asserts", "spaces"))
+        assert result == source.replace("  # note", "")
+
     @pytest.mark.parametrize(
         "comment",
         [
@@ -42,7 +48,8 @@ class TestDirectives:
         assert without_comments(f"{comment}\nx  # note\n") == "\nx\n"
 
     @pytest.mark.parametrize(
-        "directive", ["keep", "keep-comments", "keep-docstrings", "skip-file"]
+        "directive",
+        ["keep", "keep-code", "keep-comments", "keep-docstrings", "skip-file"],
     )
     @pytest.mark.parametrize("before", ["", "  # noqa"])
     def test_slimming_twice_is_the_same_as_once(

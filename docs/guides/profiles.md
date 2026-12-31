@@ -15,6 +15,8 @@ A wheel is for people who use the package. Those who work on it have the reposit
 | Tests | Almost nobody. Some packages offer theirs to others, such as pandas with `pandas.tests.extension` | Remove them, unless others import them |
 | Comments for tools, such as `noqa` | Nobody, the tools run on the repository | Remove them |
 | Other comments | People who read the installed code, for example in a debugger | Your choice. The program stays the same, unless it reads its own source |
+| Code for other versions or systems | Nobody, it can't run | Remove it |
+| Asserts, debug logs and type hints | People who look for a bug, and type checkers | [Your choice](slimming.md#parts-of-the-code), and only with a check |
 | Docstrings of private code | People who read the installed code | Your choice |
 | Docstrings of public code | Everyone who uses the package in an editor, or calls `help()` | Keep at least the first paragraph in a library |
 

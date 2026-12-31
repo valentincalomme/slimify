@@ -20,7 +20,11 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `badge` | Makes a badge from two sizes |
 | `_rules` | Decides from a path alone whether a file looks unnecessary |
 | `_references` | Finds what a module mentions, with `ast` |
-| `_source` | Removes comments and docstrings from the source of a module |
+| `_source` | Slims the source of a module, and removes its comments and docstrings |
+| `_code` | Removes statements, branches and type hints from the source of a module |
+| `_layout` | Removes spaces and line breaks from the source of a module |
+| `_module` | Reads the source of a module, and finds the comments that always stay |
+| `_target` | Works out where a wheel can be installed, and which conditions that decides |
 | `_trim` | Shortens the text of one docstring |
 | `_progress` | Passes on how far a function is, if someone asked for that |
 | `_terminal` | Adds colours to text or takes them out, and draws the line with the progress |
@@ -41,10 +45,13 @@ cli -> [_options; _as_json; comments; badge; _build; _config]
 [_options; _as_json] -> _as_text
 _as_text -> [diagnosis; makeup; dependencies; _terminal]
 diagnosis -> [slimming; verification]
-[slimming; makeup; comments] -> [inspection; _source]
+[slimming; makeup; comments] -> inspection
 [verification; dependencies] -> inspection
-inspection -> [_rules; _references]
-_source -> [_references; _trim]
+inspection -> _source
+_source -> [_code; _layout; _trim]
+_code -> [_rules; _target; _module]
+_layout -> _module
+_module -> _references
 ```
 
 An arrow means "uses". To keep the picture readable, it leaves out `settings`, `_log` and `_progress`, which many modules use, and arrows that only skip a step. Arrows only go down: only `cli` decides what gets printed, and only `cli` and `_options` know about options.

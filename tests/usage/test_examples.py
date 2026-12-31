@@ -14,7 +14,16 @@ import pytest
 
 from slimify import cli
 from slimify._source import slim_source
-from slimify.settings import KEYS, SCOPES, Comments, Docstrings, Settings, load_settings
+from slimify._target import ANYWHERE, find_target
+from slimify.settings import (
+    KEYS,
+    SCOPES,
+    Code,
+    Comments,
+    Docstrings,
+    Settings,
+    load_settings,
+)
 from slimify.slimming import slim_wheel
 from tests.demo import CLI, CORE, build_wheel, read_wheel, written
 from tests.usage.files import prepare
@@ -194,7 +203,10 @@ CODE = {
     "docstrings-details": Settings(docstrings=("details",)),
     "docstrings-all": Settings(docstrings=("all",)),
     "docstrings-private": Settings(docstrings=("private:all",)),
+    **{f"code-{kind}": Settings(code=(kind,)) for kind in Code},
 }
+# The guide says that the examples for `code` are for this wheel.
+LINUX_WHEEL = "demo-1.0-cp313-cp313-manylinux_2_28_x86_64.whl"
 
 
 class TestCodeBeforeAndAfter:
@@ -203,8 +215,11 @@ class TestCodeBeforeAndAfter:
     @pytest.mark.parametrize("name", CODE)
     def test_is_what_slimify_makes_of_it(self, name: str) -> None:
         """The code after slimming is what slimify makes of the original."""
-        source = (HERE / "code" / "original.txt").read_text(encoding="utf-8")
-        result = slim_source(source.encode(), CODE[name]).decode()
+        is_code = name.startswith("code-")
+        original = HERE / "code" / ("program.txt" if is_code else "original.txt")
+        source = original.read_text(encoding="utf-8")
+        target = find_target(LINUX_WHEEL, "") if is_code else ANYWHERE
+        result = slim_source(source.encode(), CODE[name], target=target).decode()
         path = HERE / "code" / f"{name}.txt"
         if "UPDATE_EXAMPLES" in os.environ:
             path.write_text(result, encoding="utf-8", newline="\n")
@@ -215,11 +230,14 @@ class TestCodeBeforeAndAfter:
         """Each kind of comment and part of a docstring is shown and explained."""
         names = [f"comments-{kind}" for kind in Comments]
         names += [f"docstrings-{part}" for part in Docstrings]
+        names += [f"code-{kind}" for kind in Code]
         with subtests.test("code before and after"):
             assert sorted([*names, "docstrings-private"]) == sorted(CODE)
         page = (DOCS / "guides" / "slimming.md").read_text(encoding="utf-8")
         with subtests.test("rows in the tables of the guide"):
-            choices = [*Comments, *Docstrings]
+            choices = [*Comments, *Docstrings, *Code]
             assert [c for c in choices if f"| `{c}` |" not in page] == []
+        with subtests.test("the wheel in the guide"):
+            assert f"`{LINUX_WHEEL}`" in page
         with subtests.test("scopes in the guide"):
             assert [scope for scope in SCOPES if f"`{scope}`" not in page] == []

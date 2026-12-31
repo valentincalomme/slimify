@@ -20,6 +20,7 @@ from slimify.diagnosis import Diagnosis, Need, Problem
 from slimify.inspection import Category, FlaggedFile, Report
 from slimify.makeup import Kind, LargeFile, Makeup, Part
 from slimify.slimming import (
+    CODE,
     COMMENTS,
     ChangedFile,
     Item,
@@ -72,6 +73,7 @@ IN_MODULE = Problem("Error: \n no", "demo.a", "demo/a.py", 7, "f(x)")
 NEEDS = (
     Need(Item("demo/x.csv"), Problem("lost y", "demo.a")),
     Need(Item("demo/c.py", COMMENTS), Problem("x" * 201)),
+    Need(Item("demo/c.py", CODE), Problem("no name")),
     Need(Item("demo/c.py", 3, "f"), IN_MODULE),
     Need(Item("demo/c.py", 9, "A.g"), IN_MODULE),
     Need(Item("demo/d.py", 1, "the module"), Problem("'NoneType' has no split")),
@@ -223,7 +225,7 @@ class TestJson:
         with subtests.test("people can read it too"):
             assert lines[1] == '  "wheel": "dist/demo.whl",'
         result = json.loads("\n".join(lines))
-        file, comments, docstring, *_ = result.pop("needs")
+        file, comments, code, docstring, *_ = result.pop("needs")
         with subtests.test("needed docstring"):
             assert docstring.pop("tip").startswith("the text of these docstrings")
             assert docstring == {
@@ -244,6 +246,8 @@ class TestJson:
             assert file["problem"]["code"] is None
         with subtests.test("needed comments"):
             assert (comments["kind"], comments["line"]) == ("comments", None)
+        with subtests.test("needed code"):
+            assert (code["kind"], code["line"]) == ("code", None)
         with subtests.test("wheel"):
             assert result == {
                 "wheel": "dist/demo.whl",
@@ -252,7 +256,7 @@ class TestJson:
                 "new_size": 2000,
                 "savings_percent": 33.33,
                 "size_without_needs": 2900,
-                "tried": 7,
+                "tried": 8,
                 "not_importable": ["demo.broken"],
             }
 
@@ -350,6 +354,7 @@ class TestDiagnose:
         assert [line for line in lines if " needs " in line and "Tip" not in line] == [
             "import demo.a needs 1 file:",
             "The command needs the comments of 1 file:",
+            "The command needs some code of 1 file:",
             "demo/a.py:7 needs 2 docstrings:",
             "The command needs 1 docstring:",
             "The command needs 1 docstring:",
@@ -367,7 +372,7 @@ class TestDiagnose:
         """It is next to the report instead of in it, so the report can go to a file."""
 
         def fake(*_: object, on_need: Callable[[Need], None]) -> Diagnosis:
-            for need in NEEDS[:3]:
+            for need in NEEDS[:4]:
                 on_need(need)
             return DIAGNOSIS
 
@@ -384,6 +389,7 @@ class TestDiagnose:
             assert capsys.readouterr().err.splitlines() == [
                 "Needed: demo/x.csv",
                 "Needed: demo/c.py (comments)",
+                "Needed: demo/c.py (code)",
                 "Needed: demo/c.py:3 f",
             ]
 

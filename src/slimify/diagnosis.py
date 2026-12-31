@@ -12,7 +12,7 @@ from slimify._progress import step
 from slimify._source import CannotSlimError, find_docstrings
 from slimify.inspection import WheelContents, open_wheel
 from slimify.settings import Settings
-from slimify.slimming import COMMENTS, Item, SlimReport, slim_module, slim_wheel
+from slimify.slimming import CODE, COMMENTS, Item, SlimReport, slim_module, slim_wheel
 from slimify.verification import (
     Outcome,
     compare_outcomes,
@@ -121,6 +121,7 @@ class _Trial:
 
     def __init__(self, site: Path, contents: WheelContents, settings: Settings) -> None:
         self.site = site
+        self.target = contents.target
         self.removed: set[Item] = set()
         flagged = [file.path for file in contents.report().flagged]
         self.paths: dict[str, PurePosixPath] = {
@@ -155,14 +156,12 @@ class _Trial:
         if not settings.changes_code:
             return
         source, path = self.sources[name], self.paths[name]
-        try:
-            if slim_module(source, settings, path, ()) == source:
-                return
-        except CannotSlimError:
+        if self._slim(name, ()) == source:
             return
         docstrings = find_docstrings(source, settings, path)
-        if slim_module(source, settings, path, docstrings) != source:
-            yield Item(name, COMMENTS)
+        for part, other in ((COMMENTS, CODE), (CODE, COMMENTS)):
+            if self._slim(name, {*docstrings, other}) != source:
+                yield Item(name, part)
         for line, owner in docstrings.items():
             yield Item(name, line, owner)
 
@@ -184,9 +183,9 @@ class _Trial:
         self.removed = wanted
 
     def _slim(self, name: str, needed: Container[int]) -> bytes:
-        source = self.sources[name]
+        source, settings = self.sources[name], self.settings[name]
         try:
-            return slim_module(source, self.settings[name], self.paths[name], needed)
+            return slim_module(source, settings, self.paths[name], needed, self.target)
         except CannotSlimError:
             return source
 

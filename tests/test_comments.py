@@ -77,7 +77,7 @@ class TestInAModule:
             msg = "odd"
             raise SyntaxError(msg)
 
-        monkeypatch.setattr("slimify._source._find_comments", fail)
+        monkeypatch.setattr("slimify._module._find_comments", fail)
         with pytest.raises(CannotSlimError, match="can't be read: odd"):
             find_comments(b"x = 1", ["all"])
 

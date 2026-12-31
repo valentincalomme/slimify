@@ -5,7 +5,7 @@
 | Place | What it tests | Speed |
 | --- | --- | --- |
 | `tests/test_*.py` | One module each, with small wheels and sources that the test makes itself | Fast |
-| `tests/source` | Removing comments and docstrings from code, with code before and after | Fast |
+| `tests/source` | Removing comments, docstrings and parts of the code, with code before and after | Fast |
 | `tests/cli` | The commands: a file for each, and one for what they print | Fast |
 | `tests/test_in_sync.py` | Facts that are written in more than one file, such as the supported versions of Python | Fast |
 | `tests/properties` | Rules that hold for every input, with examples that Hypothesis makes up | Fast |

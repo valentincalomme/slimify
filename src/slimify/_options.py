@@ -4,7 +4,7 @@ import argparse
 
 from slimify import __version__
 from slimify._as_text import SHOWN_PER_CATEGORY
-from slimify.settings import Comments, Docstrings
+from slimify.settings import Code, Comments, Docstrings
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -52,6 +52,7 @@ def build_parser() -> argparse.ArgumentParser:
     code = argparse.ArgumentParser(add_help=False, parents=[files])
     kinds = ", ".join(f"`{kind}`" for kind in Comments)
     parts = ", ".join(f"`{part}`" for part in Docstrings)
+    statements = ", ".join(f"`{kind}`" for kind in Code)
     group = code.add_argument_group("settings for code")
     group.add_argument(
         "--comments",
@@ -65,6 +66,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="parts of docstrings to remove, separated by commas: "
         f"{parts}; put a scope in front to remove them from some "
         "docstrings only, as in `sections,private:all`",
+    )
+    group.add_argument(
+        "--code",
+        metavar="KINDS",
+        help=f"parts of the code to remove, separated by commas: {statements}; "
+        "unlike the other settings, some of these change what the package can do",
     )
 
     limits = argparse.ArgumentParser(add_help=False)

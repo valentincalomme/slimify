@@ -24,6 +24,9 @@ inputs:
   docstrings:
     description: Parts of docstrings to remove, such as sections or private:all.
     default: ""
+  code:
+    description: Parts of the code to remove, such as spaces or other-systems.
+    default: ""
   max-size:
     description: The largest size allowed, such as 500kB or 2MB.
     default: ""
@@ -52,6 +55,7 @@ runs:
         VERIFY: ${{ inputs.verify }}
         SLIMIFY_COMMENTS: ${{ inputs.comments || env.SLIMIFY_COMMENTS }}
         SLIMIFY_DOCSTRINGS: ${{ inputs.docstrings || env.SLIMIFY_DOCSTRINGS }}
+        SLIMIFY_CODE: ${{ inputs.code || env.SLIMIFY_CODE }}
         SLIMIFY_MAX_SIZE: ${{ inputs.max-size || env.SLIMIFY_MAX_SIZE }}
         SLIMIFY_MAX_TOTAL_SIZE: ${{ inputs.max-total-size || env.SLIMIFY_MAX_TOTAL_SIZE }}
         # Someone who runs a failed job again can ask GitHub for debug logging.

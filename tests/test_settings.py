@@ -169,6 +169,11 @@ class TestMistakes:
                 id="unknown part of a docstring",
             ),
             pytest.param(
+                'code = ["assert"]',
+                "code: 'assert' is not one of asserts, debug-logs",
+                id="unknown kind of code",
+            ),
+            pytest.param(
                 'docstrings = "hidden:all"',
                 "'hidden' is not one of modules, classes",
                 id="unknown scope",
