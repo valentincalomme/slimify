@@ -38,8 +38,17 @@ DOC_DIRECTORIES = frozenset(
 )
 # Licences are absent on purpose: many ask that everyone who gets the code gets them
 # too.
+DOC_NAMES = (
+    "readme",
+    "changelog",
+    "changes",
+    "history",
+    "contributing",
+    "code_of_conduct",
+)
+DOC_SUFFIXES = (".md", ".rst", ".txt")
 DOC_FILES = re.compile(
-    r"(readme|changelog|changes|history|contributing|code_of_conduct)(\.(md|rst|txt))?",
+    rf"({'|'.join(DOC_NAMES)})({'|'.join(map(re.escape, DOC_SUFFIXES))})?",
     re.IGNORECASE,
 )
 # Headers and .pxd files are absent on purpose: other packages compile against them.

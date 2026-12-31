@@ -17,14 +17,23 @@ LAST_CODING_LINE = 2  # Python ignores an encoding below it
 TODO = re.compile(r"#[\s:!-]*(todo|fixme|xxx|hack)\b", re.IGNORECASE)
 # A line that belongs to the TODO above it is indented further.
 CONTINUATION = re.compile(r"#(\s{2,}|\t)\S")
+# The documentation lists the names in these two:
+# https://valentincalomme.github.io/slimify/reference/recognized/#comments-for-tools
+TOOLS = (
+    *("ruff", "flake8", "isort", "yapf", "fmt", "black", "pylint", "pyright", "pyre"),
+    *("mypy", "ty", "bandit", "coverage", "cspell", "codespell", "autopep8"),
+    *("pyrefly", "vulture", "pytype"),
+)
+"""With a colon behind the name, as in `ruff: ignore`."""
+MARKERS = (
+    *("type: ignore", "noqa", "nosec", "nosemgrep", "noinspection", "pyre-ignore"),
+    *("pyre-fixme", "pyre-strict", "pyre-unsafe", "cspell", "spellchecker"),
+    "codespell",
+)
+"""Without anything behind them."""
+_MARKERS = "|".join(MARKERS).replace(" ", r"\s*")
 TOOL = re.compile(
-    r"#+[:!]?\s*("
-    r"type:\s*ignore\b|noqa\b|nosec\b|nosemgrep\b|noinspection\b|pragma:|"
-    r"(ruff|flake8|isort|yapf|fmt|black|pylint|pyright|pyre|mypy|ty|bandit|"
-    r"coverage|cspell|codespell|autopep8|pyrefly|vulture|pytype)\s*:|"
-    r"(pyre-(ignore|fixme|strict|unsafe)|cspell|spellchecker|codespell)\b|"
-    r"(fmt|yapf):\s*(on|off|skip)\b)",
-    re.IGNORECASE,
+    rf"#+[:!]?\s*(pragma:|({'|'.join(TOOLS)})\s*:|({_MARKERS})\b)", re.IGNORECASE
 )
 # Type checkers read these in the stubs of an installed package. `# type: int` is an old
 # way to write a type hint, so in a stub it can be the only place that has the type.

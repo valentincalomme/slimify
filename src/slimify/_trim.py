@@ -7,18 +7,27 @@ from collections.abc import Callable, Container, Sequence
 
 from slimify.settings import Docstrings
 
-NAMES = (
-    r"args|arguments|parameters|params|other parameters|keyword args|"
-    r"keyword arguments|attributes|returns?|yields?|receives|raises|warns"
+# The documentation lists the names in these three:
+# https://valentincalomme.github.io/slimify/reference/recognized/#sections-of-docstrings
+SECTIONS = (
+    *("args", "arguments", "parameters", "params", "other parameters"),
+    *("keyword args", "keyword arguments", "attributes", "return", "returns", "yield"),
+    *("yields", "receives", "raises", "warns"),
 )
+FIELDS = (
+    *("param", "parameter", "arg", "argument", "key", "keyword", "type", "return"),
+    *("returns", "rtype", "raise", "raises", "except", "exception", "yield", "yields"),
+    *("ytype", "var", "ivar", "cvar", "vartype"),
+)
+EXAMPLE_TITLES = ("example", "examples", "doctest", "doctests", "usage")
+NAMES = "|".join(SECTIONS)
 GOOGLE_SECTION = re.compile(rf"\s*({NAMES})\s*:\s*", re.IGNORECASE)
 NUMPY_SECTION = re.compile(rf"\s*({NAMES})\s*", re.IGNORECASE)
 UNDERLINE = re.compile(r"\s*-{3,}\s*")
-SPHINX_FIELD = re.compile(
-    r"\s*:(param|parameter|arg|argument|key|keyword|type|returns?|rtype|raises?|"
-    r"except|exception|yields?|ytype|var|ivar|cvar|vartype)\b[^:]*:.*"
+SPHINX_FIELD = re.compile(rf"\s*:({'|'.join(FIELDS)})\b[^:]*:.*")
+EXAMPLE_TITLE = re.compile(
+    rf"\s*({'|'.join(EXAMPLE_TITLES)})\s*:{{0,2}}\s*", re.IGNORECASE
 )
-EXAMPLE_TITLE = re.compile(r"\s*(examples?|doctests?|usage)\s*:{0,2}\s*", re.IGNORECASE)
 FENCE = re.compile(r"\s*(```|~~~).*")
 
 FindEnd = Callable[[Sequence[str], int], int | None]
