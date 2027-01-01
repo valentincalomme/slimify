@@ -7,7 +7,7 @@
 3. Merge it when CI is green. A version on PyPI can be hidden, but never replaced.
 4. After a final version, [show it on the GitHub Marketplace](#show-it-on-the-github-marketplace).
 
-The `release` workflow does the rest. It runs CI, publishes to PyPI, makes the tag and the GitHub release, and then publishes [the documentation of that version](documentation.md#what-gets-published). It stops if the version already has a tag, or has no release notes.
+The `release` workflow does the rest. It runs the same checks as a pull request and every test on every system and version of Python, publishes to PyPI, makes the tag and the GitHub release, and then publishes [the documentation of that version](documentation.md#what-gets-published). It stops if the version already has a tag, or has no release notes.
 
 The wheel on PyPI is slimmed by slimify itself, with the settings in `pyproject.toml`. `just build` does that, and fails if the small wheel doesn't work or still has comments. The original stays in `built`, and what gets published is in `dist`. The source distribution is not changed.
 

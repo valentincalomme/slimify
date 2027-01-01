@@ -10,41 +10,19 @@ on:
       - main
       - "releases/**"
 
-  # A release runs these checks too
-  workflow_call:
-
 permissions:
   contents: read
 
-# A new commit on main or in a pull request stops the run of the one before it, because
-# only a few macOS jobs can run at the same time. Nothing stops the run of a release.
+# A new commit in a pull request stops the run of the one before it, because only a few macOS
+# jobs can run at the same time. On main, each commit has a group of its own, so every run
+# finishes. Then it is clear which merge broke something.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.workflow != 'release' }}
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 
 jobs:
-  qa:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: $/.github/actions/setup
-
-      - name: Run the linters
-        run: just lint
-
-      - name: Check that the tests cover all code
-        run: just coverage
-
-      - name: Run the type checker
-        run: just typecheck
-
-      - name: Check the changes for the changelog
-        run: just changes
-
-      - name: Build the documentation
-        run: just docs
-
-      - name: Build the package
-        run: just build
+  checks:
+    uses: ./.github/workflows/checks.yml
 
   test:
     runs-on: ${{ matrix.os }}-latest
@@ -73,89 +51,12 @@ jobs:
       - name: Run tests
         run: just test-quick ${{ matrix.python }}
 
-  # These also run the slow tests, on the oldest and newest version of Python
-  dependencies:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        versions:
-          - lowest
-          - highest
-    steps:
-      - uses: $/.github/actions/setup
-        with:
-          # These choose other versions than uv.lock on purpose
-          locked: false
-
-      - name: Run tests
-        run: just test-${{ matrix.versions }}
-
-  action:
-    runs-on: ${{ matrix.os }}-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        os:
-          - macos
-          - windows
-          - ubuntu
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Build a wheel
-        run: pipx run build --wheel
-
-      - name: Accept a small wheel
-        uses: ./
-        with:
-          config: pyproject.toml
-          max-size: 1MB
-
-      # With the version that a project installed itself
-      - run: pipx install .
-
-      - name: Accept it with that version too
-        uses: ./
-        with:
-          slimify-command: slimify
-          config: pyproject.toml
-          max-size: 1MB
-
-      - name: Refuse a large wheel
-        id: refused
-        uses: ./
-        continue-on-error: true
-        with:
-          output: refused
-          max-size: 1kB
-
-      - name: Check that it was refused, and that nothing was written
-        shell: bash
-        env:
-          OUTCOME: ${{ steps.refused.outcome }}
-        run: test "$OUTCOME" = failure && test ! -e refused
-
-      - name: Slim the wheel
-        uses: ./
-        with:
-          output: dist
-          verify: true
-
-      # Slimify's settings remove all comments, so this fails for the original
-      - name: Check that the small wheel replaced it
-        uses: ./
-        with:
-          forbid-comments: all
-
   # The rules of main require this check, so that they don't have to list every job above.
   # Without `always`, it would be skipped after a failure, and GitHub accepts that.
   passed:
     name: ci passed
     if: always()
-    needs: [qa, test, dependencies, action]
+    needs: [checks, test]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

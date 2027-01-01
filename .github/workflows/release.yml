@@ -73,16 +73,17 @@ jobs:
           if-no-files-found: error
 
   # The same checks as for every pull request
-  ci:
-    uses: ./.github/workflows/ci.yml
+  checks:
+    uses: ./.github/workflows/checks.yml
 
-  # Every test on every system and version of Python
+  # Every test on every system and version of Python. So the smaller selection of ci.yml is
+  # left out here, because it would run the same tests again.
   full-tests:
     uses: ./.github/workflows/full-tests.yml
 
   pypi:
     name: publish to PyPI
-    needs: [build, ci, full-tests]
+    needs: [build, checks, full-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:

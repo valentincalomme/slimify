@@ -1,0 +1,109 @@
+name: checks
+# What a pull request and a release both need, next to the tests on every system. Those differ:
+# ci.yml runs some of them, and a release runs all of them with full-tests.yml.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: $/.github/actions/setup
+
+      - name: Run the linters
+        run: just lint
+
+      - name: Check that the tests cover all code
+        run: just coverage
+
+      - name: Run the type checker
+        run: just typecheck
+
+      - name: Check the changes for the changelog
+        run: just changes
+
+      - name: Build the documentation
+        run: just docs
+
+      - name: Build the package
+        run: just build
+
+  # These also run the slow tests, on the oldest and newest version of Python
+  dependencies:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        versions:
+          - lowest
+          - highest
+    steps:
+      - uses: $/.github/actions/setup
+        with:
+          # These choose other versions than uv.lock on purpose
+          locked: false
+
+      - name: Run tests
+        run: just test-${{ matrix.versions }}
+
+  action:
+    runs-on: ${{ matrix.os }}-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - macos
+          - windows
+          - ubuntu
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build a wheel
+        run: pipx run build --wheel
+
+      - name: Accept a small wheel
+        uses: ./
+        with:
+          config: pyproject.toml
+          max-size: 1MB
+
+      # With the version that a project installed itself
+      - run: pipx install .
+
+      - name: Accept it with that version too
+        uses: ./
+        with:
+          slimify-command: slimify
+          config: pyproject.toml
+          max-size: 1MB
+
+      - name: Refuse a large wheel
+        id: refused
+        uses: ./
+        continue-on-error: true
+        with:
+          output: refused
+          max-size: 1kB
+
+      - name: Check that it was refused, and that nothing was written
+        shell: bash
+        env:
+          OUTCOME: ${{ steps.refused.outcome }}
+        run: test "$OUTCOME" = failure && test ! -e refused
+
+      - name: Slim the wheel
+        uses: ./
+        with:
+          output: dist
+          verify: true
+
+      # Slimify's settings remove all comments, so this fails for the original
+      - name: Check that the small wheel replaced it
+        uses: ./
+        with:
+          forbid-comments: all
