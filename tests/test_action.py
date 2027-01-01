@@ -40,6 +40,7 @@ def run_action(
         env={
             **os.environ,
             "PYTHON": sys.executable,
+            "COMMAND": values["slimify-command"],
             "WHEELS": values["wheels"],
             "OUTPUT": values["output"],
             "VERIFY": values["verify"],
@@ -102,6 +103,30 @@ class TestWithOutput:
         result, _ = run_action(tmp_path, output="slimmed")
         assert result.returncode == 1, result.stderr
         assert not (tmp_path / "slimmed").exists()
+
+
+def test_can_run_the_slimify_of_the_project(
+    tmp_path: Path, subtests: pytest.Subtests
+) -> None:
+    """Then only the lock file of the project decides which version runs."""
+    wheel = build_wheel(tmp_path / "dist")
+    own, calls = tmp_path / "own.sh", tmp_path / "calls.txt"
+    own.write_text(
+        f'echo "$1 ${{PYTHONPATH-unset}}" >> "{calls}"\n'
+        f'exec "{sys.executable}" -m slimify "$@"\n',
+        encoding="utf-8",
+    )
+    result, _ = run_action(
+        tmp_path, **{"slimify-command": "bash own.sh", "output": "dist"}
+    )
+    with subtests.test("the step succeeds"):
+        assert result.returncode == 0, result.stdout + result.stderr
+    with subtests.test("the wheel is smaller"):
+        assert not [name for name in read_wheel(wheel) if "/tests/" in name]
+    with subtests.test("the slimify of the action has no part in it"):
+        commands = ["config", "slim", "inspect", "check"]
+        called = calls.read_text(encoding="utf-8").splitlines()
+        assert called == [f"{command} unset" for command in commands]
 
 
 @pytest.mark.parametrize(

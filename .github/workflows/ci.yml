@@ -114,6 +114,16 @@ jobs:
           config: pyproject.toml
           max-size: 1MB
 
+      # With the version that a project installed itself
+      - run: pipx install .
+
+      - name: Accept it with that version too
+        uses: ./
+        with:
+          slimify-command: slimify
+          config: pyproject.toml
+          max-size: 1MB
+
       - name: Refuse a large wheel
         id: refused
         uses: ./

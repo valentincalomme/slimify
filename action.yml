@@ -17,8 +17,11 @@ inputs:
   verify:
     description: Whether to compare the smaller wheels with the originals, by importing every module. This installs what they need in a temporary directory.
     default: "false"
+  slimify-command:
+    description: The command that starts the slimify of your project, such as `uv run slimify`. Without it, the action runs its own version, and installs nothing.
+    default: ""
   python-version:
-    description: The version of Python that runs slimify, and that imports the modules.
+    description: The version of Python that runs slimify, and that imports the modules. With `slimify-command`, that is the Python of the command.
     default: "3.13"
   config:
     description: The file with your settings, if slimify doesn't find it by itself.
@@ -47,6 +50,7 @@ runs:
   steps:
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       id: python
+      if: inputs.slimify-command == ''
       with:
         python-version: ${{ inputs.python-version }}
         # Leave the Python of the job as it is.
@@ -55,6 +59,7 @@ runs:
     - shell: bash
       env:
         PYTHON: ${{ steps.python.outputs.python-path }}
+        COMMAND: ${{ inputs.slimify-command }}
         WHEELS: ${{ inputs.wheels }}
         OUTPUT: ${{ inputs.output }}
         VERIFY: ${{ inputs.verify }}
@@ -70,9 +75,16 @@ runs:
         # The log of a job shows colours, but slimify can't tell that by itself.
         FORCE_COLOR: "1"
         SLIMIFY_ACTION: ${{ github.action_path }}
-      # Slimify has no dependencies, so it runs without being installed.
       run: |
-        export PYTHONPATH="$SLIMIFY_ACTION/src" PYTHONUTF8=1
+        export PYTHONUTF8=1
+        if [ -n "$COMMAND" ]; then
+          # Without PYTHONPATH, which would put the slimify of the action in its place
+          read -ra slimify <<< "$COMMAND"
+        else
+          # Slimify has no dependencies, so it runs without being installed.
+          export PYTHONPATH="$SLIMIFY_ACTION/src"
+          slimify=("$PYTHON" -P -m slimify)
+        fi
         case "$VERIFY:$OUTPUT" in
           false:* | true:?*) ;;
           true:) echo "::error::verify compares the smaller wheels with the originals, so it needs output too."; exit 2 ;;
@@ -81,7 +93,7 @@ runs:
         config=()
         if [ -n "$CONFIG" ]; then config=(--config "$CONFIG"); fi
         # Without this, nobody notices that a file with settings is in the wrong place.
-        "$PYTHON" -P -m slimify config "${config[@]}"
+        "${slimify[@]}" config "${config[@]}"
         echo
         if [ -n "$OUTPUT" ]; then
           # The output gets the wheels at the end, so nothing is there after a failure.
@@ -89,12 +101,12 @@ runs:
           options=(-o "$slimmed" --summary "$GITHUB_STEP_SUMMARY")
           if [ "$VERIFY" = true ]; then options+=(--verify); fi
           # It names the temporary directory, but `cp` shows where the wheels end up.
-          "$PYTHON" -P -m slimify slim "$WHEELS" "${options[@]}" "${config[@]}" |
+          "${slimify[@]}" slim "$WHEELS" "${options[@]}" "${config[@]}" |
             sed '/^Written to /d'
           WHEELS="$slimmed/*.whl"
         fi
-        "$PYTHON" -P -m slimify inspect --markdown "$WHEELS" "${config[@]}" >> "$GITHUB_STEP_SUMMARY"
-        "$PYTHON" -P -m slimify check "$WHEELS" "${config[@]}"
+        "${slimify[@]}" inspect --markdown "$WHEELS" "${config[@]}" >> "$GITHUB_STEP_SUMMARY"
+        "${slimify[@]}" check "$WHEELS" "${config[@]}"
         if [ -n "$OUTPUT" ]; then
           mkdir -p "$OUTPUT"
           cp -v "$slimmed"/*.whl "$OUTPUT"

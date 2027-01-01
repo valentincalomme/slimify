@@ -98,6 +98,16 @@ repos:
       - id: slimify-check
 ```
 
+### Use the version in your lock file
+
+If slimify is one of the development dependencies of your project, your lock file already has its version. With a local hook, there is no second version to keep the same:
+
+```yaml
+--8<-- "tests/usage/automate/hook.yml"
+```
+
+Options such as `--slim` go behind the command in `entry`. Without uv, start slimify in the way that your project does, such as `poetry run slimify`. [The action can do the same](action.md#use-the-version-in-your-lock-file).
+
 ## Without a hook
 
 `slimify check --build` does the same by hand, also with `--slim`. It needs [build](https://pypi.org/project/build/) next to slimify, or uv.

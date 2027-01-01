@@ -1,0 +1,10 @@
+repos:
+  - repo: local
+    hooks:
+      - id: slimify-check
+        name: check the contents and size of the wheel
+        entry: uv run slimify check --build
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

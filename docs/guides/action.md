@@ -47,6 +47,21 @@ With `verify`, the action imports every module of both wheels, as [`slimify slim
 
 If you build a wheel for each system, use the action in the job that built it. A wheel for another system, or for another version of Python than `python-version`, can't be imported there, so the step fails.
 
+## Use the version in your lock file
+
+The version behind the `@` is the one of the action, and it normally runs the slimify that comes with it. If slimify is one of the development dependencies of your project, let the action run that one instead:
+
+```yaml
+- run: uv build
+- uses: valentincalomme/slimify@v0.2.0
+  with:
+    slimify-command: uv run slimify
+    output: dist
+    verify: true
+```
+
+Your computer and GitHub then always use the same version, and only your lock file has to change for a new one. The command has to work in that job, so install uv and your project first. It is split at spaces, so a path in it can't have any. [A hook can use your lock file too](limits.md#use-the-version-in-your-lock-file).
+
 ## Pin it to a commit
 
 A tag such as `v{{ version }}` can be moved to other code in most repositories, and that code then runs in your workflow. A commit never changes. So slimify's own workflows name the commit of every action, with the version in a comment. For slimify, that is:

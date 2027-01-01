@@ -30,6 +30,7 @@ repos:
       - id: slimify-check
         args: [--slim]
 """
+LOCAL = ROOT / "tests" / "usage" / "automate" / "hook.yml"
 ONLY_FOR_THE_SDIST = """
 [tool.hatch.build.targets.sdist]
 exclude = ["greetings/data.bin"]
@@ -95,6 +96,18 @@ def test_hook_builds_and_checks_the_wheel(
         output = run(configured, PREK_HOME=home)
         assert "after slimming): ok" in output
     shutil.rmtree(project / ".config")
+
+    local = LOCAL.read_text(encoding="utf-8")
+    assert "entry: uv run slimify check" in local
+    # The project in the example has slimify installed, and here the tests have it.
+    python = Path(sys.executable).as_posix()
+    (project / ".pre-commit-config.yaml").write_text(
+        local.replace("uv run slimify", f"{python} -m slimify"), encoding="utf-8"
+    )
+    run(["git", "-C", str(project), "add", ".pre-commit-config.yaml"])
+    with subtests.test("it can use the slimify of the project"):
+        output = run(configured, check=False, PREK_HOME=home)
+        assert "over the limit of 10.0 kB" in output
 
     # The setting is only for the sdist, but a release builds the wheel from that.
     (project / "pyproject.toml").write_text(
