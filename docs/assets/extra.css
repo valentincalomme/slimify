@@ -1,17 +1,56 @@
-/* The green of the logo, dark enough to read, for buttons, links and the active page */
+/* The colours of the logo: a green snake with a navy outline, around an orange package with a
+   cream lid. Text has darker or lighter versions of them, so that it is easy to read. */
 :root > * {
   --md-primary-fg-color: #4a7a0c;
   --md-primary-fg-color--light: #9acb22;
   --md-primary-fg-color--dark: #35590a;
+}
+
+[data-md-color-scheme="default"] {
+  --md-default-fg-color: #001e34e6;
+  --md-default-fg-color--light: #001e34a6;
+  --md-default-fg-color--lighter: #001e3452;
+  --md-default-fg-color--lightest: #001e3412;
   --md-accent-fg-color: #4a7a0c;
-  --md-accent-fg-color--transparent: #4a7a0c1a;
+  --md-accent-fg-color--transparent: #9acb2229;
   --md-typeset-a-color: #4a7a0c;
+  --md-typeset-mark-color: #fde388b3;
+  --md-code-fg-color: #1f3a4f;
+  --md-code-bg-color: #faf5ea;
+  --md-code-bg-color--light: #faf5eab3;
+  --md-code-bg-color--lighter: #faf5ea4d;
+  --md-code-hl-color: #c66414;
+  --md-code-hl-color--light: #fde38866;
+  --md-code-hl-keyword-color: #a84f08;
+  --md-code-hl-string-color: #47740d;
+  --md-code-hl-function-color: #0b5c8a;
+  --md-code-hl-constant-color: #0b5c8a;
+  --md-code-hl-number-color: #c22727;
+  --md-code-hl-special-color: #c22727;
 }
 
 [data-md-color-scheme="slate"] {
+  --md-hue: 205deg; /* of the outline, for everything that is grey in the theme */
+  --md-default-bg-color: #041522;
+  --md-default-bg-color--light: #0415228a;
+  --md-default-bg-color--lighter: #04152242;
+  --md-default-bg-color--lightest: #04152212;
   --md-accent-fg-color: #a8d93a;
-  --md-accent-fg-color--transparent: #a8d93a1a;
+  --md-accent-fg-color--transparent: #a8d93a1f;
   --md-typeset-a-color: #a8d93a;
+  --md-typeset-mark-color: #fde3884d;
+  --md-code-fg-color: #d5dfe6;
+  --md-code-bg-color: #0a2436;
+  --md-code-bg-color--light: #0a2436e6;
+  --md-code-bg-color--lighter: #0a24368a;
+  --md-code-hl-color: #f0994f;
+  --md-code-hl-color--light: #f0994f26;
+  --md-code-hl-keyword-color: #f0994f;
+  --md-code-hl-string-color: #a8d93a;
+  --md-code-hl-function-color: #fde388;
+  --md-code-hl-constant-color: #fde388;
+  --md-code-hl-number-color: #ff7b72;
+  --md-code-hl-special-color: #ff7b72;
 }
 
 /* The top of the home page */
@@ -36,6 +75,11 @@
 
 .hero .md-button {
   margin: 0.25rem;
+}
+
+/* The icons of the cards, in the orange of the package */
+.md-typeset .grid.cards .lg {
+  color: var(--md-code-hl-color);
 }
 
 .demo {

@@ -4,6 +4,7 @@ The .console files hold commands with their output. Run the tests with the varia
 UPDATE_EXAMPLES set to write the current output to them.
 """
 
+import json
 import os
 import re
 import shlex
@@ -132,6 +133,25 @@ class TestCommands:
         text = (ROOT / "README.md").read_text(encoding="utf-8")
         shown = re.findall(r"^\$ (.+)", text, flags=re.MULTILINE)
         assert re.findall(r'^Type "(slimify .+)"', tape, flags=re.MULTILINE) == shown
+
+    def test_of_the_recording_have_the_colours_of_the_site(
+        self, subtests: pytest.Subtests
+    ) -> None:
+        """VHS can't read the stylesheet, so its script repeats a few colours of it."""
+        tape = (DOCS / "demo.tape").read_text(encoding="utf-8")
+        css = (DOCS / "assets" / "extra.css").read_text(encoding="utf-8")
+        theme = json.loads(tape.split("\nSet Theme ")[1].splitlines()[0])
+        dark = css.split('[data-md-color-scheme="slate"] {')[1].split("}")[0]
+        site = dict(re.findall(r"--md-([\w-]+): (#\w+);", dark))
+        for name, variable in (
+            ("background", "code-bg-color"),
+            ("foreground", "code-fg-color"),
+            ("green", "accent-fg-color"),
+            ("yellow", "code-hl-function-color"),
+            ("red", "code-hl-number-color"),
+        ):
+            with subtests.test(name):
+                assert theme[name] == site[variable]
 
 
 class TestConfiguration:
