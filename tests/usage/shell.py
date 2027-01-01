@@ -11,6 +11,9 @@ from pathlib import Path
 
 from tests.usage.files import find_packages, prepare, serve_releases
 
+# The scripts of the recordings wait for a line that ends with `>`. This one is green.
+PROMPT = r"\[\e[32m\]> \[\e[0m\]"
+
 
 def main() -> None:
     """Keep the files of the examples until the shell closes."""
@@ -20,11 +23,12 @@ def main() -> None:
     ):
         directory = Path(name)
         prepare(directory)
+        variables = {"PIP_INDEX_URL": url, "PS1": PROMPT, **find_packages(directory)}
         subprocess.run(
             # The settings of whoever runs this would show in a recording.
             ["bash", "--noprofile", "--norc"],
             cwd=directory,
-            env={**os.environ, **find_packages(directory), "PIP_INDEX_URL": url},
+            env={**os.environ, **variables},
             check=False,
         )
 

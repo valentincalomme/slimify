@@ -4,19 +4,11 @@
 # A test compares the commands with the examples in tests/usage.
 
 Output site/assets/demo.gif
-
+Source docs/recordings/_look.tape
 Set Width 840
 Set Height 960
-Source docs/recordings/_look.tape
+Source docs/recordings/_setup.tape
 
-# Make the wheel of the examples, in an empty directory
-Hide
-Type `demo=$(mktemp -d) && python -c "import sys, pathlib, tests.demo as d; d.build_wheel(pathlib.Path(sys.argv[1]))" $demo/dist && cd $demo && clear`
-Enter
-Wait
-Show
-
-Sleep 500ms
 Type "slimify inspect dist/greetings-1.0-py3-none-any.whl"
 Sleep 300ms
 Enter

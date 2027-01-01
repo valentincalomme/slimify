@@ -1,7 +1,4 @@
-# How the recordings in the guides start. Settings are in _look.tape, and the width is here.
-
-# 82 characters, which is enough for almost every line
-Set Width 1040
+# How every recording starts, after its settings.
 
 # The files that the examples in tests/usage start from
 Hide

@@ -162,7 +162,7 @@ A guide shows an example from `tests/usage` as a recording in one tab, and as te
 
 Record what gains from it: colours, progress, or several steps. Output that people copy, such as a badge or settings, is better as text alone.
 
-`_look.tape` has the font and the colours, also for the recording of the README. `_setup.tape` opens the shell in `tests/usage/shell.py`, where the files of every example are ready. To try an example in it yourself, use `uv run python -m tests.usage.shell`.
+All recordings share two files, also the one of the README. `_look.tape` has the font and the colours. `_setup.tape` opens the shell in `tests/usage/shell.py`, where the files of every example are ready. To try an example in it yourself, use `uv run python -m tests.usage.shell`.
 
 ### At the top of the README
 
