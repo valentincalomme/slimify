@@ -4,6 +4,15 @@ What changed in each release, for people who use slimify. The changes for the ne
 
 <!-- towncrier release notes start -->
 
+## 0.3.0rc0 (2027-01-01)
+
+### Added
+
+- Add `slimify history`, which shows how large every release of a package is, as published and slimmed, and draws a chart of it. ([#119](https://github.com/valentincalomme/slimify/pull/119))
+- Add the input `slimify-command` to the GitHub Action, which runs the version of slimify in your lock file, such as `uv run slimify`. ([#121](https://github.com/valentincalomme/slimify/pull/121))
+- Add `slimify skill --check`, which fails when the instructions for coding agents in your project are missing or come from another version of slimify. ([#125](https://github.com/valentincalomme/slimify/pull/125))
+
+
 ## 0.2.0 (2026-12-31)
 
 ### Added
