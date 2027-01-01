@@ -156,7 +156,7 @@ class TestRecordings:
     def test_are_shown_with_a_description(self) -> None:
         """Quotes in it don't end the attribute."""
         shown = commands.recording("inspect", 'Shows "bars"')
-        assert shown.startswith('<img alt="Shows &quot;bars&quot;" src="../../assets/')
+        assert shown.startswith('<img alt="Shows &quot;bars&quot;" src="../assets/')
 
     def test_stop_the_build_without_a_script(self) -> None:
         """Otherwise nobody would notice the missing image."""

@@ -224,7 +224,8 @@ def recording(name: str, description: str) -> str:
     if not script.exists():
         message = f"{script} doesn't exist"
         raise FileNotFoundError(message)
-    source = f"../../assets/recordings/{name}.gif"
+    # Seen from the Markdown file. Zensical makes it fit the address of the page.
+    source = f"../assets/recordings/{name}.gif"
     # Some are far down the page, or in a tab that the reader never opens
     return f'<img alt="{html.escape(description)}" src="{source}" loading="lazy">'
 
