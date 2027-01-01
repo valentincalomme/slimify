@@ -35,6 +35,10 @@ This is what slimming slimify's own wheel changes:
 
 {{ run_on_itself("slimify slim dist/*.whl -o slimmed --comments all --docstrings all", "slimify compare dist/*.whl slimmed/*.whl") }}
 
+## See all releases at once
+
+[`slimify history`](history.md) charts the size of every release, so that you see which ones to compare.
+
 ## Stop growth
 
 The exit code is 0, also when the wheel grew. To make a build fail, [set a limit](limits.md). For a rule of your own, `--json` prints the exact sizes, with `growth` in bytes and `growth_percent`.

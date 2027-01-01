@@ -7,6 +7,7 @@ functions only change what would be hard to read for another program.
 import enum
 from collections.abc import Collection
 from dataclasses import Field, fields, is_dataclass
+from datetime import datetime
 from pathlib import PurePath
 from typing import Any, ClassVar, Protocol
 
@@ -14,6 +15,7 @@ from slimify._as_text import find_tip
 from slimify.comparison import Comparison
 from slimify.dependencies import Dependencies
 from slimify.diagnosis import Diagnosis, Need
+from slimify.history import History
 from slimify.inspection import Report
 from slimify.makeup import Makeup
 from slimify.slimming import CODE, COMMENTS, Item, SlimReport
@@ -60,6 +62,11 @@ def slimming_as_dict(
 def comparison_as_dict(comparison: Comparison) -> dict[str, object]:
     """Return what `slimify compare` found."""
     return _as_dict(comparison)
+
+
+def history_as_dict(history: History) -> dict[str, object]:
+    """Return what `slimify history` found."""
+    return _as_dict(history)
 
 
 def diagnosis_as_dict(diagnosis: Diagnosis) -> dict[str, object]:
@@ -110,4 +117,6 @@ def _convert(value: object) -> object:
         return value.value
     if isinstance(value, PurePath):
         return str(value)
+    if isinstance(value, datetime):
+        return value.isoformat()
     return round(value, 2) if isinstance(value, float) else value

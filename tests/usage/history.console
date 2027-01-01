@@ -1,0 +1,9 @@
+$ slimify history greetings -o size.svg
+greetings (3 releases)
+
+Version  Released     Published    Slimmed   Saved
+1.0      2026-01-02      5.9 kB     3.6 kB   38.5%
+1.1      2026-03-19      7.6 kB     3.6 kB   52.2%
+1.2      2026-07-06     12.2 kB     3.6 kB   70.3%
+
+The wheel of 1.2 is 6.3 kB (107.3%) larger than of 1.0.

@@ -15,6 +15,8 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `comments` | Finds the comments that a wheel still holds, for `slimify check` |
 | `makeup` | Measures what a wheel is made of |
 | `comparison` | Finds what differs in size between two wheels |
+| `history` | Measures the releases of a package, before and after slimming |
+| `chart` | Draws those sizes as an image |
 | `verification` | Imports every module of two wheels, or runs a command with each, and compares what happens |
 | `diagnosis` | Searches for what a package can't do without |
 | `dependencies` | Finds out what else gets downloaded, and how large that is |
@@ -33,6 +35,7 @@ Everything is in `src/slimify`. Modules without an underscore in front can be [u
 | `_trim` | Shortens the text of one docstring |
 | `_progress` | Passes on how far a function is, if someone asked for that |
 | `_terminal` | Adds colours to text or takes them out, and draws the line with the progress |
+| `_index` | Finds the releases of a package in an index, and downloads their wheels |
 | `_log` | Runs other programs, and hides passwords in what gets logged |
 | `_options` | Describes the commands and options, with their texts for `--help` and the reference |
 | `_as_text` | Turns reports into text and Markdown |
@@ -52,7 +55,11 @@ _hatch -> cli
 cli -> [_options; _as_json; comments; badge; _build; _config]
 [_options; _as_json] -> _as_text
 _options -> _skill
-_as_text -> [diagnosis; comparison; dependencies; _terminal]
+cli -> chart
+_as_text -> [diagnosis; comparison; history; _terminal]
+chart -> history
+history -> [_index; slimming]
+_index -> dependencies
 comparison -> makeup
 diagnosis -> [slimming; verification]
 slimming -> _compression
@@ -99,7 +106,7 @@ A dry run does the same, and leaves out the move. That is why its numbers are ex
 
 **A failure leaves nothing behind.** The original is replaced in one step or not at all.
 
-**Reading never runs the package.** `inspect`, `slim`, `check` and `badge` only parse code. `verify`, `diagnose` and `slim --verify` do run it, and their pages say so. `--build` runs the build of your own project.
+**Reading never runs the package.** `inspect`, `slim`, `check`, `history` and `badge` only parse code. `verify`, `diagnose` and `slim --verify` do run it, and their pages say so. `--build` runs the build of your own project.
 
 **Paths in a wheel always use slashes.** They are a `PurePosixPath` or text, also on Windows. Only files on the disk are a `Path`.
 

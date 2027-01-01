@@ -48,13 +48,14 @@ max-size = "500kB"
 | `slimify slim dist/*.whl -o slimmed` | Writes a smaller wheel to another directory |
 | `slimify check slimmed/*.whl` | Fails if a wheel holds unnecessary files or is over a limit. Use it in CI |
 | `slimify compare dist/*.whl slimmed/*.whl` | Shows what makes the second wheel larger or smaller |
+| `slimify history greetings -o size.svg` | Shows the size of every release of a package, and draws a chart |
 | `slimify verify dist/*.whl slimmed/*.whl` | Imports every module of both wheels, and reports differences |
 | `slimify diagnose dist/*.whl --docstrings all` | Finds the docstrings and files that the package breaks without |
 | `slimify badge dist/*.whl` | Prints a badge with the size, for a README |
 | `slimify config` | Shows every setting, and where it comes from |
 | `slimify skill` | Writes these instructions to `.agents/skills` and `.claude/skills` |
 
-`slimify COMMAND --help` lists the options. Add `--json` to `inspect`, `slim`, `compare` or `diagnose` for output that a program can read, and `--verbose` to see why something happened.
+`slimify COMMAND --help` lists the options. Add `--json` to `inspect`, `slim`, `compare`, `history` or `diagnose` for output that a program can read, and `--verbose` to see why something happened.
 
 Exit code 1 means that a wheel fails `check`, `verify` or `slim --verify`. Exit code 2 means that something else is wrong, such as a mistake in the settings. [Messages](https://valentincalomme.github.io/slimify/reference/messages/) explains each one.
 

@@ -6,6 +6,7 @@ what slimify makes of its own wheel and code, worked out each time the site is b
 
 import argparse
 import ast
+import base64
 import difflib
 import hashlib
 import json
@@ -139,7 +140,8 @@ def terabytes(size: float) -> str:
 def run_on_itself(*commands: str) -> str:
     """Run commands on the wheel of slimify, and show them with their output.
 
-    They run in an empty directory, so the settings of this repository don't count.
+    They run in an empty directory, so the settings of this repository don't count. An
+    image that they make is shown below the output.
     """
     # What the options do should not depend on who builds the site
     environ = {k: v for k, v in os.environ.items() if not k.startswith("SLIMIFY_")}
@@ -168,7 +170,8 @@ def run_on_itself(*commands: str) -> str:
                 message = f"{command} failed:\n{result.stdout}"
                 raise RuntimeError(message)
             shown.append(f"$ {command}\n{result.stdout.strip()}\n")
-    return "```console\n" + "\n".join(shown) + "```"
+        images = [_show_image(path) for path in sorted(directory.glob("*.svg"))]
+    return "\n\n".join(["```console\n" + "\n".join(shown) + "```", *images])
 
 
 def change_itself(
@@ -236,6 +239,12 @@ def draw(source: str, *_: object, **__: object) -> str:
         message = f"D2 can't draw this:\n{source}\n{reason}\n{hint}"
         raise SuperFencesException(message) from error
     return f'<div class="d2">{result.stdout}</div>'
+
+
+def _show_image(path: Path) -> str:
+    """Put an image in the page itself, because there is no file to link to."""
+    data = base64.b64encode(path.read_bytes()).decode()
+    return f'<img alt="{path.name}" src="data:image/svg+xml;base64,{data}">'
 
 
 def _find_commit() -> str:

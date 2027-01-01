@@ -37,7 +37,7 @@ Guides also show each feature on slimify's own wheel and code. No file holds tha
 
 | Macro | What it shows |
 | --- | --- |
-| `run_on_itself("slimify inspect dist/*.whl")` | Commands with their output, for the wheel of slimify |
+| `run_on_itself("slimify inspect dist/*.whl")` | Commands with their output, for the wheel of slimify, and an image if they make one |
 | `change_itself(comments="all")` | What a setting changes in a function of slimify. It picks the shortest one that fits |
 | `measure_itself(comments="all")` | How much smaller a setting makes the wheel |
 

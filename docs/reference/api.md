@@ -16,6 +16,10 @@ The slimmed wheel on PyPI only has the first line of each docstring, so your edi
 
 ::: slimify.comparison
 
+::: slimify.history
+
+::: slimify.chart
+
 ::: slimify.dependencies
 
 ::: slimify.verification

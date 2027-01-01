@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from tests.demo import build_wheel
+from tests.usage.files import serve_releases
 
 # Only the group `docs` has what this needs. If it doesn't load for another reason, the
 # check of the coverage fails.
@@ -89,6 +90,17 @@ class TestSlimifyOnItself:
         )
         assert shown.startswith("```console\n$ slimify check dist/*.whl\n")
         assert "Written to slimmed" in shown
+
+    def test_shows_images_below_the_output(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """No file of the site has them, so they are in the page."""
+        with serve_releases(tmp_path / "releases") as url:
+            monkeypatch.setenv("PIP_INDEX_URL", url)
+            page = commands.run_on_itself("slimify history greetings -o size.svg")
+        text, _, image = page.partition("```\n\n")
+        assert "greetings (3 releases)" in text
+        assert image.startswith('<img alt="size.svg" src="data:image/svg+xml;base64,')
 
     def test_ignores_the_settings_of_who_builds_the_site(
         self, monkeypatch: pytest.MonkeyPatch

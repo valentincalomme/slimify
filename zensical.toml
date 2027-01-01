@@ -32,6 +32,7 @@ nav = [
             { "See what a wheel is made of" = "guides/makeup.md" },
             { "Tidy compiled code" = "guides/compiled.md" },
             { "See why a wheel grew" = "guides/growth.md" },
+            { "Chart the size of every release" = "guides/history.md" },
             { "Limit the size" = "guides/limits.md" },
             { "Use a private index" = "guides/private-index.md" },
             { "Make a badge" = "guides/badge.md" },

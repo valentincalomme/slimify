@@ -5,6 +5,7 @@ import argparse
 from slimify import __version__
 from slimify._as_text import SHOWN_PER_CATEGORY
 from slimify._skill import SKILL
+from slimify.history import RELEASES
 from slimify.settings import Code, Comments, Docstrings
 
 DOCUMENTATION = "https://valentincalomme.github.io/slimify/"
@@ -168,6 +169,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _set_up_compare(compare)
 
+    history = commands.add_parser(
+        "history",
+        parents=[code, lookup],
+        help="show and chart the size of every release, published and slimmed",
+        description="Download the releases of a package, and show how large each wheel "
+        "is, and how large slimify would make it with your settings. With `--output`, "
+        "also draw a chart of both. The code of the package is not run.",
+    )
+    _set_up_history(history)
+
     verify = commands.add_parser(
         "verify",
         parents=[common],
@@ -311,6 +322,36 @@ def _set_up_compare(parser: argparse.ArgumentParser) -> None:
         help="build the new wheel from the project in the current directory",
     )
     _add_output_options(parser, show_all="list every file that changed in size")
+
+
+def _set_up_history(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "package", metavar="PACKAGE", help="the name of a package, such as `rich`"
+    )
+    parser.add_argument(
+        "-o",
+        "--output",
+        metavar="FILE",
+        help="draw a chart, and write it to this `.svg` file",
+    )
+    parser.add_argument(
+        "--limit",
+        type=_positive,
+        default=RELEASES,
+        metavar="NUMBER",
+        help="how many releases to measure at most, spread evenly from the first to "
+        f"the last; {RELEASES} by default",
+    )
+    parser.add_argument(
+        "--json", action="store_true", help="print the full report as JSON"
+    )
+
+
+def _positive(text: str) -> int:
+    if not text.isdecimal() or not int(text):
+        msg = f"{text!r} is not a number of releases, use for example 10"
+        raise argparse.ArgumentTypeError(msg)
+    return int(text)
 
 
 def _set_up_verify(parser: argparse.ArgumentParser) -> None:

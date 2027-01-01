@@ -42,6 +42,8 @@ The answer lists what gets installed, but not how large it is. Slimify asks the 
 
 A private index often refuses that request, because it has no password. pip removes the password from its report, and it can come from places that only pip knows, such as a keyring. So slimify lets `pip download` fetch the files that it has no size for, and measures those. `index-url` goes to pip in an environment variable, because everyone on a computer can see the arguments of a program.
 
+`slimify history` is the exception that asks the index itself. [Design decisions](decisions.md#ask-the-index-about-earlier-releases) has the reason.
+
 The rest is a graph, with a package and one of its extras in each node. "Brings in" is everything that can be reached from a dependency. "Saves if dropped" is what can't be reached any more without it.
 
 pip answers for the Python and system that it runs on. That is why slimify can't count for another system, and why the documentation tells users to run it in each environment that they care about.

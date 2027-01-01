@@ -11,11 +11,11 @@ Item = TypeVar("Item")
 Listener = Callable[[str, int, int], None]
 
 
-def _ignore(label: str, done: int, total: int) -> None:
+def ignore(label: str, done: int, total: int) -> None:
     """Do nothing, because code that uses slimify didn't ask for progress."""
 
 
-_listener: ContextVar[Listener] = ContextVar("listener", default=_ignore)
+_listener: ContextVar[Listener] = ContextVar("listener", default=ignore)
 
 
 @contextmanager

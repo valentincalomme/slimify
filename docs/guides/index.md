@@ -56,6 +56,10 @@ Each guide answers one question. If slimify is new to you, [get started](../star
 
     What a new version adds, compared with the last release.
 
+- **[Chart the size of every release](history.md)**
+
+    How your wheel grew over time, and what slimming would have saved.
+
 - **[Limit the size](limits.md)**
 
     Stop wheels that are too large, with a GitHub Action or a hook.

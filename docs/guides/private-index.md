@@ -2,6 +2,8 @@
 
 Some options look up packages: `--package`, `--dependencies`, `--max-total-size` and `slim --verify`. They ask pip, so if pip already finds your private packages, slimify does too and you can skip this page.
 
+[`slimify history`](history.md) uses the same address, but asks the index itself. So it only finds a password in the address, and not in a `.netrc` file or a keyring.
+
 ## Set the address
 
 Add `index-url` to your settings, so that it works the same for everyone who has the repository:

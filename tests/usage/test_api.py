@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.usage.files import prepare
+from tests.usage.files import prepare, serve_releases
 
 
 @pytest.fixture(autouse=True)
@@ -100,6 +100,25 @@ def test_compare() -> None:
         print(file.path, file.growth)
     # --8<-- [end:compare]
     assert comparison.growth > 0
+
+
+def test_history(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Chart every release."""
+    with serve_releases(tmp_path / "releases") as url:
+        monkeypatch.setenv("PIP_INDEX_URL", url)
+        # --8<-- [start:history]
+        from pathlib import Path
+
+        from slimify.chart import draw_history
+        from slimify.history import measure_history
+
+        history = measure_history("greetings")
+        for release in history.releases:
+            print(release.version, release.released, release.size, release.new_size)
+        Path("size.svg").write_text(draw_history(history), encoding="utf-8")
+        # --8<-- [end:history]
+    assert len(history.releases) == 3
+    assert Path("size.svg").exists()
 
 
 def test_verify() -> None:

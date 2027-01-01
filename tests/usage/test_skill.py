@@ -6,6 +6,7 @@ page that a person reads.
 
 import re
 import shlex
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -15,7 +16,7 @@ from slimify._options import DOCUMENTATION
 from slimify._skill import FOLDERS, SKILL
 from slimify.cli import main
 from slimify.settings import load_settings
-from tests.usage.files import prepare
+from tests.usage.files import prepare, serve_releases
 from tests.usage.test_completeness import commands
 from tests.usage.test_examples import DOCS
 
@@ -23,10 +24,13 @@ TEXT = SKILL.read_text(encoding="utf-8")
 
 
 @pytest.fixture
-def _project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Work in a directory with the wheels of the examples."""
+def _project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Work in a directory with the wheels of the examples, and an index."""
     prepare(tmp_path)
     monkeypatch.chdir(tmp_path)
+    with serve_releases(tmp_path / "releases") as url:
+        monkeypatch.setenv("PIP_INDEX_URL", url)
+        yield
 
 
 class TestAgentsCanFindThem:

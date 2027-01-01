@@ -27,6 +27,7 @@ from slimify import __version__
 from slimify._as_json import (
     comparison_as_dict,
     diagnosis_as_dict,
+    history_as_dict,
     inspection_as_dict,
     slimming_as_dict,
 )
@@ -38,6 +39,7 @@ from slimify._as_text import (
     dependencies_section,
     describe_item,
     diagnosis_as_text,
+    history_as_text,
     inspection_as_markdown,
     inspection_as_text,
     makeup_section,
@@ -62,6 +64,7 @@ from slimify._terminal import (
     yellow,
 )
 from slimify.badge import badge_json, badge_markdown
+from slimify.chart import draw_history
 from slimify.comments import find_comments
 from slimify.comparison import compare_wheels
 from slimify.dependencies import (
@@ -75,6 +78,7 @@ from slimify.diagnosis import (
     Need,
     diagnose_wheel,
 )
+from slimify.history import History, measure_history
 from slimify.inspection import (
     InvalidWheelError,
     Report,
@@ -463,6 +467,23 @@ def _compare(options: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+def _history(options: argparse.Namespace, settings: Settings) -> int:
+    chart = None if options.output is None else Path(options.output)
+    if chart is not None and chart.suffix != ".svg":
+        msg = f"the chart is an SVG image, so end its name in .svg, not {chart.name}"
+        raise SettingsError(msg)
+    with _show_progress():
+        history = measure_history(options.package, settings, limit=options.limit)
+    if options.json:
+        print(json.dumps(history_as_dict(history), indent=2))
+    else:
+        show(history_as_text(history), sys.stdout)
+    if chart is not None:
+        chart.write_text(draw_history(history), encoding="utf-8")
+    _warn_unmatched([history], settings)
+    return 0
+
+
 def _diagnose(options: argparse.Namespace, settings: Settings) -> int:
     wheel = _expand_one(options.wheel)
     if options.output is not None:
@@ -561,7 +582,7 @@ def _for_each_wheel(
 
 
 def _warn_unmatched(
-    reports: Sequence[Report | SlimReport],
+    reports: Sequence[Report | SlimReport | History],
     settings: Settings,
     leave_out: Container[str] = (),
 ) -> None:
@@ -618,6 +639,7 @@ COMMANDS: Mapping[str, Callable[[argparse.Namespace, Settings], int]] = {
     "slim": _slim,
     "check": _check,
     "compare": _compare,
+    "history": _history,
     "verify": _verify,
     "diagnose": _diagnose,
     "badge": _badge,

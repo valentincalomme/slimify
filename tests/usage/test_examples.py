@@ -26,7 +26,7 @@ from slimify.settings import (
 )
 from slimify.slimming import slim_wheel
 from tests.demo import CLI, CORE, build_wheel, read_wheel, written
-from tests.usage.files import prepare
+from tests.usage.files import prepare, serve_releases
 
 HERE = Path(__file__).parent
 ROOT = HERE.parent.parent
@@ -49,7 +49,13 @@ def run(command: str, capsys: pytest.CaptureFixture[str]) -> str:
         while "=" in words[0]:
             patch.setenv(*words.pop(0).split("=", 1))
         assert words.pop(0) == "slimify"
-        cli.main(words)
+        if words[0] == "history":
+            # Dates and earlier releases need a real index, which pip then knows about.
+            with serve_releases(Path("releases")) as url:
+                patch.setenv("PIP_INDEX_URL", url)
+                cli.main(words)
+        else:
+            cli.main(words)
     captured = capsys.readouterr()
     return (captured.out + captured.err).replace("\\", "/")
 

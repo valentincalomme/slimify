@@ -50,6 +50,14 @@ Sizes are in bytes. `freed` is what would no longer be downloaded without that d
 
 Sizes are in bytes. `comparison.parts` has the same for each kind of content.
 
+## Chart the size of every release
+
+```python
+--8<-- "tests/usage/test_api.py:history"
+```
+
+Sizes are in bytes. `history.skipped` lists releases with a wheel that can't be measured.
+
 ## Compare two wheels
 
 This runs the code of the package.
@@ -100,4 +108,4 @@ The functions print nothing. They use the standard `logging` module, with logger
 
 ## Errors
 
-`InvalidWheelError` from `slimify.inspection` means that a file is not a wheel that slimify can read or rewrite. `SettingsError` from `slimify.settings` means that a setting is not understood. `DependencyError` from `slimify.dependencies` means that the dependencies can't be found. `DiagnosisError` from `slimify.diagnosis` means that the original wheel doesn't work here, so nothing can be compared with it. `VerificationError` from `slimify.verification` means that the command fails with the original wheel, or doesn't use it.
+`InvalidWheelError` from `slimify.inspection` means that a file is not a wheel that slimify can read or rewrite. `SettingsError` from `slimify.settings` means that a setting is not understood. `DependencyError` from `slimify.dependencies` means that the dependencies or releases can't be found. `DiagnosisError` from `slimify.diagnosis` means that the original wheel doesn't work here, so nothing can be compared with it. `VerificationError` from `slimify.verification` means that the command fails with the original wheel, or doesn't use it.

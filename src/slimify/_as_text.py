@@ -15,6 +15,7 @@ from slimify._terminal import (
 from slimify.comparison import Comparison
 from slimify.dependencies import Dependencies, Package
 from slimify.diagnosis import Diagnosis, Need, Problem
+from slimify.history import History
 from slimify.inspection import BuildAdvice, Category, FlaggedFile, Report
 from slimify.makeup import Copies, FileWithSymbols, Kind, Makeup
 from slimify.settings import format_size
@@ -267,6 +268,39 @@ def comparison_as_text(comparison: Comparison, *, show_all: bool) -> str:
         lines.append(f"The new wheel is {green(f'{growth} ({percent}) smaller')}.")
     else:
         lines.append("Both wheels have the same size.")
+    return "\n".join(lines)
+
+
+def history_as_text(history: History) -> str:
+    """Return what `slimify history` prints."""
+    measured, first, last = history.releases, history.releases[0], history.releases[-1]
+    count = f"{history.total} release{'' if history.total == 1 else 's'}"
+    if len(measured) < history.total:
+        count = f"{len(measured)} of {count}"
+    width = max(len("Version"), *(len(release.version) for release in measured))
+    lines = [
+        f"{bold(printable(history.package))} ({count})",
+        "",
+        bold(f"{'Version':{width}}  Released     Published    Slimmed   Saved"),
+    ]
+    for release in measured:
+        date = f"{release.released:%Y-%m-%d}" if release.released else "unknown"
+        lines.append(
+            f"{printable(release.version):{width}}  {date:10}  "
+            f"{cyan(f'{format_size(release.size):>10}')} "
+            f"{cyan(f'{format_size(release.new_size):>10}')}  "
+            f"{release.savings_percent:5.1f}%"
+        )
+    if history.skipped:
+        lines += ["", yellow("These can't be measured:")]
+        lines += [f"  {printable(s.version)}: {s.reason}" for s in history.skipped]
+    growth = last.size - first.size
+    if growth:
+        percent = f"{100 * abs(growth) / first.size:.1f}%"
+        size = f"{format_size(abs(growth))} ({percent})"
+        change = yellow(f"{size} larger") if growth > 0 else green(f"{size} smaller")
+        versions = [printable(release.version) for release in (last, first)]
+        lines += ["", f"The wheel of {versions[0]} is {change} than of {versions[1]}."]
     return "\n".join(lines)
 
 

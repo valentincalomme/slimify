@@ -176,6 +176,16 @@ The list is meant to be pasted in public. So it shows only the server of an inde
 
 *Decided* that slimify looks for its file in the same places as mise, in the same order, with `pyproject.toml` last. A *working choice* that it stops at the first file. mise also combines files, and reads personal ones and those in directories above. With those, the same project could give another wheel on another computer.
 
+### Ask the index about earlier releases
+
+*Working choice.* `slimify history` asks the index itself, because pip has no command for what it needs. pip doesn't tell when a release came out, and only knows wheels that can be installed here. The history of a package with compiled code would then start at the first release for the Python that runs slimify.
+
+The price is that a password in a `.netrc` file or a keyring is not found, only one in the address. Slimify sends that to the server in the address, and to no other.
+
+### Draw the chart without a library
+
+*Working choice.* A chart with two lines is a short text file in SVG, and a library for it would be many times as large as slimify. An SVG also stays sharp, and can follow light and dark mode.
+
 ### Leave passwords to pip
 
 *Working choice.* A private index often needs a password. pip can already find one in an address, a `.netrc` file or a keyring, so slimify never looks for one itself. The price is that files are downloaded when the index doesn't tell their size without a password.

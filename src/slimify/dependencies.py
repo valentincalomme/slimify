@@ -102,8 +102,8 @@ class Dependencies:
 
     def missing(self, names: Iterable[str]) -> list[str]:
         """Return the names that are not among the dependencies."""
-        found = {_normalize(package.name) for package in self.packages}
-        return [name for name in names if _normalize(name) not in found]
+        found = {normalize(package.name) for package in self.packages}
+        return [name for name in names if normalize(name) not in found]
 
 
 Node = tuple[str, str]
@@ -139,9 +139,9 @@ def measure_dependencies(
     report = _ask_pip(wheel, extras, index_url)
     environment: dict[str, str] = report["environment"]
     installed = {
-        _normalize(item["metadata"]["name"]): item for item in report["install"]
+        normalize(item["metadata"]["name"]): item for item in report["install"]
     }
-    root = _normalize(wheel.name.split("-")[0])
+    root = normalize(wheel.name.split("-")[0])
     edges = _Edges(
         {
             name: item["metadata"].get("requires_dist", [])
@@ -149,7 +149,7 @@ def measure_dependencies(
         },
         environment,
     )
-    start = [(root, ""), *((root, _normalize(extra)) for extra in extras)]
+    start = [(root, ""), *((root, normalize(extra)) for extra in extras)]
 
     others = [name for name in installed if name != root]
     sizes = _measure_sizes({name: installed[name] for name in others}, index_url)
@@ -197,8 +197,8 @@ def measure_dependencies(
                 freed_packages=len(freed),
             )
         )
-    excluded = {_normalize(name) for name in exclude}
-    included = {_normalize(name) for name in include}
+    excluded = {normalize(name) for name in exclude}
+    included = {normalize(name) for name in include}
     allowed = edges.reach(start, lambda _, other: other[0] in excluded)
     counted = {name for name, _ in allowed}
     if included:
@@ -246,11 +246,11 @@ class _Edges:
             other, extras, _, marker = found.groups()
             if marker and not _applies(marker, {**self.environment, "extra": extra}):
                 continue
-            if _normalize(other) in self.requirements:
-                yield _normalize(other), ""
+            if normalize(other) in self.requirements:
+                yield normalize(other), ""
                 for wanted in (extras or "").split(","):
                     if wanted.strip():
-                        yield _normalize(other), _normalize(wanted)
+                        yield normalize(other), normalize(wanted)
 
     def reach(
         self,
@@ -297,7 +297,7 @@ def _applies(marker: str, values: Mapping[str, str]) -> bool:
             raise ValueError
         (left, one), (right, other) = value(node.left), value(node.comparators[0])
         if isinstance(node.left, ast.Name) and node.left.id == "extra":
-            left, right = _normalize(left), _normalize(right)
+            left, right = normalize(left), normalize(right)
         return _compare(node.ops[0], left, right, versions=one or other)
 
     try:
@@ -346,7 +346,8 @@ def _version(text: str) -> tuple[int, ...]:
     return tuple(numbers)
 
 
-def _normalize(name: str) -> str:
+def normalize(name: str) -> str:
+    """Write the name of a package as an index does."""
     return re.sub(r"[-_.]+", "-", name.strip()).lower()
 
 
@@ -409,13 +410,13 @@ def install_dependencies(
     Raises `DependencyError` if that fails.
     """
     wheel = Path(wheel).resolve()
-    root = _normalize(wheel.name.split("-")[0])
+    root = normalize(wheel.name.split("-")[0])
     # With the wheel itself next to them, Python could find a file there that is missing
     # in the slimmed wheel, and nobody would notice.
     requirements = [
         _pinned(item)
         for item in _ask_pip(wheel, (), index_url)["install"]
-        if _normalize(item["metadata"]["name"]) != root
+        if normalize(item["metadata"]["name"]) != root
     ]
     if requirements:
         step(f"Installing {len(requirements)} packages to import the modules")
@@ -431,16 +432,18 @@ def _download(
     _run_pip("download", *options, *requirements, index_url=index_url)
 
 
+def find_pip() -> list[str]:
+    """Return the command that starts pip, or raise an error."""
+    if importlib.util.find_spec("pip") is not None:
+        return [sys.executable, "-m", "pip"]
+    if uv := shutil.which("uv"):
+        return [uv, "tool", "run", "--python", sys.executable, "pip"]
+    msg = "looking up packages needs pip or uv, install one of them"
+    raise DependencyError(msg)
+
+
 def _run_pip(command: str, *arguments: str, index_url: str | None) -> str:
     """Run pip or raise an error, and return what it printed."""
-    if importlib.util.find_spec("pip") is not None:
-        pip = [sys.executable, "-m", "pip"]
-    elif uv := shutil.which("uv"):
-        pip = [uv, "tool", "run", "--python", sys.executable, "pip"]
-    else:
-        msg = "looking up packages needs pip or uv, install one of them"
-        raise DependencyError(msg)
-
     environment = dict(os.environ)
     if index_url is not None:
         # Everyone on the computer can see the arguments of a program, but not its
@@ -448,7 +451,7 @@ def _run_pip(command: str, *arguments: str, index_url: str | None) -> str:
         environment["PIP_INDEX_URL"] = index_url
     code, output = run(
         [
-            *pip,
+            *find_pip(),
             command,
             # Building a package would run its code.
             "--only-binary=:all:",
@@ -486,7 +489,7 @@ def _measure_sizes(
             requirements = [_pinned(installed[name]) for name in sorted(unknown)]
             _download(Path(directory), requirements, index_url)
             for path in Path(directory).iterdir():
-                sizes[_normalize(path.name.split("-")[0])] = path.stat().st_size
+                sizes[normalize(path.name.split("-")[0])] = path.stat().st_size
     return sizes
 
 

@@ -89,6 +89,16 @@ These are also the messages of [the hook for Hatchling](../guides/hatch.md) and 
 | `verify has to be true or false.` | The input `verify` of the action has another value |
 | `pip can't find what is needed` | What pip said is below it. [Check these things](../guides/problems.md#dependencies-cant-be-found) |
 | `is not the name of a package, use for example rich` | `--package` takes a name, with a version if you like, such as `rich==15.0.0` or `rich<15`. It doesn't take a path or an address |
+| `is not a number of releases, use for example 10` | `--limit` of `slimify history` takes a whole number, from 1 |
+| `the chart is an SVG image, so end its name in .svg, not` | `slimify history -o` can't make another kind of image. Browsers and most editors can turn an SVG into one |
+| `no release of … has a wheel for this system` | The package only has source distributions, or wheels for other systems. `slimify history` needs a wheel |
+| `no release can be measured` | None of the wheels can be read or slimmed. Behind it is the version of the last one, with [the reason](#files-and-wheels) |
+| `the index has no such page` | There is no package with this name in the index. The address shows where slimify looked |
+| `the index asks for a password, set SLIMIFY_INDEX_URL to the address with the password` | `slimify history` only finds [a password in the address](../guides/private-index.md#keep-the-password-out-of-the-file) |
+| `the index gave an error` | The server has a problem. Try again later |
+| `the index can't be reached` | Check your connection and [the address of the index](../guides/private-index.md#set-the-address) |
+| `the index doesn't list its files as JSON, so there are no dates` | `slimify history` needs an index that supports [the JSON format](https://packaging.python.org/en/latest/specifications/simple-repository-api/), as PyPI does |
+| `is not on a server, which the releases have to be` | `slimify history` can't use an index in a folder, or files outside a server |
 | `the wheel has no extra called` | Check the names for `--extras` with those under `[project.optional-dependencies]` |
 
 `slimify check` prints "Not among the dependencies here" when a name in `include-dependencies` or `exclude-dependencies` isn't a dependency of the wheel. It may be a typing mistake, or a package that is only needed on another system. This doesn't change the exit code.
