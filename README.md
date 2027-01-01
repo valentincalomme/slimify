@@ -88,6 +88,18 @@ Written to slimmed/greetings-1.0-py3-none-any.whl
 
 Add `--dry-run` instead of `-o slimmed` to see the same report without writing anything.
 
+## See how a package grew
+
+`slimify history` measures the releases of any package on PyPI, and draws a chart. This is joblib, as published and without the files that its users don't need:
+
+```bash
+slimify history joblib -o size.svg
+```
+
+![A chart with two lines, for the size of joblib's wheels as published and after slimming. The slimmed line stays well below the other](https://valentincalomme.github.io/slimify/assets/size.svg)
+
+[Chart the size of every release](https://valentincalomme.github.io/slimify/guides/history/) explains how to make one for your own README.
+
 ## In GitHub Actions
 
 Add one step after the one that builds your wheels. It replaces them with smaller ones, and fails if those don't work, or are larger than the limit that you set:

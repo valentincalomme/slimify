@@ -157,6 +157,8 @@ docs: docs-wheel
     uv run python -m zensical build --clean --strict
     @# The badge in the README reads site/badge.json, which is published with the documentation.
     uv run slimify badge dist/*.whl --format json -o site/badge.json
+    @# The chart in the README. Without these options, the settings in pyproject.toml would count.
+    uv run slimify history joblib --comments none --docstrings none --code none -o site/assets/size.svg
 
 # Find dead links in the documentation, the README and the code, on the internet too
 [group("docs")]

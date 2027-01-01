@@ -154,6 +154,7 @@ A file that a tool can make again is not in the repository. The tool writes it t
 | The pages, with the reference and the diagrams | `docs`, and the code of slimify |
 | `badge.json`, for the badge in the README | The wheel of slimify |
 | `assets/demo.gif` | `docs/demo.tape` |
+| `assets/size.svg`, for the chart in the README | The releases of joblib on PyPI. Its lines are far apart, while slimify's own releases are slimmed already |
 
 To add one, write it to `site` in `just docs`, or in a recipe of its own if it needs a large download, as the recording does. Run that recipe in `deploy-docs.yml`. Outside the site, use the address where it is published.
 
