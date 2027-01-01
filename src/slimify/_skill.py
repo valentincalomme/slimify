@@ -17,7 +17,7 @@ class SkillError(Exception):
 def write_skill(project: Path) -> list[Path]:
     """Copy the instructions to where agents look in a project, or change nothing."""
     text = SKILL.read_bytes()
-    copies = [project / folder / "slimify" / "SKILL.md" for folder in FOLDERS]
+    copies = _copies(project)
     for copy in copies:
         # Library Skills makes a link to the installed package. Writing there would
         # change the package, and with uv also its cache.
@@ -29,3 +29,19 @@ def write_skill(project: Path) -> list[Path]:
         copy.parent.mkdir(parents=True, exist_ok=True)
         copy.write_bytes(text)
     return copies
+
+
+def find_outdated(project: Path) -> list[Path]:
+    """Return the copies that are missing, or that another version wrote."""
+    text = SKILL.read_bytes()
+    return [
+        copy
+        for copy in _copies(project)
+        # Git on Windows can change the line endings
+        if not copy.exists() or copy.read_bytes().replace(b"\r\n", b"\n") != text
+    ]
+
+
+def _copies(project: Path) -> list[Path]:
+    """Return where agents look in a project."""
+    return [project / folder / "slimify" / "SKILL.md" for folder in FOLDERS]

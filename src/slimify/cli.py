@@ -52,7 +52,7 @@ from slimify._build import BuildError, build_wheel
 from slimify._config import format_settings
 from slimify._log import redact
 from slimify._options import build_parser
-from slimify._skill import SkillError, write_skill
+from slimify._skill import SkillError, find_outdated, write_skill
 from slimify._terminal import (
     ProgressLine,
     bold,
@@ -513,7 +513,16 @@ def _config(_: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
-def _skill(_: argparse.Namespace, __: Settings) -> int:
+def _skill(options: argparse.Namespace, _: Settings) -> int:
+    if options.check:
+        outdated = find_outdated(Path())
+        for path in outdated:
+            print(f"{path} is missing or outdated")
+        if outdated:
+            print("Run `slimify skill` to write the instructions again")
+        else:
+            print("The instructions are up to date")
+        return 1 if outdated else 0
     for path in write_skill(Path()):
         print(f"Written to {path}")
     return 0

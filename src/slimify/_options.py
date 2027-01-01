@@ -230,6 +230,11 @@ def build_parser() -> argparse.ArgumentParser:
         "`.agents/skills` and `.claude/skills` in the current directory. This replaces "
         "what an earlier version wrote. If one of the files is your own, nothing is "
         "written.",
+    ).add_argument(
+        "--check",
+        action="store_true",
+        help="write nothing, and exit with 1 if a file is missing or comes from "
+        "another version of slimify",
     )
 
     return parser

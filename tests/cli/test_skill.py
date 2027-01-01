@@ -34,6 +34,30 @@ class TestSkill:
         assert slimify("skill").code == 0
         assert SHARED.read_bytes() == SKILL.read_bytes()
 
+    def test_can_check_that_they_are_up_to_date(
+        self, slimify: Slimify, subtests: pytest.Subtests
+    ) -> None:
+        """An update of slimify doesn't change the files in a project."""
+        with subtests.test("nobody wrote them yet"):
+            result = slimify("skill", "--check")
+            assert result.code == 1
+            assert f"{SHARED} is missing or outdated" in result.out
+            assert not SHARED.exists(), "checking wrote a file"
+        slimify("skill")
+        with subtests.test("they are new"):
+            result = slimify("skill", "--check")
+            assert result.code == 0
+            assert result.out == "The instructions are up to date\n"
+        CLAUDE.write_bytes(SKILL.read_bytes().replace(b"\n", b"\r\n"))
+        with subtests.test("git changed the line endings"):
+            assert slimify("skill", "--check").code == 0
+        CLAUDE.write_bytes(SKILL.read_bytes() + b"Old advice")
+        with subtests.test("another version wrote one of them"):
+            result = slimify("skill", "--check")
+            assert result.code == 1
+            assert f"{CLAUDE} is missing or outdated" in result.out
+            assert str(SHARED) not in result.out
+
     def test_leaves_instructions_of_your_own_alone(self, slimify: Slimify) -> None:
         """Nothing is written at all, so that both directories say the same."""
         CLAUDE.parent.mkdir(parents=True)

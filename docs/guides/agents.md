@@ -12,6 +12,12 @@ Both files are the same [Agent Skill](https://agentskills.io). Several agents sh
 
 They describe the version of slimify that you have, so run the command again after an update. It only replaces files that it wrote itself. If one of them is your own, or a link, nothing is written.
 
+If slimify is in your lock file, let CI tell you when that is needed. This exits with 1 if a file is missing or comes from another version, and changes nothing:
+
+```bash
+slimify skill --check
+```
+
 ## What the agent is told
 
 - To look for your settings first, and to try things with `--dry-run`
