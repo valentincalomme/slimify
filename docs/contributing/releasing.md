@@ -2,7 +2,7 @@
 
 `main` is the only long-lived branch. **A release is a pull request that changes the version, and merging it publishes that version.** Merging any other pull request publishes nothing.
 
-1. On a branch, run `just release 0.2.0`. [bump-my-version](https://callowayproject.github.io/bump-my-version/) sets the version, also in the examples for the action and the hook, and towncrier moves the files in `changes` into `CHANGELOG.md`. Read the changelog once more, and put the most important changes first.
+1. On a branch, run `just release 0.2.0`. [bump-my-version](https://callowayproject.github.io/bump-my-version/) sets the version, also in the examples for the action and the hook, each entry gets the number of its pull request, and towncrier moves the files in `changes` into `CHANGELOG.md`. Read the changelog once more, and put the most important changes first.
 2. Open a pull request called `chore: release 0.2.0`, with nothing else in it.
 3. Merge it when CI is green. A version on PyPI can be hidden, but never replaced.
 4. After a final version, [show it on the GitHub Marketplace](#show-it-on-the-github-marketplace).

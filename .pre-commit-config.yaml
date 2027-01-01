@@ -77,8 +77,8 @@ repos:
 
       # The format of the changelog entries, which docs/contributing/pull-requests.md explains
       - id: entry-name
-        name: changelog entries have a name such as 12.added.md
-        entry: Name it after the pull request and the kind of change, such as 12.added.md
+        name: changelog entries have a name such as +badge.added.md
+        entry: Give it a plus, any word and the kind of change, such as +badge.added.md
         language: fail
         files: ^changes/
         exclude: ^changes/(README\.md|\.gitignore|(\d+|\+[\w-]+)\.(added|changed|deprecated|removed|fixed|security)(\.\d+)?\.md)$

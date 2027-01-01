@@ -35,15 +35,15 @@ If a commit fails the check, `just check-commits` shows which one. Change the la
 
 ## Describe the change for users
 
-If people who use slimify will notice your change, describe it in the same pull request, with `just change added 12`. The title of the pull request decides whether that is required: `feat`, `fix`, `perf` and everything with an exclamation mark need an entry, and the other types don't. If you fix something that is not released yet, change the entry that describes it instead. That makes a small file in [changes](https://github.com/valentincalomme/slimify/tree/main/changes), so two pull requests never change the same lines. [towncrier](https://towncrier.readthedocs.io) puts them together at a release.
+If people who use slimify will notice your change, describe it in the same pull request, with `just change added`. The title of the pull request decides whether that is required: `feat`, `fix`, `perf` and everything with an exclamation mark need an entry, and the other types don't. If you fix something that is not released yet, change the entry that describes it instead. That makes a small file in [changes](https://github.com/valentincalomme/slimify/tree/main/changes), so two pull requests never change the same lines. [towncrier](https://towncrier.readthedocs.io) puts them together at a release.
 
-You can also write the file by hand, without installing anything: `changes/12.added.md`, with one line in [this format](#changelog-entries).
+You can also write the file by hand, without installing anything: `changes/+badge.added.md`, with one line in [this format](#changelog-entries).
 
 `just changes` shows what the changelog will say. That text becomes the release notes on GitHub, and the [changelog page](../changelog.md) of the documentation.
 
 ### Changelog entries
 
-An entry is a file in `changes` with one line of text. The file is named after the pull request and the kind of change, as in `12.added.md`. `just lint` checks these rules, with patterns in `.pre-commit-config.yaml`:
+An entry is a file in `changes` with one line of text. Its name has a plus, any word, and the kind of change, as in `+badge.added.md`. You don't need the number of the pull request. `just release` takes it from the squashed commit that added the file, and then the changelog links to it. `just lint` checks these rules, with patterns in `.pre-commit-config.yaml`:
 
 | Kind | Starts with | Example |
 | --- | --- | --- |

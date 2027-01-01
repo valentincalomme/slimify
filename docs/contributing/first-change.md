@@ -48,7 +48,7 @@ For a new rule, also ask what could go wrong. Could a package need a file with t
 
 ## 5. Tell the users
 
-- If people will notice the change, describe it for the changelog. A `feat` or `fix` always needs this. Use the number of your pull request, or leave it out if you don't have one yet:
+- If people will notice the change, describe it for the changelog. A `feat` or `fix` always needs this. You don't need a number for it:
 
     ```bash
     just change added
