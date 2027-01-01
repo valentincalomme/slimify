@@ -1,5 +1,6 @@
 Output site/assets/recordings/verify.gif
 Set Height 600
+Source docs/recordings/_look.tape
 Source docs/recordings/_setup.tape
 
 Type "slimify slim dist/*.whl -o slimmed --comments all --docstrings all"

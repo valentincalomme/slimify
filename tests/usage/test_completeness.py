@@ -15,7 +15,7 @@ from slimify._options import build_parser
 from slimify.settings import KEYS
 from tests.usage.test_examples import DOCS, HERE, ROOT
 
-# The name of what they share starts with an underscore.
+# What they share is in files that start with an underscore.
 RECORDINGS = sorted((DOCS / "recordings").glob("[!_]*.tape"))
 
 
