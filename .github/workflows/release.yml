@@ -81,9 +81,13 @@ jobs:
   full-tests:
     uses: ./.github/workflows/full-tests.yml
 
+  # Property tests with thousands of new examples, in less time than the full tests take
+  deep-tests:
+    uses: ./.github/workflows/deep-tests.yml
+
   pypi:
     name: publish to PyPI
-    needs: [build, checks, full-tests]
+    needs: [build, checks, full-tests, deep-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:

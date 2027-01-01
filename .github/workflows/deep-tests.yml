@@ -6,6 +6,9 @@ on:
     - cron: "17 3 * * 6"
   workflow_dispatch:
 
+  # A release runs these tests too
+  workflow_call:
+
 permissions:
   contents: read
 
