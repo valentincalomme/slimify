@@ -6,9 +6,15 @@ render_macros: true
 
 `slimify compare` takes an old and a new wheel, and shows what takes more or less space than before.
 
-```console
---8<-- "tests/usage/compare.console"
-```
+=== "Recording"
+
+    {{ recording("compare", "A terminal, where slimify compare shows which files made the new wheel larger") }}
+
+=== "Text"
+
+    ```console
+    --8<-- "tests/usage/compare.console"
+    ```
 
 - Sizes are of the download, so after compression. The kinds are those of [`slimify inspect`](makeup.md#how-to-read-it).
 - The largest differences come first, whether something grew or shrank. What kept its size is left out.

@@ -37,7 +37,7 @@ You can also install the tools yourself. Only the first two are always needed:
 | [D2](https://d2lang.com/tour/install/) | `just docs`, `just serve-docs` and `just links` | `.config/mise.docs.toml` |
 | [VHS](https://github.com/charmbracelet/vhs), [ffmpeg](https://ffmpeg.org) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | Recording the terminal, which CI does for you | `.config/mise.record.toml` |
 
-Then run `just install`. `just record` and `just upgrade` need mise. Without it, `uv run vhs docs/demo.tape` makes the recording.
+Then run `just install`. `just record` and `just upgrade` need mise. Without it, `uv run vhs docs/demo.tape` makes one recording.
 
 ### What these install
 

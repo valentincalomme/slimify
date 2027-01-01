@@ -48,6 +48,6 @@
 !/docs/**/
 !/docs/**/*.md
 !/docs/commands.py
-!/docs/demo.tape
+!/docs/**/*.tape
 !/docs/study.py
 !/docs/study.json

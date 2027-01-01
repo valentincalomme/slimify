@@ -6,9 +6,15 @@ render_macros: true
 
 `slimify history` downloads the releases of a package, and shows how large each wheel is, and how large it would be after slimming. With `-o` it also draws a chart, like the ones that show the stars of a repository on GitHub:
 
-```console
---8<-- "tests/usage/history.console"
-```
+=== "Recording"
+
+    {{ recording("history", "A terminal, where slimify history lists the size of three releases, before and after slimming") }}
+
+=== "Text"
+
+    ```console
+    --8<-- "tests/usage/history.console"
+    ```
 
 It works for every package in the index, not only for your own. Nothing is installed, and no code of the package is run.
 

@@ -6,9 +6,15 @@ render_macros: true
 
 Most packages work without their docstrings, but often a few of them are used while the code runs. `slimify diagnose` finds exactly those, and shows which line needs them. You can then remove all the others, or change that line so that these can go too.
 
-```console
---8<-- "tests/usage/diagnose.console"
-```
+=== "Recording"
+
+    {{ recording("diagnose", "A terminal, where slimify diagnose finds the line of code that needs a docstring, and writes a wheel that keeps it") }}
+
+=== "Text"
+
+    ```console
+    --8<-- "tests/usage/diagnose.console"
+    ```
 
 It takes the same settings as [`slimify slim`](slimming.md), and tries everything that those would remove: unnecessary files, comments, docstrings and [parts of the code](slimming.md#parts-of-the-code). The original wheel is not changed.
 

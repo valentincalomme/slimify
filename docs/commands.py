@@ -9,6 +9,7 @@ import ast
 import base64
 import difflib
 import hashlib
+import html
 import json
 import os
 import shlex
@@ -107,6 +108,7 @@ def define_env(env: MacroEnv) -> None:
     env.macro(run_on_itself)
     env.macro(change_itself)
     env.macro(measure_itself)
+    env.macro(recording)
 
 
 def tables(command: argparse.ArgumentParser) -> Iterator[tuple[str, dict[str, str]]]:
@@ -209,6 +211,22 @@ def measure_itself(
     settings = _settings(comments, docstrings, code)
     report = slim_wheel(_find_wheel(), settings=settings)
     return f"{1 - report.new_size / report.size:.1%}"
+
+
+def recording(name: str, description: str) -> str:
+    """Show a recording of the terminal on a page in a folder such as `guides`.
+
+    They are made after the site is built, and only when it is published. An image in
+    Markdown would fail the build, because it isn't there yet. So this looks for the
+    script.
+    """
+    script = ROOT / "docs" / "recordings" / f"{name}.tape"
+    if not script.exists():
+        message = f"{script} doesn't exist"
+        raise FileNotFoundError(message)
+    source = f"../../assets/recordings/{name}.gif"
+    # Some are far down the page, or in a tab that the reader never opens
+    return f'<img alt="{html.escape(description)}" src="{source}" loading="lazy">'
 
 
 def draw(source: str, *_: object, **__: object) -> str:

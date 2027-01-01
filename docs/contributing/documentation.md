@@ -83,6 +83,7 @@ Tests also fail when the documentation is incomplete:
 - a page that isn't in the navigation
 - an example that no page shows
 - a command that no guide shows on slimify itself
+- a recording that no page shows, that types other commands than its example, or that is too low for the output
 
 ## Add a page
 
@@ -137,13 +138,43 @@ The `links` workflow does the same each time the documentation is published, and
 
 If a link works in a browser but not in the check, add it to `exclude` in `.config/lychee.toml`, with the reason.
 
-## The terminal recording
+## Recordings of the terminal
 
-At the top of the README and the documentation is a recording of the terminal. [VHS](https://github.com/charmbracelet/vhs) makes it from the script `docs/demo.tape`. It is not in the repository. The `deploy-docs` workflow makes it from the last release when the documentation is published, and both show it from `https://valentincalomme.github.io/slimify/assets/demo.gif`. Until the next release, the workflow uses the same recording again. If a command in the script fails, nothing is published, and the site stays as it was.
+[VHS](https://github.com/charmbracelet/vhs) plays a script, which types commands in a real terminal, and makes a GIF of it. The scripts are in the repository, and the GIFs are not.
 
-When a pull request changes a `.tape` file, the output of its commands in `tests/usage/inspect.console` and `slim.console`, or the modules with the text and colours, `_as_text` and `_terminal`, the `record` workflow makes a preview. Open the run under "Checks", and look at `demo.gif` under "Artifacts". So you don't need VHS yourself. You can also start the [workflow](https://github.com/valentincalomme/slimify/actions/workflows/record.yml) by hand on your branch.
+### In the guides
 
-To try out a script, use `just record`, and open `site/assets/demo.gif`. The first time, [mise](https://mise.jdx.dev) downloads VHS, ffmpeg and the font, about 70 MB. `mise install` leaves them out, because few people need them. The versions are in `.config/mise.record.toml`, and the workflows use the same ones. On macOS and Windows, VHS only finds fonts that are installed on the system, so install [JetBrains Mono](https://www.jetbrains.com/lp/mono/) yourself there. Without it, the recording has another font.
+A guide shows an example from `tests/usage` as a recording in one tab, and as text in the other. The recording has the colours and the progress, and the text can be searched and copied. To add one for `tests/usage/badge.console`:
+
+1. Write `docs/recordings/badge.tape`. Copy another one, and change the name of the GIF, the height, the commands, and the text that `Wait+Screen` looks for at the end of the output. A test fails if it is too low.
+
+2. Show it in the guide, with a description for people who can't see it. The page needs `render_macros: true`.
+
+    ```markdown
+    === "Recording"
+
+        {{ recording("badge", "A terminal, where slimify badge prints a badge") }}
+
+    === "Text"
+
+        (the example, as in the other guides)
+    ```
+
+Record what gains from it: colours, progress, or several steps. Output that people copy, such as a badge or settings, is better as text alone.
+
+`_setup.tape` has what they share. It opens the shell in `tests/usage/shell.py`, where the files of every example are ready. To try an example in it yourself, use `uv run python -m tests.usage.shell`.
+
+### At the top of the README
+
+At the top of the README and the documentation is a recording of the terminal. Its script is `docs/demo.tape`. The `deploy-docs` workflow makes it from the last release when the documentation is published, and both show it from `https://valentincalomme.github.io/slimify/assets/demo.gif`. Until the next release, the workflow uses the same recording again. If a command in the script fails, nothing is published, and the site stays as it was.
+
+### Look at the result
+
+The `deploy-docs` workflow makes the recordings of the guides too, for the last release and for `main`, and uses them again until the code or a script changes.
+
+When a pull request changes a `.tape` file, an example in `tests/usage` that ends in `.console`, or the modules with the text and colours, `_as_text` and `_terminal`, the `record` workflow makes a preview. Open the run under "Checks", and look at `demo.gif` and `recordings` under "Artifacts". So you don't need VHS yourself. You can also start the [workflow](https://github.com/valentincalomme/slimify/actions/workflows/record.yml) by hand on your branch.
+
+To try out a script, use `just record`, and look in `site/assets`. `just docs` empties that folder, so build the site first if you want to see both. The first time, [mise](https://mise.jdx.dev) downloads VHS, ffmpeg and the font, about 70 MB. `mise install` leaves them out, because few people need them. The versions are in `.config/mise.record.toml`, and the workflows use the same ones. On macOS and Windows, VHS only finds fonts that are installed on the system, so install [JetBrains Mono](https://www.jetbrains.com/lp/mono/) yourself there. Without it, the recording has another font.
 
 ## Files that a tool makes
 
@@ -153,7 +184,7 @@ A file that a tool can make again is not in the repository. The tool writes it t
 | --- | --- |
 | The pages, with the reference and the diagrams | `docs`, and the code of slimify |
 | `badge.json`, for the badge in the README | The wheel of slimify |
-| `assets/demo.gif` | `docs/demo.tape` |
+| `assets/demo.gif`, and the GIFs in `assets/recordings` | `docs/demo.tape`, and the scripts in `docs/recordings` |
 | `assets/size.svg`, for the chart in the README | The releases of joblib on PyPI. Its lines are far apart, while slimify's own releases are slimmed already |
 
 To add one, write it to `site` in `just docs`, or in a recipe of its own if it needs a large download, as the recording does. Run that recipe in `deploy-docs.yml`. Outside the site, use the address where it is published.

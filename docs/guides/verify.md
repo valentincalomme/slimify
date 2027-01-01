@@ -6,9 +6,15 @@ render_macros: true
 
 `slimify verify` imports every module of both wheels, and exits with 1 if a module stops working or loses a name.
 
-```console
---8<-- "tests/usage/verify.console"
-```
+=== "Recording"
+
+    {{ recording("verify", "A terminal, where slimify slim writes a smaller wheel, and slimify verify finds no differences with the original") }}
+
+=== "Text"
+
+    ```console
+    --8<-- "tests/usage/verify.console"
+    ```
 
 ## What counts as a difference
 

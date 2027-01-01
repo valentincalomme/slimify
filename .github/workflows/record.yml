@@ -7,9 +7,11 @@ on:
     paths:
       - "**/*.tape"
       - .github/workflows/record.yml
-      # What the recording shows. The tests fail when these differ from the real output.
-      - tests/usage/inspect.console
-      - tests/usage/slim.console
+      # What the recordings show. The tests fail when these differ from the real output.
+      - tests/usage/*.console
+      # The shell that they are made in
+      - tests/usage/files.py
+      - tests/usage/shell.py
       # Its colours, which are not in those files
       - src/slimify/_as_text.py
       - src/slimify/_terminal.py
@@ -34,9 +36,16 @@ jobs:
       - name: Record the terminal
         run: just record
 
-      # The summary of the run links to it. Without a zip around it, the browser can show it.
+      # The summary of the run links to both. Without a zip around it, the browser can show the
+      # recording of the README. That only works for a single file.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: site/assets/demo.gif
           archive: false
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: recordings
+          path: site/assets/recordings
           if-no-files-found: error

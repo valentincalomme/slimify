@@ -46,6 +46,21 @@ jobs:
           # Zensical adds this to the address of the site, and then our theme shows a banner
           MIKE_DOCS_VERSION: dev
 
+      # Recording takes about a minute, so it is only done again when the result can differ.
+      # GitHub removes what isn't used for a week, and then it is made again too.
+      - name: Look for recordings of the same code
+        id: recordings-of-main
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            site/assets/demo.gif
+            site/assets/recordings
+          key: recordings-${{ hashFiles('docs/**/*.tape', 'src/**/*.py', 'tests/*.py', 'tests/usage/*.py', '.config/mise.record.toml') }}
+
+      - name: Record the terminal for main
+        if: steps.recordings-of-main.outputs.cache-hit != 'true'
+        run: just record
+
       - name: Get the last release
         id: release
         run: |
@@ -60,17 +75,17 @@ jobs:
         run: just docs
         working-directory: released
 
-      # Recording takes over a minute, so it is only done once for each release. GitHub
-      # removes what isn't used for a week, and then it is made again.
-      - name: Look for a recording of the same version
-        id: recording
+      - name: Look for recordings of the same version
+        id: recordings-of-release
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: released/site/assets/demo.gif
-          key: recording-${{ steps.release.outputs.tag }}
+          path: |
+            released/site/assets/demo.gif
+            released/site/assets/recordings
+          key: recordings-${{ steps.release.outputs.tag }}
 
-      - name: Record the terminal
-        if: steps.recording.outputs.cache-hit != 'true'
+      - name: Record the terminal for the release
+        if: steps.recordings-of-release.outputs.cache-hit != 'true'
         run: just record
         working-directory: released
 

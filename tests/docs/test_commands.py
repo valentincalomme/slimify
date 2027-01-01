@@ -150,6 +150,20 @@ class TestChanges:
         assert shown == "No function of slimify has anything that this removes."
 
 
+class TestRecordings:
+    """A page shows a recording that is only made later, when the site is published."""
+
+    def test_are_shown_with_a_description(self) -> None:
+        """Quotes in it don't end the attribute."""
+        shown = commands.recording("inspect", 'Shows "bars"')
+        assert shown.startswith('<img alt="Shows &quot;bars&quot;" src="../../assets/')
+
+    def test_stop_the_build_without_a_script(self) -> None:
+        """Otherwise nobody would notice the missing image."""
+        with pytest.raises(FileNotFoundError, match=r"nothing\.tape doesn't exist"):
+            commands.recording("nothing", "")
+
+
 class TestDrawings:
     """D2 turns a block of code into a drawing."""
 

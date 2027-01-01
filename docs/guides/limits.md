@@ -17,9 +17,15 @@ max-size = "500kB"
 
 `slimify check` fails when a wheel is over the limit, and shows what takes the space. It also fails when a wheel holds unnecessary files, and suggests [how to leave them out of the build](backends.md#leave-tests-out-from-the-start).
 
-```console
---8<-- "tests/usage/check.console"
-```
+=== "Recording"
+
+    {{ recording("check", "A terminal, where slimify check says that a wheel is over its limit, and shows what takes the space") }}
+
+=== "Text"
+
+    ```console
+    --8<-- "tests/usage/check.console"
+    ```
 
 This is slimify's own wheel, with a limit that is far too low:
 

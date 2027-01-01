@@ -6,9 +6,15 @@ render_macros: true
 
 `slimify inspect` shows what takes the space in a wheel, and which files it could do without. The wheel is not changed.
 
-```console
---8<-- "tests/usage/inspect.console"
-```
+=== "Recording"
+
+    {{ recording("inspect", "A terminal, where slimify inspect lists what the wheel is made of with a bar for each part, and the tests that it could do without") }}
+
+=== "Text"
+
+    ```console
+    --8<-- "tests/usage/inspect.console"
+    ```
 
 Add `--build` instead of a wheel to build the project in the current directory and look at the result.
 
@@ -32,9 +38,15 @@ Comments and docstrings count in full here, licences included. What `slimify sli
 
 A small wheel can still mean a large download, because of the packages that it needs. Add `--dependencies` to see them:
 
-```console
---8<-- "tests/usage/dependencies.console"
-```
+=== "Recording"
+
+    {{ recording("dependencies", "A terminal, where slimify inspect --dependencies lists what each dependency of a wheel adds to the download") }}
+
+=== "Text"
+
+    ```console
+    --8<-- "tests/usage/dependencies.console"
+    ```
 
 - "Brings in" is the size of a dependency together with everything that it needs.
 - "Saves if dropped" leaves out what is needed for another reason too. Here, dropping `dates` saves nothing, because `payments` and `reports` need it as well.

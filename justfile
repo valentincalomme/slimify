@@ -176,10 +176,11 @@ serve-docs: docs-wheel
 study:
     uv run python -c "from docs.study import main; main()"
 
-# Record the terminal, to look at in site/assets/demo.gif. Needs mise, which gets the rest.
+# Record the terminal, to look at in site/assets. Needs mise, which gets the rest.
 [group("docs")]
 record:
-    mise --env record exec -- uv run vhs docs/demo.tape
+    @# Each one is mostly waiting, so four at a time take little longer than one
+    ls docs/demo.tape docs/recordings/[!_]*.tape | mise --env record exec -- xargs -P 4 -n 1 uv run vhs --quiet
 
 # Build the package, slim the wheel, and check how PyPI will show it
 [group("release")]

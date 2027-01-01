@@ -72,3 +72,9 @@
 .md-typeset .d2 .stroke-B1 {
   stroke: var(--md-accent-fg-color);
 }
+
+/* Recordings of the terminal, which have a dark background in both modes */
+.tabbed-block img[src*="/recordings/"] {
+  border-radius: 0.2rem;
+  display: block;
+}

@@ -16,9 +16,15 @@ Add `--verify` to write a wheel only if [it still works](verify.md#while-you-sli
 
 A dry run does all the work and then throws the result away, so its numbers are exact.
 
-```console
---8<-- "tests/usage/dry_run.console"
-```
+=== "Recording"
+
+    {{ recording("dry_run", "A terminal, where slimify slim --dry-run lists what it would remove, and says that the wheel would be 52.4% smaller") }}
+
+=== "Text"
+
+    ```console
+    --8<-- "tests/usage/dry_run.console"
+    ```
 
 ## Unnecessary files
 
