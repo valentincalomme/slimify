@@ -17,8 +17,8 @@ from slimify.dependencies import Dependencies, Package
 from slimify.diagnosis import Diagnosis, Need, Problem
 from slimify.history import History
 from slimify.inspection import BuildAdvice, Category, FlaggedFile, Report
-from slimify.makeup import Copies, FileWithSymbols, Kind, Makeup
-from slimify.settings import format_size
+from slimify.makeup import Copies, FileWithSymbols, Kind, Makeup, NarrowerWheel
+from slimify.settings import Code, format_size
 from slimify.slimming import CODE, COMMENTS, Item, SlimReport
 from slimify.verification import Verification
 
@@ -29,6 +29,14 @@ WORTH_ADVICE = 0.01
 COMPILED_GUIDE = "https://valentincalomme.github.io/slimify/guides/compiled/"
 SYMBOLS_ADVICE = f"{COMPILED_GUIDE}#leave-out-symbols"
 COPIES_ADVICE = f"{COMPILED_GUIDE}#keep-one-of-each-file"
+NARROWER_ADVICE = (
+    "https://valentincalomme.github.io/slimify/guides/concise/"
+    "#publish-a-wheel-for-each-version-or-system"
+)
+AUTOMATIC_KINDS = {
+    Code.OTHER_VERSIONS: "versions of Python",
+    Code.OTHER_SYSTEMS: "systems",
+}
 # Room for a table, its key and the ten files that a list shows
 SETTINGS_LINES = 14
 BACKENDS_GUIDE = (
@@ -130,6 +138,11 @@ def inspection_as_markdown(
             size = sum(part.size for part in found)
             taken = f"{format_size(size)} ({size / makeup.size:.1%})"
             lines += ["", f"{title} take {taken}. [What to do about it]({page})"]
+    if narrower := [n for n in makeup.narrower if _worth_narrowing(n, makeup)]:
+        best = narrower[0]
+        saved = f"{format_size(best.savings)} ({best.savings / makeup.size:.1%})"
+        lines += ["", f"A wheel for only {best.target} could be {saved} smaller."]
+        lines[-1] += f" [How to publish one]({NARROWER_ADVICE})"
     if dependencies is not None and dependencies.packages:
         lines += [
             "",
@@ -186,8 +199,8 @@ def slimming_as_text(
                 f"Shortened {count_files(report.changed)} by {format_size(saved)} "
                 "before compression."
             ),
-            "",
         ]
+        lines += [*_explain_automatic(report), ""]
     if report.skipped:
         lines += [yellow(f"Left {count_files(report.skipped)} unchanged, to be safe:")]
         entries = [f"{file.path}: {file.reason}" for file in report.skipped]
@@ -217,6 +230,15 @@ def slimming_as_text(
     else:
         lines.append(f"Written to {printable(str(report.output))}")
     return "\n".join(lines)
+
+
+def _explain_automatic(report: SlimReport) -> list[str]:
+    """Say why code can change, to those who didn't ask for that."""
+    others = [name for k, name in AUTOMATIC_KINDS.items() if k in report.automatic]
+    if not others:
+        return []
+    reason = "because the name of the wheel says where it runs"
+    return [f"Code for other {' and '.join(others)} goes, {reason}."]
 
 
 def slimming_as_markdown(reports: Iterable[SlimReport]) -> str:
@@ -461,7 +483,21 @@ def makeup_section(makeup: Makeup, *, show_all: bool) -> list[str]:
         rows = [(copies.size, " = ".join(copies.paths)) for copies in makeup.copies]
         tip = f"one of each may be enough, see {COPIES_ADVICE}"
         lines += _advice("Copies of a file", rows, tip, makeup, show_all=show_all)
+    if narrower := [
+        n for n in makeup.narrower if show_all or _worth_narrowing(n, makeup)
+    ]:
+        lines += ["", bold("It could be smaller if it were only for:")]
+        lines += [
+            f"  {_size_column(n.savings)}  {n.target} ({n.savings / makeup.size:.1%})"
+            for n in narrower
+        ]
+        tip = "slimify takes the other code out of such a wheel, see"
+        lines += [f"{green('Tip:')} {tip} {NARROWER_ADVICE}"]
     return lines
+
+
+def _worth_narrowing(wheel: NarrowerWheel, makeup: Makeup) -> bool:
+    return wheel.savings >= WORTH_ADVICE * makeup.size
 
 
 def _worth_advice(found: Iterable[FileWithSymbols | Copies], makeup: Makeup) -> bool:

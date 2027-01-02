@@ -26,8 +26,18 @@ class TestSources:
         """Then only files are removed, and no code changes."""
         settings = load_settings(directory=tmp_path, environ={})
         assert settings == Settings(
-            comments=(), docstrings=(), keep=(), remove=(), max_size=None
+            comments=(), docstrings=(), code=(), keep=(), remove=(), max_size=None
         )
+
+    def test_none_is_remembered_for_code(self, tmp_path: Path) -> None:
+        """Some kinds are automatic, so leaving it out is not the same as `none`."""
+        for given, code in {
+            "none": ("none",),
+            "none,spaces": ("none", "spaces"),
+            "spaces": ("spaces",),
+        }.items():
+            settings = load_settings({"code": given}, directory=tmp_path, environ={})
+            assert settings.code == code, f"--code {given}"
 
     @pytest.mark.parametrize(
         ("name", "header"),

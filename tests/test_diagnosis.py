@@ -101,7 +101,7 @@ class TestWhatIsTried:
         with open_wheel(wheel, settings) as contents:
             site = tmp_path / "site"
             contents.archive.extractall(site)
-            trial = _Trial(site, contents, settings)
+            trial = _Trial(site, contents)
             monkeypatch.setattr(diagnosis_module, "slim_module", fake)
             path = site / "greetings" / "many.py"
             before = path.read_bytes()
@@ -242,7 +242,7 @@ class TestImporting:
         """It is empty if it isn't there, for example in a file that was made later."""
         wheel = build_wheel(tmp_path, {"greetings/a.py": b"  one\n  \xff\n  three"})
         with open_wheel(wheel, ALL) as contents:
-            trial = _Trial(tmp_path, contents, ALL)
+            trial = _Trial(tmp_path, contents)
         lines = [trial.line("greetings/a.py", number) for number in range(5)]
         assert lines == ["", "one", "\ufffd", "three", ""]
         assert trial.line("other.py", 1) == ""

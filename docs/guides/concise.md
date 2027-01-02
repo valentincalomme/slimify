@@ -205,6 +205,29 @@ As long as you support several versions, your source needs every branch. Whether
 | `py3-none-any.whl` | every Python 3 that `requires-python` allows, on every system | all of them |
 | `cp313-cp313-win_amd64.whl` | CPython 3.13 on Windows | only those for that version and system |
 
-In a wheel of the second kind, a branch for Python 3.11 or for Linux never runs. Slimify removes such branches with [`--code other-versions,other-systems`](slimming.md#parts-of-the-code).
+In a wheel of the second kind, a branch for Python 3.11 or for Linux never runs. Slimify removes such branches [by itself](slimming.md#code-that-goes-by-itself).
 
 In our measurement those wheels had little to gain. Of the 100 wheels, 28 were made for a specific system, and these branches were at most 0.3% of their size. The large savings in the first table are all in `py3-none-any` wheels, which need every branch.
+
+### Publish a wheel for each version or system
+
+Some packages with a `py3-none-any` wheel could be smaller if they had several wheels. `slimify inspect` tells you if one of them would be at least 1% smaller, and `--all` shows smaller savings too. Here, a module has a different way to play a sound on each system. The same wheel with the name for Windows gets smaller:
+
+```console
+--8<-- "tests/usage/narrower.console"
+```
+
+The sizes are estimates, one for each system and one for the version of Python that runs slimify. Code that this wheel can lose anyway doesn't count.
+
+To publish such wheels, change the name of the one that you have with [`wheel tags`](https://wheel.readthedocs.io/en/stable/reference/wheel_tags.html), and slim the result:
+
+```bash
+uvx wheel tags --python-tag cp313 dist/greetings-1.0-py3-none-any.whl
+uvx wheel tags --platform-tag win_amd64 dist/greetings-1.0-py3-none-any.whl
+slimify slim dist/*.whl -o slimmed
+```
+
+- **Publish the `py3-none-any` wheel too.** Installers take the wheel that fits best, and everyone else gets this one.
+- **Use `cp313`, not `py313`.** A `py313` wheel is also for later versions, so it has to keep the code for those.
+- **A system wins over a version.** On Python 3.13 for Windows, pip and uv take `py3-none-win_amd64` before `cp313-none-any`.
+- **More wheels are more work.** Each one is another file to build, test and upload, for every release. We slimmed typing-extensions 4.16.0 like this in January 2027, and its wheel for Python 3.13 got 14.7% smaller. For filelock 4.7.0 on Windows that was 2.6%. Most packages have far less to gain.

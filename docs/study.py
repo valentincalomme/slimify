@@ -32,6 +32,8 @@ STEPS = {
     "sections": {"SLIMIFY_COMMENTS": "all", "SLIMIFY_DOCSTRINGS": "sections"},
     "docstrings": {"SLIMIFY_COMMENTS": "all", "SLIMIFY_DOCSTRINGS": "all"},
 }
+# What is automatic for some wheels would otherwise count as unnecessary files
+CODE_STAYS = {"SLIMIFY_CODE": "none"}
 
 
 def main() -> None:
@@ -66,7 +68,9 @@ def measure(popular: Mapping[str, Any]) -> dict[str, Any]:
         package |= {"wheel": wheel.name, "size": wheel.stat().st_size}
         for step, environ in STEPS.items():
             # In that directory are no settings, so only those of the step count
-            settings = load_settings(directory=Path(directory), environ=environ)
+            settings = load_settings(
+                directory=Path(directory), environ=environ | CODE_STAYS
+            )
             report = slim_wheel(wheel, settings=settings)
             package[step] = report.new_size
             # Slimify also compresses what stays again, often better than the original.

@@ -1,0 +1,49 @@
+$ slimify inspect every/*.whl
+greetings-1.0-py3-none-any.whl (5.4 kB, 6.4 kB installed)
+
+Made of:
+     2.2 kB   40.0%  Tests (unnecessary)
+     1.3 kB   24.9%  Metadata
+     1.3 kB   23.3%  Code
+      270 B    5.0%  Other files
+      220 B    4.1%  Docstrings
+      148 B    2.7%  Comments
+
+Largest files:
+     1.7 kB  greetings/tests/names.csv
+      720 B  greetings-1.0.dist-info/RECORD
+      687 B  greetings/core.py
+      436 B  greetings/sound.py
+      348 B  greetings/tests/test_core.py
+
+It could be smaller if it were only for:
+      172 B  Windows (3.2%)
+       74 B  Linux (1.4%)
+       74 B  macOS (1.4%)
+Tip: slimify takes the other code out of such a wheel, see https://valentincalomme.github.io/slimify/guides/concise/#publish-a-wheel-for-each-version-or-system
+
+Tests: 3 files, 2.2 kB
+     1.7 kB  greetings/tests/names.csv
+      348 B  greetings/tests/test_core.py
+      132 B  greetings/tests/__init__.py
+
+Without 3 files, the wheel would be about 2.2 kB (40.0%) smaller.
+
+To leave this out of the build, add this to pyproject.toml:
+
+[tool.hatch.build.targets.wheel]
+exclude = ["**/greetings/tests"]
+
+$ slimify slim windows/*.whl --dry-run
+greetings-1.0-py3-none-win_amd64.whl (5.4 kB)
+
+Removed 3 files:
+  greetings/tests/names.csv
+  greetings/tests/test_core.py
+  greetings/tests/__init__.py
+
+Shortened 1 file by 364 B before compression.
+Code for other systems goes, because the name of the wheel says where it runs.
+
+Would be 3.0 kB, 45.3% smaller.
+This was a dry run, so nothing was written.

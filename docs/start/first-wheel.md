@@ -100,7 +100,7 @@ For the first wheel, the exit code is 1, so this command can stop a release. Sli
 ## What you know now
 
 - `inspect` shows what is in a wheel.
-- `slim` writes a smaller one. It only removes files, unless you ask for more.
+- `slim` writes a smaller one. It only removes what nobody can use, unless you ask for more.
 - `verify` compares the two.
 - `check` guards the result.
 

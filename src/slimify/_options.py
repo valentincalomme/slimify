@@ -4,6 +4,7 @@ import argparse
 
 from slimify import __version__
 from slimify._as_text import SHOWN_PER_CATEGORY
+from slimify._code import AUTOMATIC
 from slimify._skill import SKILL
 from slimify.history import RELEASES
 from slimify.settings import Code, Comments, Docstrings
@@ -92,7 +93,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--code",
         metavar="KINDS",
         help=f"parts of the code to remove, separated by commas: {statements}; "
-        "unlike the other settings, some of these change what the package can do",
+        "unlike the other settings, some of these change what the package can do; "
+        f"`{'` and `'.join(sorted(AUTOMATIC))}` are automatic if the name of the wheel "
+        "has a version or system, and `none` in front of the list switches that off",
     )
 
     limits = argparse.ArgumentParser(add_help=False)

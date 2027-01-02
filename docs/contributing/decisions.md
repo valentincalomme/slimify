@@ -9,9 +9,9 @@ Each decision has a status:
 
 ## What slimify is
 
-### Only unnecessary files go by default
+### Only what nobody can use goes by default
 
-*Decided.* Without settings, slimify removes files such as tests, and leaves the code alone. Everything else has to be asked for.
+*Decided.* Without settings, slimify removes files such as tests, and code that can never run where the wheel can be installed. Everything else has to be asked for.
 
 Removing docstrings breaks some packages. `import numpy.ma` fails without them, for example. Someone who tries slimify for the first time should get a wheel that works.
 
@@ -112,9 +112,22 @@ A *working choice* that they start with `# slimify:`, like those of other tools 
 
 ### Parts of the code can go, even if that saves little
 
-*Decided.* Asserts, debug logs, type hints, spaces, and code for other versions or systems were left out at first, because they save little. They are there for those who want them, and none of them is on by default.
+*Decided.* Asserts, debug logs, type hints, spaces, and code for other versions or systems were left out at first, because they save little. They are there for those who want them. Only code for other versions and systems goes by default, and only if the name of the wheel says where it runs.
 
 It is a *working choice* that these are kinds of one setting, `code`, without an `all`. Some are free, and others change what a package can do, so nobody should turn on all of them without reading what they are.
+
+### The name of a wheel decides what goes by itself
+
+*Decided* that slimify removes code for other versions and systems without a setting if a wheel is for specific ones, and that `slimify inspect` says what a general wheel could save. These are *working choices*:
+
+- Only the name counts, and not `Requires-Python`. Almost every wheel has that, so slimify would change the code of nearly all of them unasked.
+- Other values of `code` come on top of this, and `none` switches it off. If a value replaced the default, as for other settings, someone who asks slimify to remove more would get less.
+- `slimify inspect` only mentions savings of at least 1%, because several wheels are a lot of work.
+- It measures the version of Python that runs slimify. For the newest one that there could ever be, the estimate for typing-extensions was 24.8%, while its wheel for Python 3.13 got 14.7% smaller.
+
+### Other dead code is for other tools
+
+*Decided.* Slimify only removes code if the name of the wheel proves that it can't run. mypy and Vulture find other dead code, and then it can go from the source too. [Write less code](../guides/concise.md#find-dead-code) shows how. In January 2027, conditions such as `if False` and code behind a `return` took 44 bytes in the wheels of 45 popular packages together, so these are not worth a feature either.
 
 ### No code moves to another place in the program
 

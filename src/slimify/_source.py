@@ -21,7 +21,7 @@ from collections.abc import (
 from dataclasses import replace
 from pathlib import PurePosixPath
 
-from slimify._code import remove_code
+from slimify._code import AUTOMATIC, remove_code
 from slimify._comments import choose_comments
 from slimify._layout import compact
 from slimify._module import (
@@ -33,9 +33,9 @@ from slimify._module import (
     read_module,
 )
 from slimify._references import Documented, parse
-from slimify._target import ANYWHERE, Target
+from slimify._target import ANYWHERE, MENTION, Target
 from slimify._trim import trim_docstring
-from slimify.settings import Docstrings, Settings
+from slimify.settings import NONE, Docstrings, Settings
 
 # Click and Typer show the docstrings of these functions as help.
 COMMAND_DECORATORS = frozenset({"callback", "command", "group"})
@@ -64,6 +64,15 @@ def slim_source(
         settings = replace(settings, docstrings=(), code=())
         if not settings.comments:
             return source
+    # Most modules have no such code. This also keeps what Python can't read, such as a
+    # template, out of the report of someone who didn't ask to change code.
+    if (
+        not settings.comments
+        and not settings.docstrings
+        and AUTOMATIC.union({NONE}).issuperset(settings.code)
+        and not MENTION.search(source)
+    ):
+        return source
 
     module = read_module(source)
     lines, found = module.lines, module.comments

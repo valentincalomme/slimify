@@ -75,7 +75,7 @@ The output is a settings file itself. Whoever saves it as `slimify.toml` has the
 
 ## All settings
 
-Each setting is also an option with the same name, and this is what the option does. By default none of them is set, so only unnecessary files go and there is no limit on the size.
+Each setting is also an option with the same name, and this is what the option does. By default none of them is set. Then unnecessary files go, and [code that can't run](../guides/slimming.md#code-that-goes-by-itself) where the wheel does, and there is no limit on the size.
 
 | Key | Variable | Meaning |
 | --- | --- | --- |
@@ -86,7 +86,7 @@ Each setting is also an option with the same name, and this is what the option d
 
 One more key, `overrides`, only works in a file. It holds [settings for some files](../guides/slimming.md#settings-for-some-files), such as a module that keeps its comments.
 
-A list replaces the list from a lower place, it does not add to it. Use `none` to empty one, as in `--comments none`. In a file, a list with one value can also be written as text, as in `comments = "all"`.
+A list replaces the list from a lower place, it does not add to it. Use `none` to empty one, as in `--comments none`. `code` is the exception: some of its values are automatic, so `none` [can stand in front of others](../guides/slimming.md#code-that-goes-by-itself), and switches that off. In a file, a list with one value can also be written as text, as in `comments = "all"`.
 
 `keep` and `remove` hold patterns, and those are different in two ways, because the name of a file can be any text. In a file they are always a list, as in `keep = ["greetings/tests"]`, and `none` is a pattern like any other. To empty them in a file, use `keep = []`.
 

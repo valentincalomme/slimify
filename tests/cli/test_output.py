@@ -53,6 +53,7 @@ MAKEUP = Makeup(
     largest=(LargeFile("demo/a|b.py", 2500, 8000), LargeFile("demo/c.py", 500, 1000)),
     symbols=(),
     copies=(),
+    narrower=(),
 )
 BIG = Package("big", "2.0", 1_500_000, ("demo", "small"))
 SMALL = Package("small", "1.0", 1000, ("demo",))
@@ -72,8 +73,9 @@ SLIMMED = SlimReport(
     skipped=(SkippedFile("demo/old.py", "it is old"),),
     reads_docstrings=("demo/help.py",),
     unmatched=(),
+    automatic=(),
 )
-DRY = SlimReport(WHEEL, None, 4000, 4000, (), (), (), (), ())
+DRY = SlimReport(WHEEL, None, 4000, 4000, (), (), (), (), (), ())
 IN_MODULE = Problem("Error: \n no", "demo.a", "demo/a.py", 7, "f(x)")
 NEEDS = (
     Need(Item("demo/x.csv"), Problem("lost y", "demo.a")),
@@ -247,6 +249,7 @@ class TestJson:
                 "installed_size": 12_000,
                 "symbols": [],
                 "copies": [],
+                "narrower": [],
             }
 
     def test_of_slim(self, run: Run) -> None:
@@ -283,6 +286,7 @@ class TestJson:
                 "skipped": [{"path": "demo/old.py", "reason": "it is old"}],
                 "reads_docstrings": ["demo/help.py"],
                 "unmatched": [],
+                "automatic": [],
             }
         ]
 

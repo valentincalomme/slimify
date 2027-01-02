@@ -41,7 +41,7 @@ Keep Python wheels tidy and small. Slimify finds the files that your users never
 
     ---
 
-    Unnecessary files go by default. Comments, docstrings and parts of the code only go if you ask, and you choose which.
+    Unnecessary files go by default, and so does code that can't run where the wheel does. Comments, docstrings and other code only go if you ask, and you choose which.
 
     [Slim a wheel](guides/slimming.md)
 

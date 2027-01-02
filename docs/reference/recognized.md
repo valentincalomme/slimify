@@ -97,6 +97,8 @@ The methods {{ names(code.HARMLESS_METHODS) }} of a text between quotes are fine
 {% for start, system in target.SYSTEMS.items() -%}
 | `{{ start }}` | `{{ system.sys_platform }}` | `{{ system.os_name }}` |
 {% endfor %}
+If the name has a version or a system, these kinds are [automatic](../guides/slimming.md#code-that-goes-by-itself): {{ names(code.AUTOMATIC) }}.
+
 With any other name, `other-systems` removes nothing. `py311` and wheels for the stable ABI, `abi3`, are for that version and all later ones, and `cp311` is only for Python 3.11.
 
 ## Build backends

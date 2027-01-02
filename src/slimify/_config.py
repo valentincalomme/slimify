@@ -7,8 +7,16 @@ import zlib
 from collections.abc import Iterable, Mapping
 
 from slimify import __version__
+from slimify._code import AUTOMATIC
 from slimify._log import HIDDEN, redact
-from slimify.settings import ADDRESSES, KEYS, OVERRIDABLE, OVERRIDES, Settings
+from slimify.settings import (
+    ADDRESSES,
+    KEYS,
+    NONE,
+    OVERRIDABLE,
+    OVERRIDES,
+    Settings,
+)
 
 PRINTABLE = range(ord(" "), ord("~") + 1)
 SHORT_CODE = 4
@@ -28,7 +36,10 @@ def format_settings(settings: Settings) -> str:
             lines.append(f"# {key} is not set")
             continue
         source = _source(settings, key) or "  # default"
-        lines.append(f"{key} = {_show(key, value)}{source}{_losers(settings, key)}")
+        line = f"{key} = {_show(key, value)}{source}{_losers(settings, key)}"
+        if name == "code" and NONE not in settings.code:
+            line += f", {' and '.join(sorted(AUTOMATIC))} are automatic"
+        lines.append(line)
 
     for override in settings.overrides:
         lines += ["", f"[[{OVERRIDES}]]{_source(settings, OVERRIDES)}"]

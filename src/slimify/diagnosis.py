@@ -98,7 +98,7 @@ def diagnose_wheel(
     ):
         contents.archive.extractall(directory)
         # Error messages hold the real path, which is another one on macOS.
-        trial = _Trial(Path(directory).resolve(), contents, settings)
+        trial = _Trial(Path(directory).resolve(), contents)
         if trial.items:
             checks = _Checks(trial, command)
             not_importable = checks.not_importable
@@ -116,7 +116,7 @@ def diagnose_wheel(
 class _Trial:
     """An unpacked wheel, from which things can be removed and put back."""
 
-    def __init__(self, site: Path, contents: WheelContents, settings: Settings) -> None:
+    def __init__(self, site: Path, contents: WheelContents) -> None:
         self.site = site
         self.target = contents.target
         self.removed: set[Item] = set()
@@ -127,7 +127,7 @@ class _Trial:
             if name not in contents.kept and name not in flagged
         }
         self.settings: dict[str, Settings] = {
-            name: settings.for_file(path) for name, path in self.paths.items()
+            name: contents.settings.for_file(path) for name, path in self.paths.items()
         }
         self.sources = {
             name: contents.archive.read(name) for name in [*self.paths, *flagged]

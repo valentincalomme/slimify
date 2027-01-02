@@ -117,7 +117,7 @@ Add one step after the one that builds your wheels. It replaces them with smalle
 ## Features
 
 - `slimify inspect` shows what a wheel is made of, and lists unnecessary files.
-- `slimify slim` writes smaller wheels. By default it only removes files. On request it also removes comments, all of them or only directives such as `noqa` and TODOs, and parts of docstrings, of all docstrings or for example only private ones. It can go further with code for other systems, asserts, type hints and spaces.
+- `slimify slim` writes smaller wheels. By default it removes unnecessary files, and code for other versions of Python or systems if the name of the wheel says where it runs. On request it also removes comments, all of them or only directives such as `noqa` and TODOs, and parts of docstrings, of all docstrings or for example only private ones. It can go further with asserts, type hints and spaces.
 - `slimify check` fails when a wheel is larger than the limit you set, or holds unnecessary files, or comments that you forbid. There is a hook for prek and pre-commit.
 - The [GitHub Action](https://valentincalomme.github.io/slimify/guides/action/) slims, verifies and checks your wheels in one step.
 - With Hatch, [a build hook](https://valentincalomme.github.io/slimify/guides/hatch/) slims every wheel while it is built. Every other build backend works too, with `slimify slim` after the build.

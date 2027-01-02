@@ -54,6 +54,8 @@ A large share of a small wheel saves little, and a small share of a large wheel 
 
 Slimify also compresses the files that stay again, and that is part of the result. Of the traffic saved by leaving out files, {{ percent(study.recompressed, 0) }} comes from that. A wheel with nothing to remove is not compressed again.
 
+Newer versions of slimify also remove [code that can't run](slimming.md#code-that-goes-by-itself) from some wheels by default. That is not part of this study.
+
 **Estimated** is the traffic: the downloads of a month times the size of that one wheel. Read it as an order of magnitude, for these reasons:
 
 - People also download older versions, wheels for other systems, and source distributions. All of them count as a download of this wheel.
@@ -70,7 +72,7 @@ To check one package, download the same wheel and see what slimify makes of it. 
 
 ```bash
 pip download --no-deps --only-binary=:all: {{ first[0].name }}=={{ first[0].version }}
-slimify slim --dry-run {{ first[0].name | replace("-", "_") }}-*.whl
+slimify slim --dry-run --code none {{ first[0].name | replace("-", "_") }}-*.whl
 ```
 
 Add the settings from [the table](#what-each-step-saves) for the other steps. pip chooses the wheel that fits your system, so the size can differ from ours.

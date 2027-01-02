@@ -6,7 +6,7 @@ from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
 
-from tests.demo import build_package, build_wheel
+from tests.demo import build_package, build_wheel, retag_wheel
 from tests.elf import build_elf
 from tests.server import serve
 
@@ -39,6 +39,32 @@ def test_help():
     assert describe(greet)
 """
 
+# Each system has its own way to play a sound.
+SOUND = """\
+import subprocess
+import sys
+
+if sys.platform == "win32":
+    import winsound
+
+    def play(path):
+        winsound.PlaySound(str(path), winsound.SND_FILENAME)
+
+    def beep():
+        winsound.MessageBeep(winsound.MB_ICONASTERISK)
+
+else:
+    PLAYERS = {"darwin": ["afplay", "--volume", "1"], "linux": ["aplay", "--quiet"]}
+
+    def play(path):
+        command = PLAYERS.get(sys.platform)
+        if command is None:
+            raise NotImplementedError(f"no player is known for {sys.platform}")
+        subprocess.run([*command, str(path)], check=True)
+
+    def beep():
+        print(end="\\a", flush=True)
+"""
 
 LANGUAGES = ("de", "es", "it", "pl", "pt", "sv")
 NEXT = {
@@ -99,6 +125,10 @@ def prepare(directory: Path, *settings: str) -> None:
         },
     )
     build_wheel(directory / "helper", {"greetings/helper.py": HELPER})
+    # The same wheel, for every system and for one.
+    sound = {"greetings/sound.py": SOUND}
+    build_wheel(directory / "every", sound)
+    retag_wheel(build_wheel(directory / "windows", sound), "py3-none-win_amd64")
     (directory / "tests").mkdir()
     (directory / "tests" / "test_help.py").write_text(HELPER_TEST, encoding="utf-8")
     # The release before, and the next one with more languages and a shorter command.

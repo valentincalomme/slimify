@@ -70,6 +70,20 @@ class TestWhereSettingsComeFrom:
         shown = lines(slimify, "--docstrings", "none")
         assert any(line.startswith("docstrings = []  # from --doc") for line in shown)
 
+    def test_says_what_is_automatic(
+        self, slimify: Slimify, subtests: pytest.Subtests
+    ) -> None:
+        """Otherwise the list would hide that code can change without a setting."""
+        for option, automatic in {"spaces": True, "none": False}.items():
+            with subtests.test(option):
+                [line] = [
+                    line
+                    for line in lines(slimify, "--code", option)
+                    if line.startswith("code = ")
+                ]
+                assert line.startswith(f'code = ["{option}"]  # from --code')
+                assert line.endswith("are automatic") is automatic
+
     def test_two_places_can_give_equal_settings(self) -> None:
         """Where a value comes from doesn't change what slimify does."""
         one = load_settings({"keep": ["a"]}, environ={}, directory="nowhere")

@@ -28,7 +28,7 @@ A dry run does all the work and then throws the result away, so its numbers are 
 
 ## Unnecessary files
 
-By default slimify only removes files, and leaves your code as it is. `slimify inspect` lists them.
+By default slimify removes these files. `slimify inspect` lists them. Your code stays as it is, except for [what can't run](#code-that-goes-by-itself).
 
 | Category | Examples |
 | --- | --- |
@@ -230,15 +230,15 @@ If other code reads docstrings while running, slimify says so. Compare the wheel
 | --- | --- | --- |
 | `asserts` | Statements with `assert`, as with `python -O` | Mistakes that they catch go on unnoticed |
 | `debug-logs` | Calls such as `logger.debug(...)` | Nobody can turn these messages on |
-| `other-versions` | Code for versions of Python that the wheel can't be installed on | Nothing |
-| `other-systems` | Code for operating systems that the wheel can't be installed on | Nothing |
+| `other-versions` | Code for versions of Python that the wheel can't be installed on | Nothing. [Often automatic](#code-that-goes-by-itself) |
+| `other-systems` | Code for operating systems that the wheel can't be installed on | Nothing. [Often automatic](#code-that-goes-by-itself) |
 | `type-checking` | Code behind `if TYPE_CHECKING` | Type checkers know less about your package |
 | `local-hints` | Type hints of variables in functions | Nothing, because Python never looks at them |
 | `function-hints` | Type hints of parameters and results | Editors and type checkers know less. Code that reads hints while running can break |
 | `spaces` | Indentation, down to one space for each level, and spaces between words and signs | The installed code is harder to read |
 | `lines` | Empty lines, and line breaks between brackets | Line numbers in tracebacks no longer match your repository |
 
-There is no `all`, because these differ too much. If nobody reads the installed code, `other-versions,other-systems,local-hints,spaces` is a good start: the package does the same, and tracebacks keep their line numbers.
+There is no `all`, because these differ too much. If nobody reads the installed code, `other-versions,local-hints,spaces` is a good start: the package does the same, and tracebacks keep their line numbers.
 
 The examples start from this module, in a wheel for Python 3.13 on Linux called `demo-1.0-cp313-cp313-manylinux_2_28_x86_64.whl`:
 
@@ -309,6 +309,28 @@ And in slimify itself:
 
 {% endfor %}
 
+### Code that goes by itself
+
+The name of a wheel often says where it runs. Then slimify removes code for other places without a setting, because nobody can run it there:
+
+| Name of the wheel ends in | What goes by itself |
+| --- | --- |
+| `cp313-cp313-win_amd64.whl` | Code for other versions of Python than 3.13, and for other systems than Windows |
+| `cp313-none-any.whl` | Code for other versions than 3.13 |
+| `py313-none-any.whl`, `cp313-abi3-any.whl` | Code for versions before 3.13, because these also run on later ones |
+| `py3-none-win_amd64.whl` | Code for other systems than Windows |
+| `py3-none-any.whl` | Nothing. `slimify inspect` tells you [what several wheels would save](concise.md#publish-a-wheel-for-each-version-or-system) |
+
+The other kinds only go if you ask, and come on top of this. Put `none` in the list to switch it off:
+
+- `--code none` leaves all code as it is.
+- `--code none,spaces` only removes spaces.
+- `--code none,other-versions` leaves out the other systems.
+
+In [settings for some files](#settings-for-some-files), `code` works the same way, also if `none` is in the general setting. In the code itself, [`# slimify: keep-code`](#protect-code) protects one file.
+
+A `py3-none-any` wheel can still have code for versions below the lowest in `Requires-Python`. Ask for `--code other-versions` to remove that, or better, [remove it from your source](concise.md#code-for-other-versions-and-systems). Slimify isn't a tool for finding dead code in general. [mypy and Vulture](concise.md#find-dead-code) are.
+
 ### What each kind leaves alone
 
 - **`asserts`** stay in test files, and in directories called `test`, `tests` or `testing`, because a test without them always passes. If you offer helpers for tests elsewhere, protect them with [settings for those files](#settings-for-some-files). An `assert` that gives a name a value stays too.
@@ -370,7 +392,7 @@ Some files need something else than the rest. Maybe people read the comments in 
 Here all comments go, except for those in `greetings/core.py`. The docstrings go from `greetings/cli.py`, and from files and directories in `greetings` that start with an underscore.
 
 - `files` takes one pattern or a list. They work like [those of `--keep`](#choose-files-yourself), with the same warning if one matches nothing.
-- `comments`, `docstrings` and `code` take the same values as the general settings, and replace those for these files. Use `none` to leave them all in. What you leave out follows the general setting.
+- `comments`, `docstrings` and `code` take the same values as the general settings, and replace those for these files. Use `none` to leave them all in. For `code`, [`none` has to come first](#code-that-goes-by-itself) if you want nothing but what you list. What you leave out follows the general setting.
 - `forbid-comments` works here too. If you [forbid comments](privacy.md#let-slimify-guard-it) and let a module keep them, set it to `none` for that module, or `slimify check` fails.
 - If several overrides set the same thing for a file, the last one wins. So put the exceptions below the rule.
 - Overrides also count when you use options such as `--comments`, because those only replace the general settings.

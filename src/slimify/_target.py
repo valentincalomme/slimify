@@ -5,7 +5,7 @@ import operator
 import re
 from collections.abc import Callable, Collection, Iterable, Iterator, Mapping
 from collections.abc import Set as AbstractSet
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from email.parser import HeaderParser
 from typing import Any
 
@@ -50,6 +50,10 @@ class Target:
     versions: AbstractSet[Version] = EVERY_VERSION
     systems: AbstractSet[System] = frozenset()
     """Empty if this is not known, or if it is every system."""
+    names_version: bool = False
+    """Whether the name of the wheel has a minor version, and not only `py3`."""
+    any_system: bool = False
+    """Whether the name of the wheel says that it is for every system."""
 
 
 ANYWHERE = Target()
@@ -93,7 +97,30 @@ def find_target(filename: str, metadata: str) -> Target:
         frozenset(system for system in systems if system)
         if None not in systems
         else frozenset(),
+        # A name that isn't understood allows every version, so it names none.
+        names_version=(3, 0) not in versions,
+        any_system="any" in platforms.split("."),
     )
+
+
+def narrow(target: Target, version: Version) -> Iterator[tuple[str, Target]]:
+    """Yield what wheels for one version or system could be for, if this one has more.
+
+    Of the versions, that is only the given one, or else the lowest. Nobody knows here
+    which ones exist, and one that is too high would promise too much.
+
+    >>> target = find_target("demo-1.0-py3-none-any.whl", "")
+    >>> [name for name, _ in narrow(target, (3, 13))]
+    ['Python 3.13', 'Windows', 'macOS', 'Linux']
+    """
+    if len(target.versions) > 1:
+        chosen = version if version in target.versions else min(target.versions)
+        name = f"Python {chosen[0]}.{chosen[1]}"
+        yield name, replace(target, versions=frozenset({chosen}), names_version=True)
+    if target.any_system or len(target.systems) > 1:
+        for name, system in (("Windows", WINDOWS), ("macOS", MACOS), ("Linux", LINUX)):
+            if target.any_system or system in target.systems:
+                yield name, replace(target, systems=frozenset({system}))
 
 
 def _versions_of_tag(python: str, abi: str) -> Iterable[Version]:
@@ -122,6 +149,10 @@ def _lowest_version(requires: str) -> Version:
 
 def _system_of_tag(tag: str) -> System | None:
     return next((s for start, s in SYSTEMS.items() if tag.startswith(start)), None)
+
+
+# Every condition that `Conditions` knows about versions and systems has one of these.
+MENTION = re.compile(rb"version_info|platform|\bos\b")
 
 
 class Conditions:

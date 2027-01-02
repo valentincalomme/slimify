@@ -1,5 +1,6 @@
 """Tests for `slimify inspect`."""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -13,6 +14,11 @@ FILES = {
     "demo/__init__.py": "",
     **{f"demo/tests/test_{n:02}.py": "def test(): ..." for n in range(12)},
 }
+
+
+def random_text(size: int) -> str:
+    """Return text that can hardly be compressed."""
+    return hashlib.shake_128(b"text").hexdigest(size)
 
 
 class TestInspect:
@@ -86,6 +92,25 @@ class TestInspect:
             assert kinds >= {"code", "comments", "docstrings", "tests"}
         with subtests.test("largest files"):
             assert len(report["largest"]) == 5
+
+    def test_says_what_narrower_wheels_would_save(
+        self, make_wheel: MakeWheel, slimify: Slimify, subtests: pytest.Subtests
+    ) -> None:
+        """Only if it is worth the trouble, unless someone asks for everything."""
+        code = "import sys\nif sys.platform == 'win32':\n    import winreg\n"
+        hint = "It could be smaller if it were only for:"
+        wheel = make_wheel({"demo/a.py": code})
+        with subtests.test("text"):
+            result = slimify("inspect", wheel)
+            assert hint in result.out
+            assert "Linux (" in result.out
+        with subtests.test("Markdown"):
+            result = slimify("inspect", wheel, "--markdown")
+            assert "A wheel for only Linux could be " in result.out
+        large = make_wheel({"demo/a.py": code, "demo/b.txt": random_text(20_000)})
+        with subtests.test("hardly worth it"):
+            assert hint not in slimify("inspect", large).out
+            assert hint in slimify("inspect", large, "--all").out
 
     def test_goes_on_after_a_wheel_that_can_not_be_read(
         self,

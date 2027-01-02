@@ -33,7 +33,7 @@ inputs:
     description: Parts of docstrings to remove, such as sections or private:all.
     default: ""
   code:
-    description: Parts of the code to remove, such as spaces or other-systems.
+    description: Parts of the code to remove, such as spaces or asserts. With none, all code stays.
     default: ""
   max-size:
     description: The largest size allowed, such as 500kB or 2MB.

@@ -71,6 +71,7 @@ _source -> [_code; _layout; _trim]
 _advice -> _rules
 _code -> [_rules; _target; _module; _comments]
 _layout -> _module
+_config -> _code
 _module -> _references
 ```
 
@@ -81,7 +82,7 @@ An arrow means "uses". To keep the picture readable, it leaves out `settings`, `
 1. `cli` reads the options, and `load_settings` combines them with the environment and the first configuration file that exists.
 2. `slim_wheel` opens the wheel as `WheelContents`. This works out where each file will be installed, and which files look unnecessary.
 3. `WheelContents.report` follows the imports of the package, and takes the files that it does use off that list. See [How it finds unnecessary files](files.md).
-4. If the settings ask for changes in code, `slim_source` shortens each module that stays, and removes comments from type stubs. It checks that the result is still the same program. See [How it changes code](code.md).
+4. If the settings or [the name of the wheel](code.md#details-about-code) ask for changes in code, `slim_source` shortens each module that stays, and removes comments from type stubs. It checks that the result is still the same program. See [How it changes code](code.md).
 5. The new wheel is written to a temporary directory, with an updated `RECORD`. This is the list of files and hashes that installers use.
 6. It moves to its place in one step. If there was nothing to remove, it is a copy of the original.
 7. The function returns a `SlimReport`, and `cli` turns that into text or JSON.

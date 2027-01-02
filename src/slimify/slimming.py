@@ -87,6 +87,8 @@ class SlimReport:
     """Modules that read docstrings while running, if docstrings were changed."""
     unmatched: tuple[UnmatchedPattern, ...]
     """Patterns in the settings that match no file of the package."""
+    automatic: tuple[str, ...]
+    """Kinds of code that go without a setting, because of the name of the wheel."""
 
     @property
     def savings(self) -> int:
@@ -136,7 +138,7 @@ def slim_wheel(
             files = {item.path for item in needed if item.line is None}
             flagged = contents.report().flagged
             removed = tuple(file for file in flagged if file.path not in files)
-            edits = _edit_modules(contents, {f.path for f in flagged}, settings, needed)
+            edits = _edit_modules(contents, {f.path for f in flagged}, needed)
             # The new size has no say in this. It depends on the zlib of this system,
             # and what is in the new wheel can't depend on that.
             if removed or edits.contents:
@@ -161,6 +163,9 @@ def slim_wheel(
         skipped=tuple(edits.skipped),
         reads_docstrings=tuple(edits.reads_docstrings),
         unmatched=contents.unmatched,
+        automatic=tuple(
+            kind for kind in contents.settings.code if kind not in settings.code
+        ),
     )
 
 
@@ -175,10 +180,10 @@ class _Edits:
 def _edit_modules(
     contents: WheelContents,
     removed: Container[str],
-    settings: Settings,
     needed: Iterable[Item],
 ) -> _Edits:
     edits = _Edits()
+    settings = contents.settings
     needed_lines: dict[str, set[int]] = {}
     for item in needed:
         if item.line is not None:

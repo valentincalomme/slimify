@@ -3,7 +3,6 @@
 import configparser
 import contextlib
 import errno
-import functools
 import logging
 import os
 import re
@@ -11,10 +10,11 @@ import zipfile
 import zlib
 from collections.abc import Collection, Generator, Iterable, Iterator
 from collections.abc import Set as AbstractSet
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 
 from slimify._advice import BuildAdvice, advise
+from slimify._code import choose_kinds
 from slimify._progress import step
 from slimify._references import References, defines_tests, find_references, parse
 from slimify._rules import Category, categorize, find_skill, is_test_filename
@@ -159,7 +159,6 @@ class WheelContents:
     ) -> None:
         self.wheel = wheel
         self.archive = archive
-        self.settings = settings
         self._slimmed: dict[str, bytes] = {}
         self.files = {i.filename: i for i in archive.infolist() if not i.is_dir()}
         if not any(re.match(r"[^/]+\.dist-info/", name) for name in self.files):
@@ -168,6 +167,8 @@ class WheelContents:
         if not all(PurePosixPath(name).parts for name in self.files):
             msg = "not a wheel: it has a file without a name"
             raise InvalidWheelError(msg)
+        self.target = find_target(wheel.name, self._read_metadata(METADATA))
+        self.settings = _fill_in(settings, self.target)
 
         # Where each file is installed, relative to site-packages.
         self.installed = dict(_installed_paths(self.files))
@@ -235,11 +236,6 @@ class WheelContents:
         found = [name for name in self.files if re.fullmatch(pattern, name)]
         text = self.archive.read(found[0]) if len(found) == 1 else b""
         return text.decode(errors="replace")
-
-    @functools.cached_property
-    def target(self) -> Target:
-        """Where the wheel can be installed."""
-        return find_target(self.wheel.name, self._read_metadata(METADATA))
 
     def _find_candidates(self) -> Iterator[tuple[str, Category]]:
         siblings = frozenset(str(path) for path in self.installed.values())
@@ -401,6 +397,20 @@ class WheelContents:
                     for value in parser[section].values()
                 ]
         return found
+
+
+def _fill_in(settings: Settings, target: Target) -> Settings:
+    """Return the settings with the code that goes from this wheel without asking."""
+    return replace(
+        settings,
+        code=choose_kinds(settings.code, target),
+        overrides=tuple(
+            part
+            if part.code is None
+            else replace(part, code=choose_kinds(part.code, target))
+            for part in settings.overrides
+        ),
+    )
 
 
 def _telling_parts(path: PurePosixPath, category: Category) -> set[str]:

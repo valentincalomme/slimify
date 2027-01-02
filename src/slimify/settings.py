@@ -42,8 +42,8 @@ CONFIG_FILES = (
     ".config/slimify/config.toml",
     "pyproject.toml",
 )
-# Undoes a setting of the file. An empty environment variable can't do that, because it
-# counts as one that isn't set.
+# Undoes a setting of the file, and what `code` does without a setting. An empty
+# environment variable can't do that, because it counts as one that isn't set.
 NONE = "none"
 # PyPI shows sizes in these units, so a limit means the same here and there.
 KILOBYTE = 1000
@@ -84,9 +84,12 @@ class Code(enum.StrEnum):
     DEBUG_LOGS = "debug-logs"
     """Calls such as `logger.debug(...)`."""
     OTHER_VERSIONS = "other-versions"
-    """Code for versions of Python that the wheel can't be installed on."""
+    """Code for versions of Python that the wheel can't be installed on.
+
+    This goes without a setting if the name of the wheel has a version of Python.
+    """
     OTHER_SYSTEMS = "other-systems"
-    """The same for operating systems."""
+    """The same for operating systems, if the name of the wheel has one."""
     FOR_TYPE_CHECKERS = "type-checking"
     """Code behind `if TYPE_CHECKING`, which only runs in a type checker."""
     LOCAL_HINTS = "local-hints"
@@ -150,17 +153,21 @@ ADDRESS = {"written": "address"}
 
 @dataclass(frozen=True)
 class Settings:
-    """What to remove from a wheel. The defaults only remove unnecessary files."""
+    """What to remove from a wheel.
+
+    The defaults remove unnecessary files, and code that can't run where the name of the
+    wheel says that it can be installed.
+    """
 
     # Tuples and not lists, so that nothing can change after the check in __post_init__.
     # Why the defaults leave the code alone:
-    # https://valentincalomme.github.io/slimify/contributing/decisions/#only-unnecessary-files-go-by-default
+    # https://valentincalomme.github.io/slimify/contributing/decisions/#only-what-nobody-can-use-goes-by-default
     comments: tuple[str, ...] = field(default=(), metadata=CHOICES)
     """Kinds from `Comments`, or patterns such as `# region*`."""
     docstrings: tuple[str, ...] = field(default=(), metadata=CHOICES)
     """Parts from `Docstrings`, for all docstrings or for a scope: `private:all`."""
     code: tuple[str, ...] = field(default=(), metadata=CHOICES)
-    """Kinds from `Code`."""
+    """Kinds from `Code`. With `none`, nothing else goes than what is in here."""
     keep: tuple[str, ...] = field(default=(), metadata=PATTERNS)
     """Patterns of files to leave alone, such as `demo/tests/public/*`."""
     remove: tuple[str, ...] = field(default=(), metadata=PATTERNS)
@@ -228,7 +235,8 @@ class Settings:
     def changes_code(self) -> bool:
         """Whether modules can change, and not only the list of files."""
         return self.changes_docstrings or any(
-            part.comments or part.code for part in (self, *self.overrides)
+            part.comments or set(part.code or ()) - {NONE}
+            for part in (self, *self.overrides)
         )
 
     @property
@@ -519,7 +527,7 @@ def _check_kinds(
             msg = f"{scope!r} is not one of {_choices(SCOPES)}"
             raise SettingsError(msg)
     for value in code:
-        if value not in list(Code):
+        if value not in {*Code, NONE}:
             msg = f"{value!r} is not one of {_choices(Code)}"
             raise SettingsError(msg)
 
@@ -555,7 +563,8 @@ def _convert_list(key: str, value: object, origin: str) -> tuple[str, ...]:
         raise SettingsError(msg)
     if key in LISTS_OF_PATTERNS:
         return tuple(value)
-    chosen = tuple(v for v in value if v != NONE)
+    # An empty `code` isn't the same as `none`, because some kinds are automatic.
+    chosen = tuple(v for v in value if v != NONE or KEYS[key] == "code")
     if key not in LISTS_OF_NAMES:
         try:
             replace(Settings(), **{KEYS[key]: chosen})

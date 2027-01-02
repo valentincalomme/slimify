@@ -10,7 +10,7 @@ import pytest
 
 from slimify.cli import main
 from tests.cli.conftest import Slimify
-from tests.demo import build_package, build_wheel
+from tests.demo import build_package, build_wheel, retag_wheel
 
 
 class TestSlim:
@@ -43,6 +43,19 @@ class TestSlim:
         with subtests.test("--in-place"):
             assert slimify("slim", wheel, "--in-place").code == 0
             assert len(wheel.read_bytes()) < len(before)
+
+    def test_explains_why_code_goes(
+        self, wheel: Path, slimify: Slimify, subtests: pytest.Subtests
+    ) -> None:
+        """Without a setting, the name of the wheel is the reason."""
+        source = "import sys\nif sys.platform == 'win32':\n    import winreg\n"
+        built = build_wheel(wheel.parent, {"greetings/a.py": source})
+        linux = retag_wheel(built, "py3-none-linux_x86_64")
+        text = "Code for other systems goes, because the name of the wheel says"
+        for option, explained in {"spaces": True, "none": False}.items():
+            with subtests.test(option):
+                result = slimify("slim", linux, "--dry-run", "--code", option)
+                assert (text in result.out) is explained
 
     def test_json_is_complete(
         self, wheel: Path, slimify: Slimify, subtests: pytest.Subtests

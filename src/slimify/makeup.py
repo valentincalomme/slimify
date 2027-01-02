@@ -3,15 +3,18 @@
 import enum
 import hashlib
 import os
+import sys
 import zlib
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
+from slimify._code import AUTOMATIC, choose_kinds
 from slimify._compiled import find_symbols
 from slimify._progress import track
-from slimify._source import split_source
+from slimify._source import CannotSlimError, slim_source, split_source
+from slimify._target import Target, narrow
 from slimify.inspection import Category, WheelContents, entry_size, open_wheel
 from slimify.settings import Settings
 
@@ -21,6 +24,7 @@ __all__ = [
     "Kind",
     "LargeFile",
     "Makeup",
+    "NarrowerWheel",
     "Part",
     "measure_wheel",
 ]
@@ -86,6 +90,16 @@ class Copies:
 
 
 @dataclass(frozen=True)
+class NarrowerWheel:
+    """A wheel that is only for one version of Python, or for one system."""
+
+    target: str
+    """What it is for: a system such as `Windows`, or the version of Python here."""
+    savings: int
+    """How much smaller it can be than this one, in bytes. This is an estimate."""
+
+
+@dataclass(frozen=True)
 class Makeup:
     """What a wheel is made of."""
 
@@ -100,6 +114,8 @@ class Makeup:
     """Compiled files for Linux with symbols, largest symbols first."""
     copies: tuple[Copies, ...]
     """Compiled and other files that are in the wheel more than once, largest first."""
+    narrower: tuple[NarrowerWheel, ...]
+    """Wheels that could do without some of the code, largest savings first."""
 
 
 def measure_wheel(
@@ -127,12 +143,15 @@ def _measure(contents: WheelContents) -> Makeup:
     # Python modules and metadata are left out: many are the same by coincidence, such
     # as an empty __init__.py, and each has to be where it is.
     comparable: list[str] = []
+    narrower: Counter[str] = Counter()
 
     for name, info in track(
         contents.files.items(), "Measuring files", lambda file: file[1].file_size
     ):
         kind = flagged.get(name) or _kind(name, contents.installed.get(name))
         size, installed_size = entry_size(info), info.file_size
+        if kind is Kind.CODE and name not in contents.kept:
+            narrower.update(_measure_narrower(contents, name))
         if kind is Kind.CODE and (split := split_source(contents.archive.read(name))):
             for part, before, after in zip(
                 (Kind.COMMENTS, Kind.DOCSTRINGS), split, split[1:], strict=False
@@ -185,7 +204,38 @@ def _measure(contents: WheelContents) -> Makeup:
         copies=tuple(
             sorted(_find_copies(contents, comparable), key=lambda c: (-c.size, c.paths))
         ),
+        narrower=tuple(
+            NarrowerWheel(target, saved)
+            for target, saved in sorted(narrower.items(), key=lambda n: (-n[1], n[0]))
+            if saved > 0
+        ),
     )
+
+
+def _measure_narrower(contents: WheelContents, name: str) -> Mapping[str, int]:
+    """Return how much smaller a module gets in a wheel for one version or system."""
+    targets = dict(narrow(contents.target, sys.version_info[:2]))
+    if not targets:
+        return {}
+    source, path = contents.archive.read(name), contents.installed[name]
+    code = contents.settings.for_file(path).code
+
+    def slim(target: Target) -> bytes:
+        kinds = [kind for kind in choose_kinds(code, target) if kind in AUTOMATIC]
+        return slim_source(source, Settings(code=tuple(kinds)), path, target=target)
+
+    try:
+        # What this wheel can do without already is not a reason to divide it.
+        now = slim(contents.target)
+        smaller = {name: slim(target) for name, target in targets.items()}
+    except CannotSlimError:
+        return {}
+    size = _compressed_size(now)
+    return {
+        target: size - _compressed_size(new)
+        for target, new in smaller.items()
+        if new != now
+    }
 
 
 def _find_copies(contents: WheelContents, names: Iterable[str]) -> Iterator[Copies]:

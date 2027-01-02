@@ -27,7 +27,7 @@ from slimify._module import (
 from slimify._references import Documented, parse
 from slimify._rules import TEST_DIRECTORIES, is_test_filename
 from slimify._target import Conditions, Target
-from slimify.settings import Code
+from slimify.settings import NONE, Code
 
 # Loggers have these names by convention, also when they are an attribute.
 LOGGER = re.compile(r"_*(\w+_)?(log|logger|logging)", re.IGNORECASE)
@@ -62,6 +62,29 @@ Scope = Function | ast.Lambda | ast.ClassDef
 # Where a statement can hold other ones
 BLOCKS = ("body", "orelse", "finalbody")
 LINE_END = re.compile(r"\r?\n")
+
+
+AUTOMATIC = frozenset({Code.OTHER_VERSIONS, Code.OTHER_SYSTEMS})
+"""What goes without a setting, if the name of a wheel says where it runs."""
+
+
+def choose_kinds(code: Collection[str], target: Target) -> tuple[str, ...]:
+    """Return the setting `code` with the kinds that are automatic for this wheel.
+
+    `Requires-Python` doesn't count for that, because almost every wheel has it.
+
+    >>> from slimify._target import find_target
+    >>> choose_kinds(["spaces"], find_target("demo-1.0-py3-none-win_amd64.whl", ""))
+    ('spaces', 'other-systems')
+    """
+    if NONE in code:
+        return tuple(code)
+    automatic = {
+        Code.OTHER_VERSIONS: target.names_version,
+        Code.OTHER_SYSTEMS: bool(target.systems),
+    }
+    added = [str(kind) for kind, is_known in automatic.items() if is_known]
+    return (*code, *(kind for kind in added if kind not in code))
 
 
 def remove_code(

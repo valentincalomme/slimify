@@ -145,6 +145,12 @@ def build_wheel(
     return wheel
 
 
+def retag_wheel(wheel: Path, tags: str) -> Path:
+    """Say in the name of a wheel where it runs, as in `py3-none-win_amd64`."""
+    name = wheel.name.removesuffix("-py3-none-any.whl")
+    return wheel.rename(wheel.with_name(f"{name}-{tags}.whl"))
+
+
 def build_package(
     directory: Path,
     name: str,

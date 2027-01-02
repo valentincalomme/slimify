@@ -7,7 +7,7 @@ description: Make Python wheels smaller and keep them small with slimify. Use wh
 
 # slimify
 
-Slimify reads a finished wheel, and writes a smaller one without files that users don't need, such as tests. It works with every build backend. Comments, docstrings and parts of the code only go if the settings say so. It never changes the source code.
+Slimify reads a finished wheel, and writes a smaller one without files that users don't need, such as tests. It works with every build backend. It also removes code for other versions of Python or systems if the name of the wheel says where it runs. Comments, docstrings and other code only go if the settings say so. It never changes the source code.
 
 This describes the version of slimify that it came with. The full documentation is at <https://valentincalomme.github.io/slimify/>.
 
@@ -35,7 +35,7 @@ max-size = "500kB"
 - Patterns are for paths once installed, so `src/greetings/core.py` is `greetings/core.py`. A `*` matches slashes too.
 - `comments` takes `directives`, `todos`, `all`, or a pattern such as `# region*`. Licence notices always stay.
 - `docstrings` takes `sections`, `doctests`, `details` or `all`, with a scope in front if you like, such as `private:all`.
-- `code` removes parts of the code, such as `asserts`. Some of its values change what the package can do.
+- `code` removes parts of the code, such as `asserts`. Some of its values change what the package can do. With `none`, code for other versions and systems stays too.
 - To protect one place in the source, write `# slimify: keep` on the line, or `# slimify: skip-file` in the file.
 
 [Configuration](https://valentincalomme.github.io/slimify/reference/configuration/) has every setting, and [Choose your settings](https://valentincalomme.github.io/slimify/guides/profiles/) what fits each kind of package.

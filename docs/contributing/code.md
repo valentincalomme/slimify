@@ -49,6 +49,7 @@ If there is a difference, `slim_source` raises `CannotSlimError`, and the module
 ## Details about code
 
 - **`_target` says where a wheel can be installed**, from its name and `Requires-Python`. A condition only counts if it is the same everywhere there. Upper limits in `Requires-Python` don't count, because uv ignores them.
+- **`choose_kinds` adds what is automatic.** `WheelContents` does this once, for the general setting and for each override, so everything after that only sees the kinds to remove. Only the name of a wheel counts for it, not `Requires-Python`.
 - **`else` becomes `if 1`** when the branch above it goes. Moving the code to the left would change lines that nobody asked to change, and the strings in them.
 - **Dead code can still matter.** A `yield` that never runs makes a function a generator, and `global` changes what a name means. Such a branch stays.
 - **Files follow the code.** If only code that goes refers to a file, that file is unnecessary too. Otherwise a second run would remove more.
@@ -57,6 +58,6 @@ If there is a difference, `slim_source` raises `CannotSlimError`, and the module
 
 - Slimming the result again has to change nothing. Removing one thing can bring another to light, such as a comment that matches a pattern once the `# noqa` behind it is gone. `tests/test_repeatable.py` looks for such cases, so add what you remove to the code that it makes up.
 - Think about who would miss it, and choose a name for the setting that says what goes.
-- It can never be on by default. See [Design decisions](decisions.md#only-unnecessary-files-go-by-default).
+- It can't be on by default, unless nobody can use what goes. See [Design decisions](decisions.md#only-what-nobody-can-use-goes-by-default).
 - Add a test with code before and after to a file in `tests/source`, and an example for the page [Slim a wheel](../guides/slimming.md). A test fails if that example is missing.
 - Run `just explore`, which tries thousands of made-up programs.

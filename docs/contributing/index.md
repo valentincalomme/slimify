@@ -56,6 +56,6 @@ Read it in the [documentation of the version in development](https://valentincal
 ## What matters most here
 
 1. **The package still works.** When slimify isn't sure, it leaves things as they are. A wheel that is a little too large is better than one that is broken.
-2. **Users choose.** By default only unnecessary files go. Everything that changes code has to be asked for.
+2. **Users choose.** By default only unnecessary files go, and code that can't run where the wheel does. Everything else has to be asked for.
 3. **Claims are tested.** This is true for the code, and for every example that this documentation shows.
 4. **Little to maintain.** An existing tool with a few settings is better than a script of our own.

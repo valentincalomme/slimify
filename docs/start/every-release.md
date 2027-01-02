@@ -13,7 +13,7 @@ Put your settings in `pyproject.toml`. Your computer and GitHub then use the sam
 max-size = "500kB"
 ```
 
-By default, slimify removes unnecessary files and leaves your code alone. [Choose your settings](../guides/profiles.md) helps you to decide whether to go further.
+By default, slimify removes unnecessary files, and [code that can't run](../guides/slimming.md#code-that-goes-by-itself) where the wheel does. The rest of your code stays. [Choose your settings](../guides/profiles.md) helps you to decide whether to go further.
 
 ## Check each pull request
 
