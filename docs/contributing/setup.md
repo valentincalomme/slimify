@@ -140,4 +140,4 @@ What a function returns is the opposite. There, a precise type such as `list[str
 
 Take care with `Iterable`. A generator is empty after the first loop, and the type checker doesn't notice a second one.
 
-[ast-grep](https://ast-grep.github.io) refuses `list`, `dict`, `set`, `frozenset`, `frozendict` and `tuple[str, ...]` as the type of a parameter in `src`, with the rule in `.config/ast-grep.yml`. Ruff has no such rule. No tool can tell whether a more abstract type would do, so look at that in a review. If the rule is wrong about a line, put `# ast-grep-ignore: abstract-parameter` above it, with the reason.
+[ast-grep](https://ast-grep.github.io) refuses `list`, `dict`, `set`, `frozenset`, `frozendict` and `tuple[str, ...]` as the type of a parameter in `src`, with the rule in `.config/ast-grep.yml`. Ruff has no such rule. No tool can tell whether a more abstract type would do, so look at that in a review. If the rule is wrong about a line, put `# ast-grep-ignore: abstract-parameter` above it, with the reason. Another rule in that file keeps [features that could be split off](decisions.md#one-package-with-parts-that-could-be-split-off) apart.

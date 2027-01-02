@@ -20,7 +20,7 @@ Your own code can be an extra too, but only as a package of its own, because a w
 | --- | --- |
 | A dependency | Make it an extra. It costs a few lines. |
 | A megabyte or more of your own data or compiled code | Consider a package of its own. |
-| Some Python modules of your own | Keep them in the package. |
+| Some Python modules of your own | Keep them in the package, but [apart from the rest](#keep-parts-separate-from-the-start). |
 
 To see what each dependency adds to your package, [count the dependencies too](makeup.md#count-the-dependencies-too).
 
@@ -31,6 +31,16 @@ More wheels can be downloaded at the same time, but that only helps if they are 
 - pip downloads wheels one after the other. We checked version 26.3.
 - uv downloads [up to 50 at once](https://docs.astral.sh/uv/reference/environment/#uv_concurrent_downloads), but it only finds out about an extra after it has read the metadata of your package.
 - Each package needs requests of its own, which takes longer than downloading a few kilobytes.
+
+## Keep parts separate from the start
+
+You don't have to split anything now to be able to do it later. Splitting is easy if a part was never mixed with the rest:
+
+- **Give it modules of its own.** Import a dependency only there, for example everything that reads YAML.
+- **Let it use the rest, and not the other way around.** Only the place where people ask for the feature, such as a command, imports it.
+- **Make a dependency an extra before the first release that needs it.** Afterwards, people who upgrade can lose a feature.
+
+Slimify works like this itself: it is one package, and [a check](../contributing/decisions.md#one-package-with-parts-that-could-be-split-off) keeps the features that could leave apart.
 
 ## Make a dependency optional
 

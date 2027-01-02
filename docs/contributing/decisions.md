@@ -67,6 +67,14 @@ What someone chose to keep is accepted. A module that can't be read is not, beca
 
 The price is that slimify reads the conditions in requirements, such as `python_version < "3.12"`, with a small piece of code of its own.
 
+### One package, with parts that could be split off
+
+*Decided.* Slimify is one package, but a feature that few people need stays apart from the rest, so that it can become an extra later. Something that needs a dependency is an extra from the start, so the core keeps none. [Make parts optional](../guides/extras.md) shows both.
+
+We tried it with `slimify history` in January 2027. As a package of its own it would make the wheel 7.6% smaller, about 7 kB, which doesn't outweigh a second project to release. That changes when it grows, for example with more charts.
+
+It is a *working choice* how this is kept: only the command line may import the modules of `history`, `compare`, `diagnose`, `badge` and `skill`, and a rule in `.config/ast-grep.yml` checks that. The price is that what such a feature shares with the rest needs a module of its own. Moving one still takes some work, because its options and texts are with those of the other commands.
+
 ### Colours of our own instead of Rich
 
 *Decided* that the command line has colour and shows progress, and a *working choice* to write the codes for that ourselves. Rich looks better, but with the packages that it needs it is a download of about 1.7 MB, more than 30 times as large as slimify. The little that slimify needs is in `_terminal`. The price is that there are no tables or boxes, and that we have to look after consoles on Windows ourselves.

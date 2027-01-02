@@ -40,3 +40,18 @@ rule:
       kind: comment
       not:
         regex: *directive
+---
+id: separate-feature
+language: python
+files: ["src/**"]
+# What belongs to the command line, and the modules of `slimify history` itself
+ignores: ["src/slimify/{cli,_options,_as_text,_as_json,history,chart}.py"]
+severity: error
+message: The rest of slimify can't depend on a feature that could become a package
+note: |
+  Only the command line uses these modules, so they can move to a package of their own later.
+  Move what you need to a module that both can use.
+  docs/contributing/decisions.md explains why.
+rule:
+  kind: dotted_name
+  regex: ^slimify\.(history|chart|_index|comparison|diagnosis|badge|_skill)$
