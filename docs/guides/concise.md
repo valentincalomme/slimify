@@ -231,3 +231,7 @@ slimify slim dist/*.whl -o slimmed
 - **Use `cp313`, not `py313`.** A `py313` wheel is also for later versions, so it has to keep the code for those.
 - **A system wins over a version.** On Python 3.13 for Windows, pip and uv take `py3-none-win_amd64` before `cp313-none-any`.
 - **More wheels are more work.** Each one is another file to build, test and upload, for every release. We slimmed typing-extensions 4.16.0 like this in January 2027, and its wheel for Python 3.13 got 14.7% smaller. For filelock 4.7.0 on Windows that was 2.6%. Most packages have far less to gain.
+
+## Code that few people need
+
+Some code is used, but only by a few of the people who download it. You can let them ask for it, and leave it out for everyone else. [Make parts optional](extras.md) shows how, and when that is worth it.

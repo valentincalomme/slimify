@@ -45,6 +45,7 @@ nav = [
         ] },
         { "Go beyond slimify" = [
             { "Write less code" = "guides/concise.md" },
+            { "Make parts optional" = "guides/extras.md" },
             { "Ship type stubs separately" = "guides/stubs.md" },
         ] },
     ] },

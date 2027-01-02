@@ -1,0 +1,11 @@
+def draw_loans(loans: dict[str, int]) -> str:
+    """Draw how often each book was borrowed. Needs the extra `charts`."""
+    try:
+        from shelf_charts import draw_bars
+    except ModuleNotFoundError as error:
+        # Something else can be missing too, and then this advice would be wrong.
+        if error.name != "shelf_charts":
+            raise
+        msg = "charts are an extra, install them with: pip install 'shelf[charts]'"
+        raise ModuleNotFoundError(msg, name=error.name) from error
+    return draw_bars(loans)

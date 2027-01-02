@@ -104,6 +104,10 @@ Each guide answers one question. If slimify is new to you, [get started](../star
 
     Tips and tools for the code itself.
 
+- **[Make parts optional](extras.md)**
+
+    Let people choose what they install, with extras and workspaces.
+
 - **[Ship type stubs separately](stubs.md)**
 
     When types can be a development dependency, and how to make stubs.

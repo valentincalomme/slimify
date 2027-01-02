@@ -77,7 +77,7 @@ These are common reasons, measured on 29 December 2026 for Python 3.13 on Linux:
 | matplotlib 3.11.2 | 9.9 MB | 49% data, such as fonts |
 | pygments 2.21.1 | 1.3 MB | 83% code: hundreds of programming languages |
 
-Often most of it is there for everyone, while each user needs a small part.
+Often most of it is there for everyone, while each user needs a small part. In your own package, you can [make such parts optional](extras.md).
 
 ### Is it worth it?
 

@@ -1,0 +1,12 @@
+[build-system]
+requires = ["uv_build >= 0.14.0, < 0.15"]
+build-backend = "uv_build"
+
+[project]
+name = "shelf-charts"
+version = "1.4.0"
+requires-python = ">=3.11"
+dependencies = ["shelf == 1.4.0"]
+
+[tool.uv.sources]
+shelf = { workspace = true }
