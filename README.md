@@ -106,7 +106,7 @@ Add one step after the one that builds your wheels. It replaces them with smalle
 
 ```yaml
 - run: uv build
-- uses: valentincalomme/slimify@v0.3.0rc0
+- uses: valentincalomme/slimify@v0.3.0
   with:
     output: dist
     verify: true

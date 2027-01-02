@@ -9,7 +9,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv build
 
-      - uses: valentincalomme/slimify@v0.3.0rc0
+      - uses: valentincalomme/slimify@v0.3.0
         with:
           output: dist
           verify: true

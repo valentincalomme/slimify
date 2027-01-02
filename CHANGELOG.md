@@ -4,6 +4,17 @@ What changed in each release, for people who use slimify. The changes for the ne
 
 <!-- towncrier release notes start -->
 
+## 0.3.0 (2027-01-02)
+
+### Added
+
+- Add a hint to `slimify inspect` about how much smaller a `py3-none-any` wheel could be if it were only for one version of Python or one system. ([#131](https://github.com/valentincalomme/slimify/pull/131))
+
+### Changed
+
+- Remove code for other versions of Python or systems by default if the name of a wheel says where it runs, such as `cp313-cp313-win_amd64`. Use `--code none` to keep it. ([#131](https://github.com/valentincalomme/slimify/pull/131))
+
+
 ## 0.3.0rc0 (2027-01-01)
 
 ### Added
